@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveParent, type SaveParentState } from "@/app/dashboard/actions";
 import type { Parent } from "@/lib/types";
+import UsPhoneInput from "@/components/us-phone-input";
 
 const DAYS = [
   "Sunday",
@@ -90,13 +91,10 @@ export default function ParentForm({
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Phone number
-          <input
+          <UsPhoneInput
             name="phone_number"
             required
-            type="tel"
             defaultValue={parent?.phone_number}
-            placeholder="+15551234567"
-            className={input}
           />
         </label>
       </div>

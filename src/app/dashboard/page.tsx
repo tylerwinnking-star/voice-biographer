@@ -6,6 +6,7 @@ import ParentForm from "@/components/parent-form";
 import TestCallButton from "./test-call-button";
 import AutoRefresh from "./auto-refresh";
 import type { Call, CallStatus, Parent } from "@/lib/types";
+import { formatUsPhoneDisplay } from "@/lib/phone";
 
 const DAYS = [
   "Sunday",
@@ -124,7 +125,8 @@ function ParentCard({ parent, calls }: { parent: Parent; calls: Call[] }) {
           <h2 className="font-serif text-2xl font-semibold">{parent.name}</h2>
           <p className="mt-1 text-muted">
             {DAYS[parent.call_day]}s at {formatTime(parent.call_time)} (
-            {parent.timezone.replace(/_/g, " ")}) · {parent.phone_number}
+            {parent.timezone.replace(/_/g, " ")}) ·{" "}
+            {formatUsPhoneDisplay(parent.phone_number)}
             {!parent.active && " · Paused"}
           </p>
         </div>

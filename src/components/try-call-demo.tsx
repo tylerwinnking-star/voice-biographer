@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import UsPhoneInput from "@/components/us-phone-input";
 
 type Topic = {
   id: string;
@@ -265,16 +266,13 @@ export default function TryCallDemo() {
               <label className="sr-only" htmlFor="demo-phone">
                 Phone number
               </label>
-              <input
+              <UsPhoneInput
                 id="demo-phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
                 required
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 555 123 4567"
-                className="min-h-12 flex-1 rounded-xl border border-ink/15 bg-white px-4 text-lg outline-none focus:border-clay"
+                onValueChange={setPhone}
+                className="flex-1 rounded-xl border-ink/15 bg-white"
+                inputClassName="text-lg"
               />
               <button
                 type="submit"
