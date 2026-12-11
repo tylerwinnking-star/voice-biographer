@@ -1,0 +1,16 @@
+# Voice Biographer
+
+A warm AI interviewer calls a parent once a week for 10 minutes and turns each call into a private family podcast, a written chapter, and an optional printed book. See `brain/reference/` for the product and stack.
+
+## Setup
+
+1. `npm install`
+2. `cp .env.example .env.local` and fill in the keys.
+3. **Supabase:** run `supabase/migrations/20261211000000_init.sql`. Either paste it into the SQL Editor, or run `npx supabase link` and then `npx supabase db push`. Under Auth → URL Configuration, add `http://localhost:3000/auth/callback` (and your production URL) to the allowed redirect URLs.
+4. **Stripe:** create two prices: $29/month recurring and $129 one-time. Put their IDs in `.env.local`. Add a webhook endpoint at `/api/stripe/webhook` for the events `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`. Locally, run `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+5. `npm run dev`
+
+## Flow
+
+Landing page → `/checkout?plan=monthly|gift_annual` → `/login` (magic link) if not signed in → Stripe Checkout → `/onboarding`.
+The webhook updates `users.subscription_status`, and `/onboarding` waits until the payment is confirmed.

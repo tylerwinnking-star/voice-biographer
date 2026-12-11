@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #fbf7f1;
+  --color-sand: #f3ebdf;
+  --color-ink: #2b2521;
+  --color-muted: #6b5f56;
+  --color-clay: #b4532a;
+  --color-clay-dark: #94421f;
+  --color-sage: #5f7161;
+  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-fraunces);
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
