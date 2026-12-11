@@ -1,18 +1,104 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-cream: #fbf7f1;
-  --color-sand: #f3ebdf;
-  --color-ink: #2b2521;
-  --color-muted: #6b5f56;
-  --color-clay: #b4532a;
-  --color-clay-dark: #94421f;
+  --color-cream: #fbf6ee;
+  --color-sand: #f3e8d8;
+  --color-dune: #e9d7bf;
+  --color-ink: #2a201b;
+  --color-espresso: #1e1612;
+  --color-muted: #6b5c51;
+  --color-clay: #c0552b;
+  --color-clay-dark: #9c4220;
+  --color-ember: #e08a4f;
   --color-sage: #5f7161;
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-fraunces);
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 body {
   background: var(--color-cream);
   color: var(--color-ink);
+}
+
+/* Scroll reveal (see components/reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero headline entrance */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Typing dots in the demo widget */
+@keyframes dot {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.typing-dot {
+  animation: dot 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .rise,
+  .typing-dot {
+    animation: none;
+  }
+}
+
+/* Hero crossfade slideshow (components/hero-slideshow.tsx): 3 slides × 7s, 1.5s overlap */
+@keyframes hero-fade {
+  0% { opacity: 0; }
+  7% { opacity: 1; }
+  33.3% { opacity: 1; }
+  40.3% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes hero-drift {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.12); }
+}
+.hero-slide {
+  opacity: 0;
+  animation: hero-fade 21s linear infinite;
+}
+.hero-slide img {
+  animation: hero-drift 21s ease-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide { animation: none; }
+  .hero-slide:first-child { opacity: 1; }
+  .hero-slide img { animation: none; }
 }

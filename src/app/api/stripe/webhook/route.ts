@@ -55,7 +55,7 @@ function subscriptionFields(sub: Stripe.Subscription) {
   const periodEnd = sub.items.data[0]?.current_period_end;
   return {
     subscription_status: sub.status, // trialing | active | past_due | canceled | ...
-    plan: "monthly",
+    plan: sub.metadata?.plan === "weekly" ? "weekly" : "monthly",
     current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
   };
 }

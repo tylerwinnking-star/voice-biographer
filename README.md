@@ -10,6 +10,13 @@ A warm AI interviewer calls a parent once a week for 10 minutes and turns each c
 4. **Stripe:** create two prices: $29/month recurring and $129 one-time. Put their IDs in `.env.local`. Add a webhook endpoint at `/api/stripe/webhook` for the events `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`. Locally, run `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 5. `npm run dev`
 
+## Calls (Vapi)
+
+1. Run `supabase/migrations/20261211000002_story_memory.sql`.
+2. Fill in the `VAPI_*` keys. Set `NEXT_PUBLIC_APP_URL` to a public URL, so Vapi can reach `/api/vapi/webhook`. Locally, use a tunnel such as `npx cloudflared tunnel --url http://localhost:3000`.
+3. Sign in, add a storyteller on `/onboarding`, then use **Test Call Now** on `/dashboard`.
+4. Weekly calls: run `/api/cron/run-scheduled-calls` every 15 minutes with `Authorization: Bearer $CRON_SECRET`.
+
 ## Flow
 
 Landing page → `/checkout?plan=monthly|gift_annual` → `/login` (magic link) if not signed in → Stripe Checkout → `/onboarding`.

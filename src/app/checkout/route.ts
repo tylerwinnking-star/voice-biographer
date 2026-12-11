@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLANS, getStripe, isPlan } from "@/lib/stripe";
 
-// GET /checkout?plan=monthly|gift_annual → redirects to Stripe Checkout (or to /login first).
+// GET /checkout?plan=weekly|monthly|gift_annual → redirects to Stripe Checkout (or to /login first).
 export async function GET(request: NextRequest) {
   const plan = request.nextUrl.searchParams.get("plan");
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin;
@@ -27,7 +27,10 @@ export async function GET(request: NextRequest) {
     await admin.from("users").upsert({ id: user.id, email: user.email, stripe_customer_id: customerId });
   }
 
-  const { priceEnv, mode } = PLANS[plan];
+  const { priceEnv, mode, trialDays } = PLANS[plan];
+  if (!process.env.STRIPE_SECRET_KEY || !process.env[priceEnv]) {
+    return new Response(`Checkout isn't set up yet: add STRIPE_SECRET_KEY and ${priceEnv}.`, { status: 503 });
+  }
   const session = await stripe.checkout.sessions.create({
     mode,
     customer: customerId,
@@ -35,7 +38,7 @@ export async function GET(request: NextRequest) {
     line_items: [{ price: process.env[priceEnv]!, quantity: 1 }],
     metadata: { user_id: user.id, plan },
     ...(mode === "subscription" && {
-      subscription_data: { trial_period_days: 7, metadata: { user_id: user.id, plan } },
+      subscription_data: { ...(trialDays && { trial_period_days: trialDays }), metadata: { user_id: user.id, plan } },
     }),
     success_url: `${appUrl}/onboarding?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/#pricing`,

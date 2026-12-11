@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Voice Biographer | Preserve your family's stories",
+  title: "In Their Voice | Preserve your family's stories",
   description:
     "One 10-minute phone call a week turns your parent's life stories into a private family podcast, written chapters, and a printed book.",
 };

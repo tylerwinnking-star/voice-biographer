@@ -1,0 +1,137 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { saveParent, type SaveParentState } from "@/app/dashboard/actions";
+import type { Parent } from "@/lib/types";
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const TIMEZONES = [
+  ["America/New_York", "Eastern (New York)"],
+  ["America/Chicago", "Central (Chicago)"],
+  ["America/Denver", "Mountain (Denver)"],
+  ["America/Phoenix", "Arizona (Phoenix)"],
+  ["America/Los_Angeles", "Pacific (Los Angeles)"],
+  ["America/Anchorage", "Alaska (Anchorage)"],
+  ["Pacific/Honolulu", "Hawaii (Honolulu)"],
+  ["America/Toronto", "Toronto"],
+  ["America/Vancouver", "Vancouver"],
+  ["Europe/London", "London"],
+  ["Europe/Dublin", "Dublin"],
+  ["Australia/Sydney", "Sydney"],
+];
+const SUGGESTED_TOPICS = [
+  "Growing up and the house they lived in",
+  "How they met their partner",
+  "Their first job",
+  "Their parents and grandparents",
+  "Moving to a new place",
+  "Proudest moments",
+];
+
+const input = "w-full rounded-lg border border-ink/20 bg-cream px-4 py-2.5 outline-none focus:border-clay";
+
+export default function ParentForm({ parent, redirectTo }: { parent?: Parent; redirectTo?: string }) {
+  const [state, action, pending] = useActionState<SaveParentState, FormData>(saveParent, {});
+  const [topics, setTopics] = useState<string[]>(parent?.starter_topics ?? []);
+  const [draft, setDraft] = useState("");
+
+  const timezones = parent && !TIMEZONES.some(([tz]) => tz === parent.timezone) ? [[parent.timezone, parent.timezone], ...TIMEZONES] : TIMEZONES;
+
+  function addTopic(t: string) {
+    const v = t.trim();
+    if (v && !topics.includes(v)) setTopics([...topics, v]);
+    setDraft("");
+  }
+
+  return (
+    <form action={action} className="flex flex-col gap-5">
+      {parent && <input type="hidden" name="id" value={parent.id} />}
+      {redirectTo && <input type="hidden" name="redirect_to" value={redirectTo} />}
+      <input type="hidden" name="starter_topics" value={JSON.stringify(topics)} />
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Their name
+          <input name="name" required defaultValue={parent?.name} placeholder="Margaret Lee" className={input} />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Phone number
+          <input name="phone_number" required type="tel" defaultValue={parent?.phone_number} placeholder="+15551234567" className={input} />
+        </label>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-3">
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Timezone
+          <select name="timezone" defaultValue={parent?.timezone ?? "America/New_York"} className={input}>
+            {timezones.map(([tz, label]) => (
+              <option key={tz} value={tz}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Call day
+          <select name="call_day" defaultValue={parent?.call_day ?? 0} className={input}>
+            {DAYS.map((d, i) => (
+              <option key={d} value={i}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Call time (their time)
+          <input name="call_time" type="time" required defaultValue={parent?.call_time?.slice(0, 5) ?? "10:00"} className={input} />
+        </label>
+      </div>
+
+      <div className="flex flex-col gap-2 text-sm font-medium">
+        Stories you&rsquo;d love to hear
+        <div className="flex flex-wrap gap-2">
+          {topics.map((t) => (
+            <span key={t} className="inline-flex items-center gap-2 rounded-full bg-cream px-3 py-1.5 font-normal ring-1 ring-ink/15">
+              {t}
+              <button type="button" aria-label={`Remove ${t}`} onClick={() => setTopics(topics.filter((x) => x !== t))} className="text-muted hover:text-clay">
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addTopic(draft);
+              }
+            }}
+            placeholder="e.g. The summer they drove to California"
+            className={input}
+          />
+          <button type="button" onClick={() => addTopic(draft)} className="rounded-lg bg-ink/5 px-4 font-semibold hover:bg-ink/10">
+            Add
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2 font-normal">
+          {SUGGESTED_TOPICS.filter((t) => !topics.includes(t)).map((t) => (
+            <button key={t} type="button" onClick={() => addTopic(t)} className="rounded-full border border-dashed border-ink/25 px-3 py-1 text-muted hover:border-clay hover:text-clay">
+              + {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <button type="submit" disabled={pending} className="rounded-full bg-clay px-6 py-3 font-semibold text-white hover:bg-clay-dark disabled:opacity-60">
+          {pending ? "Saving…" : parent ? "Save changes" : "Save and continue"}
+        </button>
+        {state.error && <p className="text-sm text-clay-dark">{state.error}</p>}
+        {state.saved && <p className="text-sm text-sage">Saved.</p>}
+      </div>
+    </form>
+  );
+}
