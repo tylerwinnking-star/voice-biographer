@@ -1,4 +1,10 @@
 import { REGULAR_CALL_MAX_SECONDS, type VoiceProvider } from "./index";
+// Voice, turn-taking and noise settings live in one file shared with scripts/sync-vapi-assistant.mjs,
+// so every call and the saved Vapi assistant stay identical.
+import assistantConfig from "./vapi-assistant.json";
+
+// Everything except the assistant's display name is sent as a per-call override.
+const callSettings = Object.fromEntries(Object.entries(assistantConfig).filter(([key]) => key !== "name"));
 
 const VAPI_API = "https://api.vapi.ai";
 
@@ -37,6 +43,7 @@ export const vapiProvider: VoiceProvider = {
         phoneNumberId,
         customer: { number: phoneNumber, name: customerName },
         assistantOverrides: {
+          ...callSettings,
           firstMessage,
           model: { ...model, messages: [{ role: "system", content: systemPrompt }] },
           // 600s for regular calls; 180s for free homepage preview calls (see DEMO_CALL_MAX_SECONDS).

@@ -1,0 +1,38 @@
+{
+  "name": "In Their Voice Biographer",
+  "voice": {
+    "provider": "11labs",
+    "voiceId": "EXAVITQu4vr4xnSDxMaL",
+    "model": "eleven_turbo_v2_5",
+    "language": "en",
+    "stability": 0.45,
+    "similarityBoost": 0.75,
+    "style": 0.3,
+    "useSpeakerBoost": true,
+    "speed": 0.95,
+    "fallbackPlan": {
+      "voices": [{ "provider": "vapi", "voiceId": "Elliot" }]
+    }
+  },
+  "startSpeakingPlan": {
+    "waitSeconds": 0.6,
+    "smartEndpointingPlan": {
+      "provider": "livekit",
+      "waitFunction": "200 + 800 * sqrt(x) + 2500 * x^3"
+    },
+    "transcriptionEndpointingPlan": {
+      "onPunctuationSeconds": 0.6,
+      "onNoPunctuationSeconds": 1.6,
+      "onNumberSeconds": 0.8
+    }
+  },
+  "stopSpeakingPlan": {
+    "numWords": 0,
+    "voiceSeconds": 0.15,
+    "backoffSeconds": 0.8
+  },
+  "backgroundSpeechDenoisingPlan": {
+    "smartDenoisingPlan": { "enabled": true }
+  },
+  "backgroundSound": "office"
+}

@@ -34,3 +34,11 @@
 - **AI (optional; each step is skipped if its key is missing):** `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`
 - **Scheduler:** `CRON_SECRET`
 - **App:** `NEXT_PUBLIC_APP_URL`. Must be a public URL for Vapi webhooks, so use a tunnel when working locally.
+
+## Vapi voice settings (single source of truth)
+- `src/lib/voice/vapi-assistant.json`: voice (ElevenLabs `eleven_turbo_v2_5`, voice "Sarah" `EXAVITQu4vr4xnSDxMaL`, Vapi "Elliot" fallback),
+  patient turn-taking (`startSpeakingPlan` with LiveKit endpointing), fast yield (`stopSpeakingPlan`), Krisp denoising, background sound.
+- Sent as per-call `assistantOverrides` on every call, and pushed to the saved assistant with
+  `node --env-file=.env.local scripts/sync-vapi-assistant.mjs` (add `--dry-run` to preview).
+- Vapi's API no longer has `backchannelingEnabled` or `backgroundDenoisingEnabled`; the replacements are
+  `stopSpeakingPlan.acknowledgementPhrases` (caller "mm-hmm"s don't interrupt) and `backgroundSpeechDenoisingPlan`.
