@@ -6,8 +6,8 @@ import ParentForm from "@/components/parent-form";
 // Billing is deferred: any signed-in user can set up a storyteller and place test calls.
 export default function OnboardingPage() {
   return (
-    <main className="flex flex-1 justify-center px-6 py-16">
-      <div className="w-full max-w-2xl rounded-2xl bg-sand p-8 sm:p-10">
+    <main className="flex flex-1 justify-center px-4 py-10 sm:px-6 sm:py-16">
+      <div className="w-full max-w-2xl rounded-2xl bg-sand p-5 sm:p-10">
         <Suspense fallback={<p className="text-muted">Loading…</p>}>
           <OnboardingContent />
         </Suspense>
@@ -23,15 +23,18 @@ async function OnboardingContent() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { count } = await supabase.from("parents").select("id", { count: "exact", head: true });
+  const { count } = await supabase
+    .from("parents")
+    .select("id", { count: "exact", head: true });
   if (count) redirect("/dashboard");
 
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold">Who should we call?</h1>
       <p className="mt-3 mb-8 leading-relaxed text-muted">
-        Tell us who we&rsquo;ll be calling, the best day and time to reach them, and a few stories you&rsquo;d love to
-        hear. You can change any of this later.
+        Tell us who we&rsquo;ll be calling, the best day and time to reach them,
+        and a few stories you&rsquo;d love to hear. You can change any of this
+        later.
       </p>
       <ParentForm redirectTo="/dashboard" />
     </>

@@ -78,7 +78,7 @@ body {
   }
 }
 
-/* Hero crossfade slideshow (components/hero-slideshow.tsx): 3 slides × 7s, 1.5s overlap */
+/* Hero crossfade (components/hero-slideshow.tsx): video + 2 photos × 7s, 1.5s overlap */
 @keyframes hero-fade {
   0% { opacity: 0; }
   7% { opacity: 1; }
@@ -94,6 +94,7 @@ body {
   opacity: 0;
   animation: hero-fade 21s linear infinite;
 }
+/* Slow zoom on the photos only; the video already has its own motion. */
 .hero-slide img {
   animation: hero-drift 21s ease-out infinite alternate;
 }

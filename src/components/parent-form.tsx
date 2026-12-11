@@ -4,7 +4,15 @@ import { useActionState, useState } from "react";
 import { saveParent, type SaveParentState } from "@/app/dashboard/actions";
 import type { Parent } from "@/lib/types";
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 const TIMEZONES = [
   ["America/New_York", "Eastern (New York)"],
   ["America/Chicago", "Central (Chicago)"],
@@ -28,14 +36,28 @@ const SUGGESTED_TOPICS = [
   "Proudest moments",
 ];
 
-const input = "w-full rounded-lg border border-ink/20 bg-cream px-4 py-2.5 outline-none focus:border-clay";
+// text-base (16px) stops iOS Safari from zooming in on focus; min-h-12 keeps fields easy to tap.
+const input =
+  "min-h-12 w-full min-w-0 rounded-lg border border-ink/20 bg-cream px-4 py-2.5 text-base outline-none focus:border-clay";
 
-export default function ParentForm({ parent, redirectTo }: { parent?: Parent; redirectTo?: string }) {
-  const [state, action, pending] = useActionState<SaveParentState, FormData>(saveParent, {});
+export default function ParentForm({
+  parent,
+  redirectTo,
+}: {
+  parent?: Parent;
+  redirectTo?: string;
+}) {
+  const [state, action, pending] = useActionState<SaveParentState, FormData>(
+    saveParent,
+    {},
+  );
   const [topics, setTopics] = useState<string[]>(parent?.starter_topics ?? []);
   const [draft, setDraft] = useState("");
 
-  const timezones = parent && !TIMEZONES.some(([tz]) => tz === parent.timezone) ? [[parent.timezone, parent.timezone], ...TIMEZONES] : TIMEZONES;
+  const timezones =
+    parent && !TIMEZONES.some(([tz]) => tz === parent.timezone)
+      ? [[parent.timezone, parent.timezone], ...TIMEZONES]
+      : TIMEZONES;
 
   function addTopic(t: string) {
     const v = t.trim();
@@ -46,24 +68,47 @@ export default function ParentForm({ parent, redirectTo }: { parent?: Parent; re
   return (
     <form action={action} className="flex flex-col gap-5">
       {parent && <input type="hidden" name="id" value={parent.id} />}
-      {redirectTo && <input type="hidden" name="redirect_to" value={redirectTo} />}
-      <input type="hidden" name="starter_topics" value={JSON.stringify(topics)} />
+      {redirectTo && (
+        <input type="hidden" name="redirect_to" value={redirectTo} />
+      )}
+      <input
+        type="hidden"
+        name="starter_topics"
+        value={JSON.stringify(topics)}
+      />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Their name
-          <input name="name" required defaultValue={parent?.name} placeholder="Margaret Lee" className={input} />
+          <input
+            name="name"
+            required
+            defaultValue={parent?.name}
+            placeholder="Margaret Lee"
+            className={input}
+          />
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Phone number
-          <input name="phone_number" required type="tel" defaultValue={parent?.phone_number} placeholder="+15551234567" className={input} />
+          <input
+            name="phone_number"
+            required
+            type="tel"
+            defaultValue={parent?.phone_number}
+            placeholder="+15551234567"
+            className={input}
+          />
         </label>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-3">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Timezone
-          <select name="timezone" defaultValue={parent?.timezone ?? "America/New_York"} className={input}>
+          <select
+            name="timezone"
+            defaultValue={parent?.timezone ?? "America/New_York"}
+            className={input}
+          >
             {timezones.map(([tz, label]) => (
               <option key={tz} value={tz}>
                 {label}
@@ -73,7 +118,11 @@ export default function ParentForm({ parent, redirectTo }: { parent?: Parent; re
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Call day
-          <select name="call_day" defaultValue={parent?.call_day ?? 0} className={input}>
+          <select
+            name="call_day"
+            defaultValue={parent?.call_day ?? 0}
+            className={input}
+          >
             {DAYS.map((d, i) => (
               <option key={d} value={i}>
                 {d}
@@ -83,7 +132,13 @@ export default function ParentForm({ parent, redirectTo }: { parent?: Parent; re
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Call time (their time)
-          <input name="call_time" type="time" required defaultValue={parent?.call_time?.slice(0, 5) ?? "10:00"} className={input} />
+          <input
+            name="call_time"
+            type="time"
+            required
+            defaultValue={parent?.call_time?.slice(0, 5) ?? "10:00"}
+            className={input}
+          />
         </label>
       </div>
 
@@ -91,9 +146,17 @@ export default function ParentForm({ parent, redirectTo }: { parent?: Parent; re
         Stories you&rsquo;d love to hear
         <div className="flex flex-wrap gap-2">
           {topics.map((t) => (
-            <span key={t} className="inline-flex items-center gap-2 rounded-full bg-cream px-3 py-1.5 font-normal ring-1 ring-ink/15">
+            <span
+              key={t}
+              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-cream py-1 pr-1 pl-3 font-normal ring-1 ring-ink/15"
+            >
               {t}
-              <button type="button" aria-label={`Remove ${t}`} onClick={() => setTopics(topics.filter((x) => x !== t))} className="text-muted hover:text-clay">
+              <button
+                type="button"
+                aria-label={`Remove ${t}`}
+                onClick={() => setTopics(topics.filter((x) => x !== t))}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-clay"
+              >
                 ×
               </button>
             </span>
@@ -112,21 +175,34 @@ export default function ParentForm({ parent, redirectTo }: { parent?: Parent; re
             placeholder="e.g. The summer they drove to California"
             className={input}
           />
-          <button type="button" onClick={() => addTopic(draft)} className="rounded-lg bg-ink/5 px-4 font-semibold hover:bg-ink/10">
+          <button
+            type="button"
+            onClick={() => addTopic(draft)}
+            className="min-h-12 shrink-0 rounded-lg bg-ink/5 px-4 font-semibold hover:bg-ink/10"
+          >
             Add
           </button>
         </div>
         <div className="flex flex-wrap gap-2 font-normal">
           {SUGGESTED_TOPICS.filter((t) => !topics.includes(t)).map((t) => (
-            <button key={t} type="button" onClick={() => addTopic(t)} className="rounded-full border border-dashed border-ink/25 px-3 py-1 text-muted hover:border-clay hover:text-clay">
+            <button
+              key={t}
+              type="button"
+              onClick={() => addTopic(t)}
+              className="min-h-11 rounded-full border border-dashed border-ink/25 px-4 py-1 text-muted hover:border-clay hover:text-clay"
+            >
               + {t}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
-        <button type="submit" disabled={pending} className="rounded-full bg-clay px-6 py-3 font-semibold text-white hover:bg-clay-dark disabled:opacity-60">
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="submit"
+          disabled={pending}
+          className="min-h-12 w-full rounded-full bg-clay px-6 py-3 font-semibold text-white hover:bg-clay-dark disabled:opacity-60 sm:w-auto"
+        >
           {pending ? "Saving…" : parent ? "Save changes" : "Save and continue"}
         </button>
         {state.error && <p className="text-sm text-clay-dark">{state.error}</p>}

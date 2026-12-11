@@ -13,14 +13,14 @@ const steps = [
   {
     title: "You add their number",
     body: "Pick a day and time that suits them, and share a few stories you'd love to hear: their first job, how they met, the house they grew up in.",
-    img: "/media/coffee-together.jpg",
-    alt: "A woman laughing with her mother over coffee at a sunny kitchen table",
+    img: "/media/father-son-laughing.jpg",
+    alt: "A father and his grown son laughing together face to face",
   },
   {
     title: "We call, once a week",
     body: "A warm, patient biographer rings the phone they already have for about ten minutes. It remembers last week and asks the follow-up you never thought to ask.",
-    img: "/media/holding-hands.jpg",
-    alt: "Two hands clasped together in warm evening light",
+    img: "/media/phone-call.jpg",
+    alt: "A mother laughing as she talks on the phone at home",
   },
   {
     title: "Your family keeps every story",
@@ -209,16 +209,11 @@ export default function Home() {
           <div className="mx-auto w-full max-w-7xl px-5 pt-32 pb-16 sm:px-8 sm:pb-24">
             <div className="max-w-3xl">
               <div className="rise flex flex-col items-start gap-4">
-                {/* Above-the-fold price hook */}
-                <a
-                  href="#pricing"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25"
-                >
-                  <span className="rounded-full bg-ember px-2 py-0.5 text-xs font-bold text-espresso">
-                    $9
-                  </span>
-                  Starts at $9/week · Or $129 for a full year
-                </a>
+                {/* Above-the-fold offer: one friction-free promise, no prices (pricing lives in #pricing) */}
+                <p className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">
+                  <span className="h-2 w-2 rounded-full bg-ember" aria-hidden />
+                  Your first call is free
+                </p>
                 <Eyebrow light>
                   A private story biographer for your family
                 </Eyebrow>
@@ -233,12 +228,12 @@ export default function Home() {
                 podcast and a written chapter you&rsquo;ll keep forever.
               </p>
               <div className="rise mt-9 flex flex-col items-start gap-4 [animation-delay:360ms] sm:flex-row sm:items-center sm:gap-6">
-                <PrimaryCta />
+                <PrimaryCta>Start your first free call</PrimaryCta>
                 <Link
-                  href="#pricing"
+                  href="#how-it-works"
                   className="inline-flex min-h-11 items-center text-base font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
                 >
-                  Or start at $9/week &rarr;
+                  See how it works &rarr;
                 </Link>
               </div>
             </div>
@@ -399,7 +394,8 @@ export default function Home() {
                 See how the biographer would open with your parent.
               </h2>
               <p className="mt-4 text-lg text-cream/70">
-                Type a name and pick a story to see how it opens, then get a free 3-minute preview call on your own phone.
+                Type a name and pick a story to see how it opens, then get a
+                free 3-minute preview call on your own phone.
               </p>
             </Reveal>
             <Reveal delay={120} className="mt-12 text-ink">
