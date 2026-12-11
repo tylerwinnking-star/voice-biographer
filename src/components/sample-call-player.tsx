@@ -1,40 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import sampleCall from "./sample-call-segments.json";
 
-// Sample audio: generated locally with Kokoro-82M (Apache-2.0), voices af_heart (biographer) and am_michael (Walter),
-// with natural turn gaps and a light phone-line filter on Walter. To use a real call instead, drop a Vapi recording
-// MP3 at public/media/sample-call.mp3 and update the SEGMENTS start times.
+// Audio and transcript timings are produced together by scripts/generate-sample-call.mjs
+// (see sample-call-segments.json for which voice engine made the current clip). To use a real recorded call,
+// drop the MP3 at public/media/sample-call.mp3 and update the segment start times in that JSON file.
 const AUDIO_SRC = "/media/sample-call.mp3";
-
-const SEGMENTS = [
-  {
-    start: 0.5,
-    who: "Biographer",
-    text: "So last week you mentioned your very first car. What was it?",
-  },
-  {
-    start: 4.5,
-    who: "Walter",
-    text: "Oh, the red Chevy. 1968. Four hundred dollars… every penny of it from bagging groceries that spring.",
-  },
-  {
-    start: 13.4,
-    who: "Biographer",
-    text: "Four hundred bucks! Where’d you drive it first?",
-  },
-  {
-    start: 16.7,
-    who: "Walter",
-    text: "Straight to my mother’s house. I honked that horn until she came out on the porch… and she laughed so hard, she had to sit down on the steps.",
-  },
-  { start: 26.7, who: "Biographer", text: "Ha! What did she say?" },
-  {
-    start: 28.5,
-    who: "Walter",
-    text: "She said, “Well, Walter… I guess you’re a grown man now.”",
-  },
-];
+const { segments: SEGMENTS, duration: CLIP_SECONDS } = sampleCall;
 
 // Deterministic bar heights so server and client render the same waveform.
 const BARS = Array.from({ length: 56 }, (_, i) =>
@@ -51,7 +24,7 @@ export default function SampleCallPlayer() {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(33);
+  const [duration, setDuration] = useState(CLIP_SECONDS);
 
   useEffect(() => {
     const a = audio.current;

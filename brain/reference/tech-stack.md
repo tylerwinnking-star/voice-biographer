@@ -36,9 +36,15 @@
 - **App:** `NEXT_PUBLIC_APP_URL`. Must be a public URL for Vapi webhooks, so use a tunnel when working locally.
 
 ## Vapi voice settings (single source of truth)
-- `src/lib/voice/vapi-assistant.json`: voice (ElevenLabs `eleven_turbo_v2_5`, voice "Sarah" `EXAVITQu4vr4xnSDxMaL`, Vapi "Elliot" fallback),
-  patient turn-taking (`startSpeakingPlan` with LiveKit endpointing), fast yield (`stopSpeakingPlan`), Krisp denoising, background sound.
-- Sent as per-call `assistantOverrides` on every call, and pushed to the saved assistant with
-  `node --env-file=.env.local scripts/sync-vapi-assistant.mjs` (add `--dry-run` to preview).
-- Vapi's API no longer has `backchannelingEnabled` or `backgroundDenoisingEnabled`; the replacements are
-  `stopSpeakingPlan.acknowledgementPhrases` (caller "mm-hmm"s don't interrupt) and `backgroundSpeechDenoisingPlan`.
+- `src/lib/voice/vapi-assistant.json` holds the model, voice, turn-taking, denoising and background sound. Currently OpenAI
+  `gpt-realtime-2` speech-to-speech with the `marin` voice (Vapi allows only alloy/echo/shimmer/marin/cedar with realtime).
+- `src/lib/voice/vapi.ts` sends it as `assistantOverrides` on every call (model included, with the per-call prompt); nothing
+  is inherited from the dashboard. Push the same file to the saved assistant with
+  `node --env-file=.env.local scripts/sync-vapi-assistant.mjs` (`--dry-run` to preview).
+- Vapi's API has no `backchannelingEnabled` / `backgroundDenoisingEnabled` any more; replacements are
+  `stopSpeakingPlan.acknowledgementPhrases` and `backgroundSpeechDenoisingPlan`. Realtime assistants don't play `office` background sound.
+
+## Homepage sample call
+- `scripts/generate-sample-call.mjs` renders `public/media/sample-call.mp3` and `src/components/sample-call-segments.json`
+  (transcript timings) with ElevenLabs `eleven_v3` (ELEVENLABS_API_KEY) or OpenAI `gpt-4o-mini-tts` (OPENAI_API_KEY),
+  then assembles it with ffmpeg: overlapping turns, phone EQ on the parent, room tone.
