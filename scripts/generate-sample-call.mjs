@@ -1,250 +1,221 @@
-// Regenerate the homepage "Sample" call (public/media/sample-call.mp3) as an acted, film-style phone call,
-// plus the transcript timings the player reads (src/components/sample-call-segments.json).
+// Homepage "Sample" call: one ElevenLabs eleven_v3 dialogue, produced like a real recorded phone call.
+// Script and direction: scripts/sample-call-script.md (keep LINES below in step with it).
 //
-//   node --env-file=.env.local scripts/generate-sample-call.mjs
+//   node --env-file=.env.local scripts/generate-sample-call.mjs --seed 11 [--out /tmp/itv-sample-takes]
+//        [--walter <voiceId>] [--interviewer <voiceId>] [--stability 0.5]
+//   node scripts/generate-sample-call.mjs --install <takeDir>   # copy a take to the site (backs up the old one)
 //
-// Voice engine, picked from whichever key is set:
-//   ELEVENLABS_API_KEY → ElevenLabs eleven_v3 with audio tags ([chuckles], [sighs]...).
-//     Optional: ELEVENLABS_BIO_VOICE_ID, ELEVENLABS_PARENT_VOICE_ID (defaults: Jessica "Playful, Bright, Warm" for the biographer, Roger "Laid-Back, Casual" for the parent).
-//   OPENAI_API_KEY     → OpenAI gpt-4o-mini-tts with per-line acting instructions (voices: marin, cedar).
-// Needs ffmpeg on PATH.
+// Generating never touches the site; only --install does.
+// Pipeline:
+//   1. POST /v1/text-to-dialogue/with-timestamps (eleven_v3): both speakers in ONE generation, natural turn-taking.
+//   2. Cut each line out using the returned character timings; re-time the turns: natural gaps clamped to
+//      120–700 ms, plus scripted overlaps (a cut-in, a backchannel, a laugh over a laugh).
+//   3. Walter = cell phone (300–3400 Hz band, compression, light saturation, ~3 dB quieter).
+//      Interviewer = fuller and closer (recording on her end) with a faint small-room reverb.
+//   4. Constant room tone / line hiss (-57 dBFS RMS) under everything; no fades to digital silence.
+//   5. Two-pass loudnorm to -16 LUFS, limiter below -1 dBTP, MP3 44.1 kHz mono 128 kbps (what the player loads).
+// Writes <take>/sample-call.mp3, <take>/segments.json (player timings) and <take>/report.json.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const OUT_MP3 = join(ROOT, "public/media/sample-call.mp3");
-const OUT_SEGMENTS = join(ROOT, "src/components/sample-call-segments.json");
-const work = mkdtempSync(join(tmpdir(), "sample-call-"));
+const args = process.argv.slice(2);
+const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 
-const BIO_DIRECTION =
-  "A woman in her late 30s on a relaxed phone call with a friend's dad. Warm, low-key, genuinely curious, smiling. " +
-  "Natural breath, casual and a little unpolished, like indie-film dialogue. Never announcer-like or salesy.";
-const PARENT_DIRECTION =
-  "A man in his mid-70s telling a favorite story on the phone. Slightly gravelly, warm, unhurried, a bit wistful. " +
-  "Natural hesitations, a soft chuckle where it fits, the pace of someone remembering as he talks.";
+// Chosen 2026-12-13 from the ElevenLabs Voice Library (see sample-call-script.md).
+const VOICES = {
+  Walter: opt("--walter", "k11eEqQB8mytYnx5Rg6O"), // "Charley - Calm": older American man, a bit of country
+  Biographer: opt("--interviewer", "u8qCcf2br17RVf03Ffdn"), // "Christine - Calm & Friendly": warm, everyday
+};
 
-// gap: seconds after the previous line ends (negative = overlap). openaiText/elevenText: what each engine is fed.
+// overlap: seconds this line starts BEFORE the previous one ends.
 const LINES = [
-  {
-    who: "Biographer",
-    gap: 0.35,
-    phone: false,
-    text: "So, uh, last week you mentioned your very first car. What was it?",
-    openaiText:
-      "So, uh, last week you mentioned your very first car. What was it?",
-    elevenText:
-      "So, uh... last week you mentioned your very first car. What was it?",
-    acting: "Easy, conversational, picking up a thread from last week.",
-  },
-  {
-    who: "Walter",
-    gap: 0.45,
-    phone: true,
-    text: "Oh, the red Chevy. 1968. Four hundred dollars… every penny of it from bagging groceries that spring.",
-    openaiText:
-      "Oh... the red Chevy. Nineteen sixty-eight. Four hundred dollars... every penny of it from bagging groceries that spring.",
-    elevenText:
-      "[warmly] Oh... the red Chevy. Nineteen sixty-eight. Four hundred dollars... [chuckles] every penny of it from bagging groceries that spring.",
-    acting:
-      "Lights up at the memory. Slow down on 'four hundred dollars', proud, with a little chuckle.",
-  },
-  {
-    who: "Biographer",
-    gap: -0.15,
-    phone: false,
-    text: "Four hundred bucks! Where’d you drive it first?",
-    openaiText: "Four hundred bucks! Where'd you drive it first?",
-    elevenText: "[impressed] Four hundred bucks! Where'd you drive it first?",
-    acting: "Jumps in right as he finishes, impressed and amused.",
-  },
-  {
-    who: "Walter",
-    gap: 0.4,
-    phone: true,
-    text: "Straight to my mother’s house. I honked that horn until she came out on the porch… and she laughed so hard, she had to sit down on the steps.",
-    openaiText:
-      "Straight to my mother's house. I honked that horn until she came out on the porch... and she laughed so hard, she had to sit down on the steps.",
-    elevenText:
-      "Straight to my mother's house. I honked that horn until she came out on the porch... [laughs softly] and she laughed so hard, she had to sit down on the steps.",
-    acting: "Grinning through it; a soft laugh building toward the end.",
-  },
-  {
-    who: "Biographer",
-    gap: -0.3,
-    phone: false,
-    text: "(laughs) What’d she say?",
-    openaiText: "Ha! What'd she say?",
-    elevenText: "[laughs] What'd she say?",
-    acting:
-      "A real, short laugh that starts as he's finishing, then genuinely curious.",
-  },
-  {
-    who: "Walter",
-    gap: 0.55,
-    phone: true,
-    text: "She said, “Well, Walter… I guess you’re a grown man now.”",
-    openaiText: "She said... well, Walter... I guess you're a grown man now.",
-    elevenText:
-      "[pauses, tender] She said... 'Well, Walter...' [softly] 'I guess you're a grown man now.'",
-    acting:
-      "Quieter and tender, a small catch in the voice, slowing down on the last words.",
-  },
+  { who: "Biographer", text: "So you promised me the Chevy story." },
+  { who: "Walter", text: "[chuckles] The Chevy. Okay. So it was a, uh… a '67— no, '68. Red Bel Air, off Russ Miller's lot. Four hundred dollars." },
+  { who: "Biographer", text: "Four hundred—" },
+  { who: "Walter", text: "—every penny. Bagging groceries at Hartley's, you know, all spring.", overlap: 0.12 },
+  { who: "Biographer", text: "How old were you?" },
+  { who: "Walter", text: "Sixteen. Well— sixteen and a week. [laughs] And the first place I— oh, this was before Carol, I should say— anyway. Drove straight home, leaned on that horn till my mother came out on the porch." },
+  { who: "Biographer", text: "No way.", overlap: 0.15 },
+  { who: "Walter", text: "She's drying her hands on a dish towel, and she just… laughed so hard she had to sit down on the steps. [laughs]" },
+  { who: "Biographer", text: "[laughs] What'd she say?", overlap: 0.45 },
+  { who: "Walter", text: "[sighs] She said… \"Well, Walter… I guess you're a grown man now.\" … I still think about that porch." },
 ];
+const MIN_GAP = 0.12;
+const MAX_GAP = 0.7;
+const LEAD_IN = 0.6;
+const TAIL = 1.0;
+const SR = 44100;
 
-const ff = (args) =>
-  execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args]);
-const duration = (file) =>
-  Number(
-    execFileSync("ffprobe", [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "csv=p=0",
-      file,
-    ]).toString(),
-  );
+const ff = (a) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...a]);
+// ffmpeg's analysis filters (loudnorm, astats) report on stderr.
+const ffStderr = (a) => execFileSync("sh", ["-c", 'ffmpeg -hide_banner -nostats "$@" -f null - 2>&1', "sh", ...a], { encoding: "utf8" });
+const duration = (f) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
+const display = (t) =>
+  t.replace(/\[[^\]]+\]\s*/g, "").replace(/"([^"]*)"/g, "“$1”").replace(/'/g, "’").replace(/\s+/g, " ").trim();
 
-async function openaiLine(line) {
-  const res = await fetch("https://api.openai.com/v1/audio/speech", {
+// ---------- install a finished take into the site ----------
+if (args.includes("--install")) {
+  const take = resolve(opt("--install"));
+  const mp3 = join(ROOT, "public/media/sample-call.mp3");
+  const seg = join(ROOT, "src/components/sample-call-segments.json");
+  const backups = join(ROOT, "scripts/sample-call-backups");
+  mkdirSync(backups, { recursive: true });
+  const stamp = new Date().toISOString().slice(0, 10);
+  copyFileSync(mp3, join(backups, `sample-call-before-${stamp}.mp3`));
+  copyFileSync(seg, join(backups, `sample-call-segments-before-${stamp}.json`));
+  copyFileSync(join(take, "sample-call.mp3"), mp3);
+  copyFileSync(join(take, "segments.json"), seg);
+  console.log(`Installed ${take} (previous version backed up in scripts/sample-call-backups/)`);
+  process.exit(0);
+}
+
+// ---------- generate a take ----------
+const key = process.env.ELEVENLABS_API_KEY;
+if (!key) throw new Error("Set ELEVENLABS_API_KEY (run with --env-file=.env.local)");
+const seed = Number(opt("--seed", 1));
+const stability = Number(opt("--stability", 0.5)); // eleven_v3: 0 Creative, 0.5 Natural, 1 Robust
+const take = resolve(opt("--out", "/tmp/itv-sample-takes"), `take-seed${seed}-${VOICES.Walter.slice(0, 6)}`);
+mkdirSync(take, { recursive: true });
+
+let dialogue;
+if (args.includes("--reuse") && existsSync(join(take, "dialogue.json"))) {
+  // Re-run the production steps on an existing generation (no API call).
+  dialogue = JSON.parse(readFileSync(join(take, "dialogue.json"), "utf8"));
+} else {
+  const res = await fetch("https://api.elevenlabs.io/v1/text-to-dialogue/with-timestamps?output_format=mp3_44100_128", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      "Content-Type": "application/json",
-    },
+    headers: { "xi-api-key": key, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: "gpt-4o-mini-tts",
-      voice: line.phone ? "cedar" : "marin",
-      input: line.openaiText,
-      instructions: `${line.phone ? PARENT_DIRECTION : BIO_DIRECTION} This line: ${line.acting}`,
-      response_format: "wav",
+      model_id: "eleven_v3",
+      inputs: LINES.map((l) => ({ text: l.text, voice_id: VOICES[l.who] })),
+      settings: { stability },
+      seed,
     }),
   });
-  if (!res.ok) throw new Error(`OpenAI TTS ${res.status}: ${await res.text()}`);
-  return Buffer.from(await res.arrayBuffer());
-}
-
-async function elevenLine(line) {
-  const voice = line.phone
-    ? process.env.ELEVENLABS_PARENT_VOICE_ID || "CwhRBWXzGAHq8TQ4Fs17"
-    : process.env.ELEVENLABS_BIO_VOICE_ID || "cgSgspJ2msm6clMCkdW9";
-  const res = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`,
-    {
-      method: "POST",
-      headers: {
-        "xi-api-key": process.env.ELEVENLABS_API_KEY,
-        "Content-Type": "application/json",
-      },
-      // eleven_v3 stability: 0 = Creative (most expressive), 0.5 = Natural, 1 = Robust.
-      body: JSON.stringify({
-        text: line.elevenText,
-        model_id: "eleven_v3",
-        voice_settings: { stability: 0.5 },
-      }),
-    },
-  );
   if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${await res.text()}`);
-  return Buffer.from(await res.arrayBuffer());
+  dialogue = await res.json();
+  writeFileSync(join(take, "raw.mp3"), Buffer.from(dialogue.audio_base64, "base64"));
+  delete dialogue.audio_base64;
+  writeFileSync(join(take, "dialogue.json"), JSON.stringify(dialogue));
 }
+const raw = join(take, "raw.wav");
+ff(["-i", join(take, "raw.mp3"), "-ac", "1", "-ar", String(SR), raw]);
 
-const engine = process.env.ELEVENLABS_API_KEY
-  ? "elevenlabs"
-  : process.env.OPENAI_API_KEY
-    ? "openai"
-    : null;
-if (!engine) {
-  console.error(
-    "Add ELEVENLABS_API_KEY or OPENAI_API_KEY to .env.local, then run with --env-file=.env.local",
-  );
-  process.exit(1);
+// Speech edges of each line, found from the audio itself (the character timings run continuously from one
+// line into the next, so they can't show the pauses): 10 ms frames, threshold 35 dB under the loudest frame.
+const pcm = execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", raw, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], { maxBuffer: 1 << 28 });
+const frames = [];
+const FRAME = 80; // 10 ms at 8 kHz
+for (let o = 0; o + FRAME * 2 <= pcm.length; o += FRAME * 2) {
+  let e = 0;
+  for (let k = 0; k < FRAME; k++) e += pcm.readInt16LE(o + 2 * k) ** 2;
+  frames.push(10 * Math.log10(e / FRAME / 32768 ** 2 + 1e-12));
 }
-console.log(
-  `Engine: ${engine === "elevenlabs" ? "ElevenLabs eleven_v3" : "OpenAI gpt-4o-mini-tts"}`,
-);
+const floor = Math.max(-45, Math.max(...frames) - 35);
+const spans = [...dialogue.voice_segments]
+  .sort((a, b) => a.dialogue_input_index - b.dialogue_input_index)
+  .map((s) => {
+    const f0 = Math.floor(s.start_time_seconds * 100);
+    const f1 = Math.min(frames.length, Math.ceil(s.end_time_seconds * 100));
+    let i = f0;
+    let j = f1 - 1;
+    while (i < j && frames[i] < floor) i++;
+    while (j > i && frames[j] < floor) j--;
+    return { start: i / 100, end: (j + 1) / 100, segStart: s.start_time_seconds, segEnd: s.end_time_seconds };
+  });
+if (process.env.DEBUG) console.error(spans);
+if (spans.length !== LINES.length) throw new Error(`Expected ${LINES.length} segments, got ${spans.length}`);
 
-// 1. Render and clean up each line (trim silence; phone EQ + light compression on Walter).
-const trim =
-  "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03,areverse," +
-  "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.08,areverse";
-const bioChain = `${trim},highpass=f=80,lowpass=f=9000,acompressor=threshold=-20dB:ratio=2:attack=10:release=150`;
-const phoneChain =
-  `${trim},highpass=f=300,lowpass=f=3400,equalizer=f=1500:t=q:w=1:g=3,` +
-  "acompressor=threshold=-24dB:ratio=3.5:attack=4:release=90,volume=1.2";
-
-const files = [];
-for (const [i, line] of LINES.entries()) {
-  const raw = join(work, `raw${i}`);
-  writeFileSync(
-    raw,
-    engine === "openai" ? await openaiLine(line) : await elevenLine(line),
-  );
-  const out = join(work, `line${i}.wav`);
-  ff([
-    "-i",
-    raw,
-    "-af",
-    line.phone ? phoneChain : bioChain,
-    "-ar",
-    "44100",
-    "-ac",
-    "1",
-    out,
-  ]);
-  files.push(out);
-  console.log(`  line ${i + 1}/${LINES.length}: ${duration(out).toFixed(2)}s`);
-}
-
-// 2. Lay the lines on a timeline (negative gaps overlap), over faint room tone, and master.
-let t = 0;
-const starts = LINES.map((line, i) => {
-  const start = Math.max(0, t + line.gap);
-  t = start + duration(files[i]);
-  return start;
+// Cut each line (small pad, never past its own segment) and place it on the new timeline.
+// Small seeded PRNG so a take's timing is reproducible.
+let state = seed * 9301 + 49297;
+const rand = () => ((state = (state * 233280 + 49297) % 2147483647) % 10000) / 10000;
+const placed = [];
+let end = 0;
+LINES.forEach((line, i) => {
+  const s = spans[i];
+  const from = Math.max(s.segStart, s.start - 0.04);
+  const to = Math.min(s.segEnd, s.end + 0.12);
+  const file = join(take, `line${i}.wav`);
+  ff(["-i", raw, "-af", `atrim=${from}:${to},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st=${Math.max(0, to - from - 0.04).toFixed(3)}:d=0.04`, file]);
+  const natural = i ? s.start - spans[i - 1].end : null;
+  // Keep the model's own pause when it left one; where it butted the turns together, pick a varied human gap
+  // (longer when Walter is answering a question: he's thinking).
+  const thinking = line.who === "Walter" && /\?\s*$/.test(LINES[i - 1]?.text ?? "");
+  const varied = (thinking ? 0.3 : 0.15) + rand() * (thinking ? 0.35 : 0.3);
+  const gap = line.overlap ? -line.overlap : natural >= MIN_GAP ? Math.min(MAX_GAP, natural) : varied;
+  const speechStart = i === 0 ? LEAD_IN : placed[i - 1].speechEnd + gap;
+  const fileStart = speechStart - (s.start - from);
+  placed.push({ ...line, file, fileStart, speechStart, speechEnd: speechStart + (s.end - s.start), natural });
+  end = Math.max(end, fileStart + duration(file));
 });
-const total = t + 0.8;
-const inputs = files.flatMap((f) => ["-i", f]);
-const delays = files
-  .map((_, i) => `[${i}]adelay=${Math.round(starts[i] * 1000)}:all=1[d${i}]`)
-  .join(";");
-const mix = files.map((_, i) => `[d${i}]`).join("");
-ff([
-  ...inputs,
-  "-filter_complex",
-  `${delays};anoisesrc=color=brown:amplitude=0.006:sample_rate=44100:duration=${total},highpass=f=60,lowpass=f=2500[room];` +
-    `${mix}[room]amix=inputs=${files.length + 1}:normalize=0:duration=longest,atrim=0:${total},` +
-    `loudnorm=I=-18:TP=-2:LRA=9,afade=t=in:d=0.1,afade=t=out:st=${(total - 0.4).toFixed(2)}:d=0.4`,
-  "-ar",
-  "44100",
-  "-ac",
-  "1",
-  "-c:a",
-  "libmp3lame",
-  "-b:a",
-  "128k",
-  OUT_MP3,
-]);
+const total = end + TAIL;
 
-writeFileSync(
-  OUT_SEGMENTS,
-  JSON.stringify(
-    {
-      engine:
-        engine === "elevenlabs"
-          ? "ElevenLabs eleven_v3"
-          : "OpenAI gpt-4o-mini-tts",
-      duration: Number(total.toFixed(1)),
-      segments: LINES.map((line, i) => ({
-        start: Number(starts[i].toFixed(1)),
-        who: line.who,
-        text: line.text,
-      })),
-    },
-    null,
-    2,
-  ) + "\n",
-);
-console.log(`Wrote ${OUT_MP3} (${total.toFixed(1)}s) and ${OUT_SEGMENTS}`);
+// Per-speaker tracks with their own processing.
+const chain = {
+  Walter:
+    "highpass=f=300,highpass=f=300,lowpass=f=3400,lowpass=f=3400,equalizer=f=1700:t=q:w=1.2:g=3," +
+    "acompressor=threshold=-24dB:ratio=3.5:attack=4:release=90:makeup=2,volume=2.2,asoftclip=type=tanh,volume=0.4",
+  Biographer:
+    "highpass=f=85,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=4000:t=q:w=1.5:g=1," +
+    "acompressor=threshold=-20dB:ratio=2:attack=12:release=160:makeup=1.5,aecho=0.9:0.7:17|29:0.11|0.07",
+};
+const tracks = {};
+for (const who of ["Walter", "Biographer"]) {
+  const mine = placed.filter((p) => p.who === who);
+  const inputs = mine.flatMap((p) => ["-i", p.file]);
+  const delays = mine.map((p, k) => `[${k}]adelay=${Math.round(p.fileStart * 1000)}:all=1[d${k}]`).join(";");
+  const mix = mine.map((_, k) => `[d${k}]`).join("");
+  tracks[who] = join(take, `${who}.wav`);
+  ff([...inputs, "-filter_complex", `${delays};${mix}amix=inputs=${mine.length}:normalize=0,apad=whole_dur=${total.toFixed(3)},atrim=0:${total.toFixed(3)},${chain[who]}`, "-ar", String(SR), "-ac", "1", tracks[who]]);
+}
+
+// Voices: Walter ~3 dB under the interviewer (far end of a phone line), then loudness. Targeting -15.5 lands the
+// finished MP3 (after the limiter and room tone) at about -16 LUFS, peaks under -1 dBTP.
+const pre = join(take, "voices-pre.wav");
+const voices = join(take, "voices.wav");
+ff(["-i", tracks.Biographer, "-i", tracks.Walter, "-filter_complex", "[1]volume=-3dB[w];[0][w]amix=inputs=2:normalize=0", pre]);
+const m = JSON.parse(ffStderr(["-i", pre, "-af", "loudnorm=I=-15.5:TP=-2:LRA=11:print_format=json"]).match(/\{[\s\S]*\}/)[0]);
+ff(["-i", pre, "-af",
+  `loudnorm=I=-15.5:TP=-2:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,` +
+  "alimiter=limit=0.79:attack=2:release=60:level=false", "-ar", String(SR), voices]);
+
+// Room tone: pink noise + a little line hiss, constant for the whole clip, scaled to -57 dBFS RMS.
+// Made 1 s longer than the voices and cut to their length, so the very end is never digital silence.
+const room = join(take, "room.wav");
+ff(["-f", "lavfi", "-i", `anoisesrc=color=pink:amplitude=0.05:sample_rate=${SR}:duration=${(total + 1).toFixed(3)}:seed=${seed}`,
+  "-f", "lavfi", "-i", `anoisesrc=color=white:amplitude=0.01:sample_rate=${SR}:duration=${(total + 1).toFixed(3)}:seed=${seed + 1}`,
+  "-filter_complex", "[0]highpass=f=70,lowpass=f=5000[a];[1]highpass=f=2500,lowpass=f=7000[b];[a][b]amix=inputs=2:normalize=0", room]);
+const roomRms = Number(ffStderr(["-i", room, "-af", "astats=metadata=0"]).match(/Overall[\s\S]*?RMS level dB: (-?[\d.]+)/)[1]);
+const out = join(take, "sample-call.mp3");
+ff(["-i", voices, "-i", room, "-filter_complex", `[1]volume=${(-57 - roomRms).toFixed(2)}dB[r];[0][r]amix=inputs=2:normalize=0:duration=first`,
+  "-ar", String(SR), "-ac", "1", "-c:a", "libmp3lame", "-b:a", "128k", out]);
+
+// Player timings: transcribe the finished mix and start each line 50 ms before its first spoken word. Lines that open
+// with a laugh/sigh/chuckle start when that sound does (the measured onset), since the sound is part of the line.
+const form = new FormData();
+form.append("model_id", "scribe_v1");
+form.append("tag_audio_events", "true");
+form.append("file", new Blob([readFileSync(out)], { type: "audio/mpeg" }), "sample-call.mp3");
+const sttRes = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: form });
+if (!sttRes.ok) throw new Error(`Speech-to-text ${sttRes.status}: ${await sttRes.text()}`);
+const stt = await sttRes.json();
+writeFileSync(join(take, "stt-timing.json"), JSON.stringify(stt));
+const spoken = stt.words.filter((w) => w.type === "word");
+const bare = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, "");
+const segments = placed.map((p) => {
+  let start = p.speechStart - 0.05;
+  if (!/^\[/.test(p.text)) {
+    const first = bare(display(p.text).split(" ")[0]);
+    const hits = spoken.filter((w) => bare(w.text) === first && Math.abs(w.start - p.speechStart) < 1.5);
+    if (hits.length) start = hits.reduce((a, b) => (Math.abs(a.start - p.speechStart) < Math.abs(b.start - p.speechStart) ? a : b)).start - 0.05;
+  }
+  return { start: Number(Math.max(0, start).toFixed(2)), who: p.who, text: display(p.text) };
+});
+writeFileSync(join(take, "segments.json"), JSON.stringify({ engine: "ElevenLabs eleven_v3 (text-to-dialogue)", duration: Number(duration(out).toFixed(1)), segments }, null, 2) + "\n");
+const turns = placed.slice(1).map((p, k) => ({ into: `${k + 2} ${p.who}`, gap: Number((p.speechStart - placed[k].speechEnd).toFixed(3)), natural: Number(p.natural.toFixed(3)) }));
+writeFileSync(join(take, "report.json"), JSON.stringify({ seed, stability, voices: VOICES, total, turns, placed: placed.map((p) => ({ who: p.who, speechStart: p.speechStart, speechEnd: p.speechEnd })) }, null, 2));
+console.log(`take ${take}: ${duration(out).toFixed(1)}s`);
+for (const x of turns) console.log(`  -> ${x.into.padEnd(14)} ${x.gap < 0 ? "OVERLAP" : "gap    "} ${x.gap.toFixed(2)}s (natural ${x.natural.toFixed(2)}s)`);

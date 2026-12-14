@@ -1,0 +1,36 @@
+{
+  "engine": "ElevenLabs eleven_v3",
+  "duration": 37.3,
+  "segments": [
+    {
+      "start": 0.3,
+      "who": "Biographer",
+      "text": "So, uh, last week you mentioned your very first car. What was it?"
+    },
+    {
+      "start": 5.4,
+      "who": "Walter",
+      "text": "Oh, the red Chevy. 1968. Four hundred dollars… every penny of it from bagging groceries that spring."
+    },
+    {
+      "start": 15.3,
+      "who": "Biographer",
+      "text": "Four hundred bucks! Where’d you drive it first?"
+    },
+    {
+      "start": 19.2,
+      "who": "Walter",
+      "text": "Straight to my mother’s house. I honked that horn until she came out on the porch… and she laughed so hard, she had to sit down on the steps."
+    },
+    {
+      "start": 28.2,
+      "who": "Biographer",
+      "text": "(laughs) What’d she say?"
+    },
+    {
+      "start": 30.6,
+      "who": "Walter",
+      "text": "She said, “Well, Walter… I guess you’re a grown man now.”"
+    }
+  ]
+}

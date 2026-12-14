@@ -1,36 +1,56 @@
 {
-  "engine": "ElevenLabs eleven_v3",
-  "duration": 37.3,
+  "engine": "ElevenLabs eleven_v3 (text-to-dialogue)",
+  "duration": 49.4,
   "segments": [
     {
-      "start": 0.3,
+      "start": 0.63,
       "who": "Biographer",
-      "text": "So, uh, last week you mentioned your very first car. What was it?"
+      "text": "So you promised me the Chevy story."
     },
     {
-      "start": 5.4,
+      "start": 2.3,
       "who": "Walter",
-      "text": "Oh, the red Chevy. 1968. Four hundred dollars… every penny of it from bagging groceries that spring."
+      "text": "The Chevy. Okay. So it was a, uh… a ’67— no, ’68. Red Bel Air, off Russ Miller’s lot. Four hundred dollars."
     },
     {
-      "start": 15.3,
+      "start": 12.95,
       "who": "Biographer",
-      "text": "Four hundred bucks! Where’d you drive it first?"
+      "text": "Four hundred—"
     },
     {
-      "start": 19.2,
+      "start": 13.81,
       "who": "Walter",
-      "text": "Straight to my mother’s house. I honked that horn until she came out on the porch… and she laughed so hard, she had to sit down on the steps."
+      "text": "—every penny. Bagging groceries at Hartley’s, you know, all spring."
     },
     {
-      "start": 28.2,
+      "start": 18.13,
       "who": "Biographer",
-      "text": "(laughs) What’d she say?"
+      "text": "How old were you?"
     },
     {
-      "start": 30.6,
+      "start": 19.11,
       "who": "Walter",
-      "text": "She said, “Well, Walter… I guess you’re a grown man now.”"
+      "text": "Sixteen. Well— sixteen and a week. And the first place I— oh, this was before Carol, I should say— anyway. Drove straight home, leaned on that horn till my mother came out on the porch."
+    },
+    {
+      "start": 31.95,
+      "who": "Biographer",
+      "text": "No way."
+    },
+    {
+      "start": 33.01,
+      "who": "Walter",
+      "text": "She’s drying her hands on a dish towel, and she just… laughed so hard she had to sit down on the steps."
+    },
+    {
+      "start": 38.72,
+      "who": "Biographer",
+      "text": "What’d she say?"
+    },
+    {
+      "start": 40.74,
+      "who": "Walter",
+      "text": "She said… “Well, Walter… I guess you’re a grown man now.” … I still think about that porch."
     }
   ]
 }
