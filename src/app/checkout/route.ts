@@ -13,14 +13,10 @@ export async function GET(request: NextRequest) {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin;
   if (!isPlan(plan) || PLANS[plan].retired) return NextResponse.redirect(new URL("/#pricing", appUrl));
 
-  const { priceEnv, couponEnv, mode, trialDays } = PLANS[plan];
+  const { priceEnv, mode, trialDays } = PLANS[plan];
   if (!process.env.STRIPE_SECRET_KEY || !process.env[priceEnv]) {
     return new Response(`Checkout isn't set up yet: add STRIPE_SECRET_KEY and ${priceEnv}.`, { status: 503 });
   }
-
-  // Monthly: $37/month with the first-month coupon ($14 off one month → $23). Without the coupon, plain $37.
-  const coupon = couponEnv ? process.env[couponEnv] : undefined;
-  if (couponEnv && !coupon) console.warn(`Checkout: ${couponEnv} is not set; ${plan} is sold without its discount.`);
 
   const supabase = await createClient();
   const {
@@ -56,7 +52,6 @@ export async function GET(request: NextRequest) {
     mode,
     ...accountFields,
     line_items: [{ price: process.env[priceEnv]!, quantity: 1 }],
-    ...(coupon && { discounts: [{ coupon }] }),
     metadata,
     ...(mode === "subscription" && {
       subscription_data: { ...(trialDays && { trial_period_days: trialDays }), metadata },

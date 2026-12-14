@@ -327,7 +327,7 @@ export default function TryCallDemo() {
                 href="/checkout?plan=monthly"
                 className="inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 font-semibold text-white hover:bg-ember"
               >
-                Start Monthly ($23 first month)
+                Start Monthly ($23/mo)
               </Link>
               <Link
                 href="/checkout?plan=gift_annual"

@@ -53,10 +53,10 @@ const outputs = [
 ];
 
 // ---------- Pricing ----------
-// Monthly is $37/month with $14 off the first month, so the first month is $23 (Stripe coupon itv_first_month_14,
-// applied at checkout), after a free first week.
-const MONTHLY_FIRST_MONTH_PRICE = 23;
-const MONTHLY_FULL_PRICE = 37;
+// Monthly is $23/month (Stripe STRIPE_PRICE_MONTHLY), after a free first week, and stays $23 for as long as the
+// subscriber stays: no coupon, no later increase. $37 is shown struck through as the former price.
+const MONTHLY_PRICE = 23;
+const MONTHLY_WAS_PRICE = 37;
 const CALL_PACK_PRICE = 25; // 3 calls, one-time
 const YEAR_PASS_PRICE = 219; // 52 weekly calls, one-time
 // The One-Year Pass saving is still measured against 12 months at $23 (left as it was).
@@ -89,7 +89,7 @@ function buildFaqs() {
   },
   {
     q: "How does the One-Year Pass work, and can I cancel?",
-    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. Monthly is $${MONTHLY_FIRST_MONTH_PRICE} for your first month, then $${MONTHLY_FULL_PRICE} a month, and you can cancel it anytime from your account. Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
+    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. Monthly is $${MONTHLY_PRICE} a month, your price stays $${MONTHLY_PRICE} for as long as you stay subscribed, and you can cancel it anytime from your account. Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
   },
   ];
 }
@@ -99,8 +99,11 @@ type PlanCard = {
   name: string;
   tier: "quiet" | "hero" | "standard";
   kicker: string | null;
+  introLabel?: string;
+  wasPrice?: string;
   price: string;
   unit: string;
+  priceLock?: string;
   priceNote: string | null;
   perCall: string;
   features: string[];
@@ -129,17 +132,20 @@ function buildPlans(): PlanCard[] {
     name: "Monthly",
     tier: "hero",
     kicker: "Our pick for most families",
-    price: `$${MONTHLY_FIRST_MONTH_PRICE}`,
-    unit: " first month",
-    priceNote: `then $${MONTHLY_FULL_PRICE}/mo · cancel anytime`,
-    perCall: `Under $6 per call the first month, then about $${(MONTHLY_FULL_PRICE / 4).toFixed(2)}`,
+    introLabel: "New lower price",
+    wasPrice: `$${MONTHLY_WAS_PRICE}`,
+    price: `$${MONTHLY_PRICE}`,
+    unit: "/mo",
+    priceLock: "Price locked for as long as you stay",
+    priceNote: `Sign up now and keep $${MONTHLY_PRICE}/mo · cancel anytime`,
+    perCall: `About $${(MONTHLY_PRICE / 4).toFixed(2)} per call`,
     features: [
       "4 calls a month (one every week)",
       "A written chapter after every call",
       "Private family podcast",
       "Cancel anytime",
     ],
-    cta: `Start Monthly: $${MONTHLY_FIRST_MONTH_PRICE} first month`,
+    cta: `Start Monthly: $${MONTHLY_PRICE}/mo`,
     href: "/checkout?plan=monthly",
     badge: null,
   },
@@ -176,7 +182,7 @@ function PrimaryCta({
       href={START_HREF}
       className={`inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-center text-base font-semibold text-white shadow-lg shadow-clay/25 transition hover:-translate-y-0.5 hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${className}`}
     >
-      {children ?? <>Start your parent&rsquo;s first call free, then ${MONTHLY_FIRST_MONTH_PRICE} your first month</>}
+      {children ?? <>Start your parent&rsquo;s first call free, then ${MONTHLY_PRICE}/mo</>}
     </Link>
   );
 }
@@ -477,7 +483,20 @@ export default function Home() {
                       >
                         {p.name}
                       </h3>
-                      <p className="mt-3 flex flex-wrap items-baseline gap-x-1">
+                      {p.introLabel && (
+                        <p className="mt-3 text-xs font-semibold tracking-widest text-clay uppercase">
+                          {p.introLabel}
+                        </p>
+                      )}
+                      <p className={`${p.introLabel ? "mt-1" : "mt-3"} flex flex-wrap items-baseline gap-x-1`}>
+                        {p.wasPrice && (
+                          <s
+                            aria-label={`Was ${p.wasPrice} a month`}
+                            className="mr-1.5 font-serif text-2xl text-muted decoration-2"
+                          >
+                            {p.wasPrice}
+                          </s>
+                        )}
                         <span
                           className={`font-serif font-semibold ${hero ? "text-6xl" : quiet ? "text-4xl" : "text-5xl"}`}
                         >
@@ -485,6 +504,9 @@ export default function Home() {
                         </span>
                         <span className="text-muted">{p.unit}</span>
                       </p>
+                      {p.priceLock && (
+                        <p className="mt-1 text-sm font-semibold text-clay-dark">{p.priceLock}</p>
+                      )}
                       {p.priceNote && (
                         <p className="mt-1.5 text-sm leading-snug text-muted">{p.priceNote}</p>
                       )}
