@@ -48,3 +48,13 @@
 - `scripts/generate-sample-call.mjs` renders `public/media/sample-call.mp3` and `src/components/sample-call-segments.json`
   (transcript timings) with ElevenLabs `eleven_v3` (ELEVENLABS_API_KEY) or OpenAI `gpt-4o-mini-tts` (OPENAI_API_KEY),
   then assembles it with ffmpeg: overlapping turns, phone EQ on the parent, room tone.
+
+## ElevenLabs (connected 2026-12-13)
+- `ELEVENLABS_API_KEY` in `.env.local` and Vercel (Production + Preview, Secret). Starter plan.
+- Vapi credential "ElevenLabs" (provider `11labs`) holds the same key, so Vapi assistants can use library voices.
+- A/B test: live assistant `aecc15c1-…` = OpenAI `gpt-realtime-2` + `marin` (what the site uses);
+  test assistant `f701c206-03af-4c29-8166-e045220e86ea` = `gpt-4o` + ElevenLabs `eleven_flash_v2_5`, Jessica
+  (`cgSgspJ2msm6clMCkdW9`), config in `src/lib/voice/vapi-assistant-elevenlabs.json`. To switch the site, copy that
+  config into `vapi-assistant.json` and run the sync script. Backup of the realtime assistant:
+  `scripts/vapi-backups/assistant-marin-realtime-2026-12-13.json`.
+- Homepage sample: ElevenLabs `eleven_v3`, Jessica (biographer) + Roger `CwhRBWXzGAHq8TQ4Fs17` (Walter).

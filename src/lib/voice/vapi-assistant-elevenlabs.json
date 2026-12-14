@@ -1,0 +1,41 @@
+{
+  "name": "ITV Biographer - ElevenLabs test",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "temperature": 0.8,
+    "maxTokens": 150
+  },
+  "voice": {
+    "provider": "11labs",
+    "voiceId": "cgSgspJ2msm6clMCkdW9",
+    "model": "eleven_flash_v2_5",
+    "language": "en",
+    "stability": 0.35,
+    "similarityBoost": 0.75,
+    "style": 0.35,
+    "useSpeakerBoost": true,
+    "speed": 1.0
+  },
+  "transcriber": {
+    "provider": "soniox",
+    "model": "stt-rt-v6",
+    "language": "en"
+  },
+  "startSpeakingPlan": {
+    "waitSeconds": 0.6,
+    "smartEndpointingPlan": {
+      "provider": "livekit",
+      "waitFunction": "200 + 800 * sqrt(x) + 2500 * x^3"
+    }
+  },
+  "stopSpeakingPlan": {
+    "numWords": 0,
+    "voiceSeconds": 0.15,
+    "backoffSeconds": 0.8
+  },
+  "backgroundSpeechDenoisingPlan": {
+    "smartDenoisingPlan": { "enabled": true }
+  },
+  "backgroundSound": "off"
+}

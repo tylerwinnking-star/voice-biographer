@@ -1,0 +1,69 @@
+{
+  "id": "aecc15c1-208d-4c02-8926-5137f3d0e15e",
+  "name": "In Their Voice Biographer",
+  "voice": {
+    "voiceId": "marin",
+    "provider": "openai"
+  },
+  "createdAt": "2026-12-11T20:00:50.192Z",
+  "updatedAt": "2026-12-11T23:29:32.595Z",
+  "model": {
+    "model": "gpt-realtime-2",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You're a warm, curious family story biographer on a phone call. Keep every turn to one or two short, casual spoken sentences and ask one specific question at a time."
+      }
+    ],
+    "provider": "openai",
+    "maxTokens": 250,
+    "temperature": 0.8
+  },
+  "firstMessage": "Hello.",
+  "voicemailMessage": "Please call back when you're available.",
+  "endCallMessage": "Goodbye.",
+  "transcriber": {
+    "model": "stt-rt-v6",
+    "language": "en",
+    "provider": "soniox",
+    "languages": [
+      "en"
+    ],
+    "fallbackPlan": {
+      "autoFallback": {
+        "enabled": true
+      }
+    }
+  },
+  "maxDurationSeconds": 600,
+  "metadata": {},
+  "backgroundSound": "off",
+  "analysisPlan": {
+    "summaryPlan": {
+      "enabled": false
+    },
+    "successEvaluationPlan": {
+      "enabled": false
+    }
+  },
+  "startSpeakingPlan": {
+    "waitSeconds": 0.6,
+    "smartEndpointingPlan": {
+      "provider": "livekit",
+      "waitFunction": "200 + 800 * sqrt(x) + 2500 * x^3"
+    }
+  },
+  "stopSpeakingPlan": {
+    "numWords": 0,
+    "voiceSeconds": 0.15,
+    "backoffSeconds": 0.8
+  },
+  "firstMessageInterruptionsEnabled": false,
+  "backgroundSpeechDenoisingPlan": {
+    "smartDenoisingPlan": {
+      "enabled": true
+    }
+  },
+  "latestVersion": "v5",
+  "isServerUrlSecretSet": false
+}

@@ -5,7 +5,7 @@
 //
 // Voice engine, picked from whichever key is set:
 //   ELEVENLABS_API_KEY → ElevenLabs eleven_v3 with audio tags ([chuckles], [sighs]...).
-//     Optional: ELEVENLABS_BIO_VOICE_ID, ELEVENLABS_PARENT_VOICE_ID (defaults: Sarah, Bill).
+//     Optional: ELEVENLABS_BIO_VOICE_ID, ELEVENLABS_PARENT_VOICE_ID (defaults: Jessica "Playful, Bright, Warm" for the biographer, Roger "Laid-Back, Casual" for the parent).
 //   OPENAI_API_KEY     → OpenAI gpt-4o-mini-tts with per-line acting instructions (voices: marin, cedar).
 // Needs ffmpeg on PATH.
 import { execFileSync } from "node:child_process";
@@ -31,7 +31,7 @@ const LINES = [
     who: "Biographer",
     gap: 0.35,
     phone: false,
-    text: "So last week you mentioned your very first car. What was it?",
+    text: "So, uh, last week you mentioned your very first car. What was it?",
     openaiText:
       "So, uh, last week you mentioned your very first car. What was it?",
     elevenText:
@@ -74,7 +74,7 @@ const LINES = [
     who: "Biographer",
     gap: -0.3,
     phone: false,
-    text: "Ha! What did she say?",
+    text: "(laughs) What’d she say?",
     openaiText: "Ha! What'd she say?",
     elevenText: "[laughs] What'd she say?",
     acting:
@@ -129,8 +129,8 @@ async function openaiLine(line) {
 
 async function elevenLine(line) {
   const voice = line.phone
-    ? process.env.ELEVENLABS_PARENT_VOICE_ID || "pqHfZKP75CvOlQylNhV4"
-    : process.env.ELEVENLABS_BIO_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
+    ? process.env.ELEVENLABS_PARENT_VOICE_ID || "CwhRBWXzGAHq8TQ4Fs17"
+    : process.env.ELEVENLABS_BIO_VOICE_ID || "cgSgspJ2msm6clMCkdW9";
   const res = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`,
     {
