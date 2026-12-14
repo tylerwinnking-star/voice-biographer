@@ -59,7 +59,7 @@ const outputs = [
 const MONTHLY_PROMO_ON = true;
 const MONTHLY_REGULAR_PRICE = "$37";
 const MONTHLY_INTRO_PRICE = 23;
-const MONTHLY_INTRO_ENDS: string | null = null;
+const MONTHLY_INTRO_ENDS: string | null = "January 31, 2027";
 const CALL_PACK_PRICE = 25; // 3 calls, one-time
 const YEAR_PASS_PRICE = 219; // 52 weekly calls, one-time
 
