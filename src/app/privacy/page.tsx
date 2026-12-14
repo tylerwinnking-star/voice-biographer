@@ -29,6 +29,7 @@ export default function PrivacyPage() {
           <li>To place the weekly calls and help the biographer remember earlier conversations.</li>
           <li>To create your family&rsquo;s podcast episodes, written chapters, and optional printed books.</li>
           <li>To run your account, process payments, and send you service emails.</li>
+          <li>To send you updates and offers about {BRAND} by email. You can unsubscribe anytime.</li>
         </ul>
         <p>We never sell your family&rsquo;s stories or personal information, and we never use them for advertising.</p>
       </section>

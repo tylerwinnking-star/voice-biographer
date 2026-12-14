@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import UsPhoneInput from "@/components/us-phone-input";
+import { createClient } from "@/lib/supabase/client";
 
 type Topic = {
   id: string;
@@ -78,10 +79,28 @@ export default function TryCallDemo() {
   const [topic, setTopic] = useState<Topic | null>(null);
   const [shown, setShown] = useState(0);
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  // Signed-in visitors use their account email (prefilled and locked).
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [call, setCall] = useState<{
-    state: "idle" | "pending" | "calling" | "signin" | "error";
+    state: "idle" | "pending" | "calling" | "error";
     message?: string;
   }>({ state: "idle" });
+
+  useEffect(() => {
+    let cancelled = false;
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        if (!cancelled && data.user?.email) {
+          setAccountEmail(data.user.email);
+          setEmail(data.user.email);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function startPreviewCall(e: React.FormEvent) {
     e.preventDefault();
@@ -90,6 +109,7 @@ export default function TryCallDemo() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        email: accountEmail ?? email,
         phoneNumber: phone,
         firstName: name || "there",
         topic: topic?.id ?? "childhood-home",
@@ -97,7 +117,6 @@ export default function TryCallDemo() {
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (res.ok) setCall({ state: "calling" });
-    else if (res.status === 401) setCall({ state: "signin" });
     else
       setCall({
         state: "error",
@@ -238,7 +257,8 @@ export default function TryCallDemo() {
           <p className="mt-2 leading-relaxed text-muted">
             We&rsquo;ll call the number you enter for a short, warm 3-minute
             preview using the name and story above. One free preview per
-            account. Only enter a number you have permission to call.
+            phone number and email. Only enter a number you have permission
+            to call.
           </p>
         </div>
         <div aria-live="polite">
@@ -247,33 +267,36 @@ export default function TryCallDemo() {
               <strong>Calling now.</strong> Your phone should ring in a few
               seconds. The preview ends on its own after 3 minutes.
             </p>
-          ) : call.state === "signin" ? (
-            <p className="rounded-2xl bg-sand/70 p-5 leading-relaxed">
-              Sign in first to get your free preview call. It takes one email
-              link.{" "}
-              <Link
-                href="/login"
-                className="inline-flex min-h-11 items-center font-semibold text-clay underline underline-offset-4"
-              >
-                Sign in
-              </Link>
-            </p>
           ) : (
-            <form
-              onSubmit={startPreviewCall}
-              className="flex flex-col gap-3 sm:flex-row"
-            >
-              <label className="sr-only" htmlFor="demo-phone">
-                Phone number
-              </label>
-              <UsPhoneInput
-                id="demo-phone"
-                required
-                value={phone}
-                onValueChange={setPhone}
-                className="flex-1 rounded-xl border-ink/15 bg-white"
-                inputClassName="text-lg"
-              />
+            <form onSubmit={startPreviewCall} className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <label className="sr-only" htmlFor="demo-email">
+                  Your email
+                </label>
+                <input
+                  id="demo-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  readOnly={accountEmail !== null}
+                  placeholder="Your email"
+                  maxLength={254}
+                  className="min-h-12 min-w-0 flex-1 rounded-xl border border-ink/15 bg-white px-4 text-lg text-ink outline-none focus:border-clay read-only:bg-sand/60 read-only:text-muted"
+                />
+                <label className="sr-only" htmlFor="demo-phone">
+                  Phone number
+                </label>
+                <UsPhoneInput
+                  id="demo-phone"
+                  required
+                  value={phone}
+                  onValueChange={setPhone}
+                  className="min-w-0 flex-1 rounded-xl border-ink/15 bg-white"
+                  inputClassName="text-lg"
+                />
+              </div>
               <button
                 type="submit"
                 disabled={call.state === "pending"}
@@ -283,6 +306,10 @@ export default function TryCallDemo() {
                   ? "Starting call…"
                   : "Call me: free 3-min preview"}
               </button>
+              <p className="text-xs leading-relaxed text-muted">
+                We&rsquo;ll email you about your preview and In Their Voice.
+                Unsubscribe anytime.
+              </p>
             </form>
           )}
           {call.state === "error" && (

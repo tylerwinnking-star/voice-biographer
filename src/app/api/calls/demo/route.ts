@@ -1,4 +1,4 @@
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { demoGreeting, demoSystemPrompt } from "@/lib/prompts";
@@ -13,46 +13,98 @@ const TOPICS: Record<string, string> = {
   "proudest-moment": "A moment they're especially proud of",
 };
 
-// POST /api/calls/demo { phoneNumber, firstName, topic }
-// Free homepage preview call: signed-in users only, one per account, hard 3-minute cutoff.
+const MAX_PREVIEWS_PER_IP_PER_DAY = 3;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// POST /api/calls/demo { email, phoneNumber, firstName, topic }
+// Free homepage preview call. No account needed: the visitor's email is saved in public.demo_leads (for marketing;
+// nothing is emailed from here). Limits: one preview per phone number ever, one per email, at most 3 per network per
+// 24 hours, plus one per account for signed-in users. Hard 3-minute cutoff.
 // Not stored in public.calls; the Vapi webhook ignores it (no matching row).
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user)
-    return Response.json({ error: "signin_required" }, { status: 401 });
 
-  if (user.app_metadata?.demo_call_at) {
-    return Response.json(
-      { error: "You've already had your free preview call." },
-      { status: 409 },
-    );
+  if (user?.app_metadata?.demo_call_at) {
+    return Response.json({ error: "You've already had your free preview call." }, { status: 409 });
   }
 
   const body = (await request.json().catch(() => ({}))) as {
+    email?: string;
     phoneNumber?: string;
     firstName?: string;
     topic?: string;
   };
+  // Signed-in visitors always use their account email.
+  const email = (user?.email ?? String(body.email ?? "")).trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254) {
+    return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
+  }
   const phone = normalizeUsPhoneToE164(body.phoneNumber);
+  if (!phone.ok) return Response.json({ error: phone.error }, { status: 400 });
   const firstName =
     String(body.firstName ?? "")
       .trim()
       .split(/\s+/)[0]
       ?.slice(0, 30) || "there";
-  const topic = TOPICS[String(body.topic)] ?? TOPICS["childhood-home"];
-  if (!phone.ok) return Response.json({ error: phone.error }, { status: 400 });
+  const topicId = TOPICS[String(body.topic)] ? String(body.topic) : "childhood-home";
+  const topic = TOPICS[topicId];
+
+  const salt = process.env.DEMO_HASH_SALT;
+  if (!salt) {
+    console.error("Demo call: DEMO_HASH_SALT is not set");
+    return Response.json({ error: "Free previews aren't available right now. Please try again later." }, { status: 503 });
+  }
+  const hash = (kind: string, value: string) => createHash("sha256").update(`${salt}:${kind}:${value}`).digest("hex");
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  const ipHash = ip ? hash("ip", ip) : null;
 
   const admin = createAdminClient();
-  // Claim the free preview before dialing so double-clicks can't place two calls.
-  await admin.auth.admin.updateUserById(user.id, {
-    app_metadata: {
-      ...user.app_metadata,
-      demo_call_at: new Date().toISOString(),
-    },
-  });
+
+  if (ipHash) {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count, error } = await admin
+      .from("demo_leads")
+      .select("id", { count: "exact", head: true })
+      .eq("ip_hash", ipHash)
+      .gte("created_at", since);
+    if (error) return serverError("count previews per IP", error.message);
+    if ((count ?? 0) >= MAX_PREVIEWS_PER_IP_PER_DAY) {
+      return Response.json({ error: "Too many previews from this network today." }, { status: 429 });
+    }
+  }
+
+  // Claim the preview before dialing, so double-clicks can't place two calls (the unique keys stop the second).
+  const { data: lead, error: insertError } = await admin
+    .from("demo_leads")
+    .insert({
+      email,
+      first_name: firstName === "there" ? null : firstName,
+      phone_hash: hash("phone", phone.e164),
+      ip_hash: ipHash,
+      topic: topicId,
+      user_id: user?.id ?? null,
+    })
+    .select("id")
+    .single<{ id: string }>();
+  if (insertError) {
+    if (insertError.code === "23505") {
+      const byPhone = /phone_hash/.test(`${insertError.message} ${insertError.details ?? ""}`);
+      return Response.json(
+        { error: byPhone ? "This number has already had a free preview." : "This email has already had a free preview." },
+        { status: 409 },
+      );
+    }
+    return serverError("save preview lead", insertError.message);
+  }
+
+  if (user) {
+    await admin.auth.admin.updateUserById(user.id, {
+      app_metadata: { ...user.app_metadata, demo_call_at: new Date().toISOString() },
+    });
+  }
 
   try {
     // Test feature (off unless ITV_INTRO_V2=true): a short, honest introduction before the story.
@@ -66,7 +118,7 @@ export async function POST(request: Request) {
         : demoSystemPrompt(firstName, topic),
       firstMessage: introV2 ? greetingDemoV2(firstName) : demoGreeting(firstName),
       maxDurationSeconds: DEMO_CALL_MAX_SECONDS,
-      metadata: { demo: "true", userId: user.id },
+      metadata: { demo: "true", ...(user && { userId: user.id }) },
     });
     return Response.json({
       ok: true,
@@ -75,13 +127,18 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     // Give the preview back if the call never went out.
-    await admin.auth.admin.updateUserById(user.id, {
-      app_metadata: { ...user.app_metadata, demo_call_at: null },
-    });
+    await admin.from("demo_leads").delete().eq("id", lead.id);
+    if (user) {
+      await admin.auth.admin.updateUserById(user.id, {
+        app_metadata: { ...user.app_metadata, demo_call_at: null },
+      });
+    }
     console.error("Demo call failed", err);
-    return Response.json(
-      { error: "We couldn't place the call. Please try again in a minute." },
-      { status: 502 },
-    );
+    return Response.json({ error: "We couldn't place the call. Please try again in a minute." }, { status: 502 });
   }
+}
+
+function serverError(step: string, message: string) {
+  console.error(`Demo call: couldn't ${step}`, { message });
+  return Response.json({ error: "Something went wrong. Please try again in a minute." }, { status: 500 });
 }

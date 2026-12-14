@@ -1,8 +1,8 @@
 export const BRAND = "In Their Voice";
 
-// Billing is deferred while calls are being tested, so "start" goes to sign-in → onboarding.
-// When Stripe is live, switch START_HREF to "/checkout?plan=monthly".
-export const START_HREF = "/login";
+// "Start" buttons go to the free preview call on the homepage (no account needed: just an email).
+// Returning customers use the "Sign in" links, which stay on /login.
+export const START_HREF = "/#try-it";
 export const GIFT_HREF = "/checkout?plan=gift_annual";
 
 // TODO: update to the real support inbox.
