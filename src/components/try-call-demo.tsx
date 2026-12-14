@@ -73,8 +73,7 @@ function script(name: string, topic: Topic): Line[] {
   ];
 }
 
-// monthlyPrice: the Monthly price this visitor would be charged (it depends on their sign-up offer window).
-export default function TryCallDemo({ monthlyPrice = 23 }: { monthlyPrice?: number }) {
+export default function TryCallDemo() {
   const [name, setName] = useState("");
   const [topic, setTopic] = useState<Topic | null>(null);
   const [shown, setShown] = useState(0);
@@ -301,7 +300,7 @@ export default function TryCallDemo({ monthlyPrice = 23 }: { monthlyPrice?: numb
                 href="/checkout?plan=monthly"
                 className="inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 font-semibold text-white hover:bg-ember"
               >
-                Start Monthly (${monthlyPrice}/mo)
+                Start Monthly ($23 first month)
               </Link>
               <Link
                 href="/checkout?plan=gift_annual"

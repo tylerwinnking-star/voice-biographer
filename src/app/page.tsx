@@ -8,10 +8,7 @@ import ChapterPreview from "@/components/chapter-preview";
 import TryCallDemo from "@/components/try-call-demo";
 import HeroSlideshow from "@/components/hero-slideshow";
 import TestimonialWall from "@/components/testimonial-wall";
-import OfferCountdown from "@/components/offer-countdown";
-import { cookies } from "next/headers";
 import { GIFT_HREF, START_HREF } from "@/lib/site";
-import { OFFER_COOKIE, currentOfferState, type OfferState } from "@/lib/offer";
 
 const steps = [
   {
@@ -56,25 +53,19 @@ const outputs = [
 ];
 
 // ---------- Pricing ----------
-// Monthly has a per-visitor sign-up price: $MONTHLY_OFFER_PRICE during the visitor's offer window (see src/lib/offer.ts),
-// $MONTHLY_FULL_PRICE after it. The window is real: checkout charges the full price once it has passed. When the offer
-// system is off (STRIPE_PRICE_MONTHLY_FULL or OFFER_COOKIE_SECRET not set), Monthly is simply $MONTHLY_OFFER_PRICE.
-const MONTHLY_OFFER_PRICE = 23;
+// Monthly is $37/month with $14 off the first month, so the first month is $23 (Stripe coupon itv_first_month_14,
+// applied at checkout), after a free first week.
+const MONTHLY_FIRST_MONTH_PRICE = 23;
 const MONTHLY_FULL_PRICE = 37;
 const CALL_PACK_PRICE = 25; // 3 calls, one-time
 const YEAR_PASS_PRICE = 219; // 52 weekly calls, one-time
-// The One-Year Pass saving is always measured against 12 months at $23, so its badge never changes with the offer.
+// The One-Year Pass saving is still measured against 12 months at $23 (left as it was).
 const YEAR_PASS_COMPARE_BASE = 23 * 12;
 
 const PACK_PER_CALL = CALL_PACK_PRICE / 3;
 const YEAR_SAVING = Math.round((1 - YEAR_PASS_PRICE / YEAR_PASS_COMPARE_BASE) * 100);
 
-// The Monthly price this visitor sees and would be charged.
-function monthlyPriceFor(offer: OfferState) {
-  return offer.enabled && !offer.active ? MONTHLY_FULL_PRICE : MONTHLY_OFFER_PRICE;
-}
-
-function buildFaqs(offer: OfferState) {
+function buildFaqs() {
   return [
   {
     q: "Will my parent know it's an AI?",
@@ -98,17 +89,11 @@ function buildFaqs(offer: OfferState) {
   },
   {
     q: "How does the One-Year Pass work, and can I cancel?",
-    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. ${monthlyFaqSentence(offer)} Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
+    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. Monthly is $${MONTHLY_FIRST_MONTH_PRICE} for your first month, then $${MONTHLY_FULL_PRICE} a month, and you can cancel it anytime from your account. Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
   },
   ];
 }
 
-function monthlyFaqSentence(offer: OfferState) {
-  if (!offer.enabled) return `Monthly is $${MONTHLY_OFFER_PRICE} a month, and you can cancel it anytime from your account.`;
-  if (offer.active)
-    return `Monthly is $${MONTHLY_OFFER_PRICE} a month when you sign up within your offer window (then $${MONTHLY_FULL_PRICE} a month), and you keep $${MONTHLY_OFFER_PRICE} for as long as you stay subscribed. You can cancel anytime from your account.`;
-  return `Monthly is $${MONTHLY_FULL_PRICE} a month, and you can cancel it anytime from your account.`;
-}
 
 type PlanCard = {
   name: string;
@@ -116,9 +101,7 @@ type PlanCard = {
   kicker: string | null;
   price: string;
   unit: string;
-  compareAt: string | null; // struck-through regular price, shown only during the offer window
   priceNote: string | null;
-  countdownDeadlineMs: number | null;
   perCall: string;
   features: string[];
   cta: string;
@@ -127,10 +110,7 @@ type PlanCard = {
 };
 
 // Left to right on desktop. On mobile, Monthly (the hero) comes first.
-function buildPlans(offer: OfferState): PlanCard[] {
-  const monthlyPrice = monthlyPriceFor(offer);
-  const monthlyPerCall = monthlyPrice / 4;
-  const offerShowing = offer.enabled && offer.active;
+function buildPlans(): PlanCard[] {
   return [
   {
     name: "Individual Calls",
@@ -138,9 +118,7 @@ function buildPlans(offer: OfferState): PlanCard[] {
     kicker: null,
     price: `$${CALL_PACK_PRICE}`,
     unit: " for 3 calls",
-    compareAt: null,
     priceNote: "One-time payment, never renews",
-    countdownDeadlineMs: null,
     perCall: `About $${PACK_PER_CALL.toFixed(2)} per call`,
     features: ["3 10-minute calls", "A written chapter after each call", "Private family podcast", "No subscription"],
     cta: `Buy 3 calls ($${CALL_PACK_PRICE})`,
@@ -151,27 +129,19 @@ function buildPlans(offer: OfferState): PlanCard[] {
     name: "Monthly",
     tier: "hero",
     kicker: "Our pick for most families",
-    price: `$${monthlyPrice}`,
-    unit: "/month",
-    compareAt: offerShowing ? `$${MONTHLY_FULL_PRICE}` : null,
-    priceNote: offerShowing
-      ? `Big discount when you sign up now. Lock in $${MONTHLY_OFFER_PRICE}/month for as long as you stay subscribed.`
-      : offer.enabled
-        ? "Cancel anytime."
-        : null,
-    countdownDeadlineMs: offerShowing ? offer.deadlineMs : null,
-    perCall: `${monthlyPerCall < 6 ? "Under $6" : `About $${monthlyPerCall.toFixed(2)}`} per call${
-      monthlyPerCall < PACK_PER_CALL ? ", less than buying calls one at a time" : ""
-    }`,
+    price: `$${MONTHLY_FIRST_MONTH_PRICE}`,
+    unit: " first month",
+    priceNote: `then $${MONTHLY_FULL_PRICE}/mo · cancel anytime`,
+    perCall: `Under $6 per call the first month, then about $${(MONTHLY_FULL_PRICE / 4).toFixed(2)}`,
     features: [
       "4 calls a month (one every week)",
       "A written chapter after every call",
       "Private family podcast",
       "Cancel anytime",
     ],
-    cta: offerShowing ? `Lock in $${MONTHLY_OFFER_PRICE}/mo` : `Start Monthly for $${monthlyPrice}/mo`,
+    cta: `Start Monthly: $${MONTHLY_FIRST_MONTH_PRICE} first month`,
     href: "/checkout?plan=monthly",
-    badge: offerShowing ? "Sign-up price" : null,
+    badge: null,
   },
   {
     name: "One-Year Pass",
@@ -179,9 +149,7 @@ function buildPlans(offer: OfferState): PlanCard[] {
     kicker: "Pay once · a lovely gift",
     price: `$${YEAR_PASS_PRICE}`,
     unit: " one time",
-    compareAt: null,
     priceNote: "vs. 12 months of Monthly",
-    countdownDeadlineMs: null,
     perCall: `About $${(YEAR_PASS_PRICE / 52).toFixed(2)} per call`,
     features: [
       "A full year of weekly calls (52)",
@@ -199,18 +167,16 @@ function buildPlans(offer: OfferState): PlanCard[] {
 function PrimaryCta({
   className = "",
   children,
-  monthlyPrice = MONTHLY_OFFER_PRICE,
 }: {
   className?: string;
   children?: React.ReactNode;
-  monthlyPrice?: number;
 }) {
   return (
     <Link
       href={START_HREF}
       className={`inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-center text-base font-semibold text-white shadow-lg shadow-clay/25 transition hover:-translate-y-0.5 hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${className}`}
     >
-      {children ?? <>Start your parent&rsquo;s first call free, then ${monthlyPrice}/mo</>}
+      {children ?? <>Start your parent&rsquo;s first call free, then ${MONTHLY_FIRST_MONTH_PRICE} your first month</>}
     </Link>
   );
 }
@@ -231,14 +197,9 @@ function Eyebrow({
   );
 }
 
-// Reads the visitor's offer cookie, so this page renders per request (the price shown must match checkout).
-export const instant = false;
-
-export default async function Home() {
-  const offer = await currentOfferState((await cookies()).get(OFFER_COOKIE)?.value);
-  const monthlyPrice = monthlyPriceFor(offer);
-  const plans = buildPlans(offer);
-  const faqs = buildFaqs(offer);
+export default function Home() {
+  const plans = buildPlans();
+  const faqs = buildFaqs();
   return (
     <>
       <SiteNav overHero />
@@ -449,7 +410,7 @@ export default async function Home() {
               </p>
             </Reveal>
             <Reveal delay={120} className="mt-12 text-ink">
-              <TryCallDemo monthlyPrice={monthlyPrice} />
+              <TryCallDemo />
             </Reveal>
           </div>
         </section>
@@ -517,14 +478,6 @@ export default async function Home() {
                         {p.name}
                       </h3>
                       <p className="mt-3 flex flex-wrap items-baseline gap-x-1">
-                        {p.compareAt && (
-                          <s
-                            aria-label={`Regular price ${p.compareAt} per month`}
-                            className="mr-1.5 font-serif text-2xl font-semibold text-muted line-through"
-                          >
-                            {p.compareAt}
-                          </s>
-                        )}
                         <span
                           className={`font-serif font-semibold ${hero ? "text-6xl" : quiet ? "text-4xl" : "text-5xl"}`}
                         >
@@ -534,13 +487,6 @@ export default async function Home() {
                       </p>
                       {p.priceNote && (
                         <p className="mt-1.5 text-sm leading-snug text-muted">{p.priceNote}</p>
-                      )}
-                      {p.countdownDeadlineMs !== null && (
-                        <OfferCountdown
-                          deadlineMs={p.countdownDeadlineMs}
-                          offerPrice={MONTHLY_OFFER_PRICE}
-                          fullPrice={MONTHLY_FULL_PRICE}
-                        />
                       )}
                       <p className={`mt-2 text-sm font-medium ${quiet ? "text-muted" : "text-clay"}`}>
                         {p.perCall}
@@ -629,7 +575,7 @@ export default async function Home() {
               up the phone.
             </p>
             <div className="mt-10 flex flex-col items-center gap-4">
-              <PrimaryCta monthlyPrice={monthlyPrice} />
+              <PrimaryCta />
               <Link
                 href={GIFT_HREF}
                 className="inline-flex min-h-11 items-center text-sm font-medium text-cream/85 underline-offset-4 hover:underline"
