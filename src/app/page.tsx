@@ -464,7 +464,7 @@ export default async function Home() {
               </h2>
             </Reveal>
           </div>
-          {/* Full-bleed wall: outside the max-width container; each row clips its own overflow. */}
+          {/* Outside the padded container so the phone swipe row can run edge to edge; the wall sets its own width. */}
           <Reveal delay={120} className="mt-12">
             <TestimonialWall />
           </Reveal>

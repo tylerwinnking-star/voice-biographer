@@ -1,12 +1,13 @@
 import Image from "next/image";
 import data from "./testimonials.json";
 
-// The reviews in testimonials.json are EXAMPLES, not real customer reviews. Keep this note on while any example
-// remains. Once the wall holds only real reviews (shared with permission), set it to false.
+// The reviews in testimonials.json are EXAMPLES, not real customer reviews, and the photos in
+// public/images/testimonials/ are AI-generated faces of people who don't exist. Keep this note on while any example
+// remains. Once the wall holds only real reviews and photos (shared with permission), set it to false.
 const SHOW_EXAMPLE_NOTE = true;
 
-// One entry per card. rating (1–5) and photo (a path under /images/testimonials/) are optional: add them only for
-// real reviews. Without a photo the card shows the person's initial.
+// One entry per card. rating (1–5) and photo (a path under /images/testimonials/) are optional. Without a photo the
+// card shows the person's initial.
 type Testimonial = {
   name: string;
   relation: string;
@@ -16,34 +17,12 @@ type Testimonial = {
 };
 
 const testimonials = data as Testimonial[];
-const half = Math.ceil(testimonials.length / 2);
-const ROWS = [testimonials.slice(0, half), testimonials.slice(half)];
 
 const AVATAR_TONES = ["bg-clay/15 text-clay-dark", "bg-sage/20 text-sage", "bg-ink/10 text-ink"];
 
-// CSS marquee: each row holds its cards twice and slides left by exactly one copy (-50%), so the loop has no seam.
-// Spacing is a right margin on every card (not flex gap), which keeps the two copies exactly the same width.
-// Paused on hover and keyboard focus. With reduced motion, rows become normal swipeable rows.
-const css = `
-.tw-row {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-}
-.tw-track { display: flex; width: max-content; animation: tw-scroll 60s linear infinite; }
-.tw-row[data-direction="right"] .tw-track { animation-direction: reverse; }
-.tw-row:hover .tw-track, .tw-row:focus-within .tw-track { animation-play-state: paused; }
-@keyframes tw-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .tw-track { animation: none; padding-inline: 1.25rem; }
-  .tw-row { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; }
-  .tw-copy[aria-hidden="true"] { display: none; }
-  .tw-card { scroll-snap-align: start; }
-}
-`;
-
 function Stars({ rating }: { rating: number }) {
   return (
-    <div className="mt-4 flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
+    <div className="flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <svg
           key={i}
@@ -61,10 +40,16 @@ function Stars({ rating }: { rating: number }) {
 
 function Card({ t, tone }: { t: Testimonial; tone: string }) {
   return (
-    <figure className="tw-card mr-5 flex w-[280px] shrink-0 flex-col rounded-3xl bg-sand p-6 shadow-lg shadow-espresso/5 sm:w-[320px]">
+    <figure className="flex h-full flex-col rounded-3xl bg-sand p-6 shadow-lg shadow-espresso/5 sm:p-7">
       <figcaption className="flex items-center gap-3">
         {t.photo ? (
-          <Image src={t.photo} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full object-cover" />
+          <Image
+            src={t.photo}
+            alt={`Photo of ${t.name}`}
+            width={48}
+            height={48}
+            className="h-12 w-12 shrink-0 rounded-full object-cover"
+          />
         ) : (
           <span
             aria-hidden
@@ -78,43 +63,40 @@ function Card({ t, tone }: { t: Testimonial; tone: string }) {
           <span className="block text-sm text-muted">{t.relation}</span>
         </span>
       </figcaption>
-      {typeof t.rating === "number" && <Stars rating={t.rating} />}
       <blockquote className="mt-4 font-serif text-lg leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
+      {typeof t.rating === "number" && (
+        <div className="mt-auto pt-5">
+          <Stars rating={t.rating} />
+        </div>
+      )}
     </figure>
   );
 }
 
+// No motion: on phones the cards sit in one swipeable row (with a peek of the next card); from md up they wrap and
+// center (3 + 2 on desktop). Each card appears once in the DOM.
 export default function TestimonialWall() {
   return (
-    <div>
-      <style>{css}</style>
+    <div className="mx-auto max-w-6xl md:px-8">
       {SHOW_EXAMPLE_NOTE && (
         <p className="mx-auto mb-10 w-fit max-w-[calc(100%-2.5rem)] rounded-full bg-sand px-4 py-1.5 text-center text-sm font-medium text-muted">
           Example reviews &ndash; real family stories coming soon.
         </p>
       )}
-      <div className="flex flex-col gap-2">
-        {ROWS.map((row, r) => (
-          <div
-            key={r}
-            className="tw-row overflow-hidden py-4 outline-none focus-visible:ring-2 focus-visible:ring-clay/40"
-            data-direction={r === 0 ? "left" : "right"}
-            tabIndex={0}
-            role="region"
-            aria-label={`${SHOW_EXAMPLE_NOTE ? "Example family reviews" : "Family reviews"}, row ${r + 1} of ${ROWS.length}`}
+      <ul
+        className="flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:snap-none md:flex-wrap md:justify-center md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+        aria-label={SHOW_EXAMPLE_NOTE ? "Example family reviews" : "Family reviews"}
+        tabIndex={0}
+      >
+        {testimonials.map((t, i) => (
+          <li
+            key={t.name}
+            className="w-[85%] max-w-[340px] shrink-0 snap-start md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
           >
-            <div className="tw-track">
-              {[0, 1].map((copy) => (
-                <div key={copy} className="tw-copy flex" aria-hidden={copy === 1 ? true : undefined}>
-                  {row.map((t, i) => (
-                    <Card key={t.name} t={t} tone={AVATAR_TONES[(i + r) % AVATAR_TONES.length]} />
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+            <Card t={t} tone={AVATAR_TONES[i % AVATAR_TONES.length]} />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
