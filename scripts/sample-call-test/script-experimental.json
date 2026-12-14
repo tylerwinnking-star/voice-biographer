@@ -1,0 +1,41 @@
+{
+  "narrator": "Ray",
+  "lines": [
+    {
+      "who": "Biographer",
+      "text": "So last week you mentioned a glove."
+    },
+    {
+      "who": "Ray",
+      "text": "[chuckles] The glove. Okay. It was a, uh… a Rawlings. Dad got it when I was eight— no, nine. So every night he'd work neatsfoot oil into the pocket, tie a ball in with the laces, and shove it under my mattress."
+    },
+    {
+      "who": "Biographer",
+      "text": "Under your mattress?",
+      "overlap": 0.1
+    },
+    {
+      "who": "Ray",
+      "text": "Every night. All winter long. [laughs] Then summer, the backyard, dusk. \"Keep your eye on it, Ray. Two more, then supper.\"",
+      "overlap": 0.1
+    },
+    {
+      "who": "Biographer",
+      "text": "[laughs] Two more.",
+      "overlap": 0.4
+    },
+    {
+      "who": "Ray",
+      "text": "[laughs] Never was two more. We'd go till I couldn't see the ball. Mom would flip the porch light on, that's how you knew. The last time was that April. Before he got sick. He couldn't throw it hard anymore, so he just… lobbed it. Easy. Like I was the one who might… [laughs softly] break. [exhales] Hm. Sorry."
+    },
+    {
+      "who": "Biographer",
+      "text": "What did he say?",
+      "pauseBefore": 2.1
+    },
+    {
+      "who": "Ray",
+      "text": "[sighs] Same as always. \"Two more, then supper.\" … And we did two. Just two. … I'd give anything to lose that ball in the dark one more time."
+    }
+  ]
+}

@@ -1,56 +1,46 @@
 {
   "engine": "ElevenLabs eleven_v3 (text-to-dialogue)",
-  "duration": 49.4,
+  "duration": 69.9,
   "segments": [
     {
-      "start": 0.63,
+      "start": 0.55,
       "who": "Biographer",
-      "text": "So you promised me the Chevy story."
+      "text": "So last week you mentioned a glove."
     },
     {
-      "start": 2.3,
-      "who": "Walter",
-      "text": "The Chevy. Okay. So it was a, uh… a ’67— no, ’68. Red Bel Air, off Russ Miller’s lot. Four hundred dollars."
+      "start": 2.75,
+      "who": "Ray",
+      "text": "The glove. Okay. It was a, uh… a Rawlings. Dad got it when I was eight— no, nine. So every night he’d work neatsfoot oil into the pocket, tie a ball in with the laces, and shove it under my mattress."
     },
     {
-      "start": 12.95,
+      "start": 18.53,
       "who": "Biographer",
-      "text": "Four hundred—"
+      "text": "Under your mattress?"
     },
     {
-      "start": 13.81,
-      "who": "Walter",
-      "text": "—every penny. Bagging groceries at Hartley’s, you know, all spring."
+      "start": 19.79,
+      "who": "Ray",
+      "text": "Every night. All winter long. Then summer, the backyard, dusk. “Keep your eye on it, Ray. Two more, then supper.”"
     },
     {
-      "start": 18.13,
+      "start": 28.17,
       "who": "Biographer",
-      "text": "How old were you?"
+      "text": "Two more."
     },
     {
-      "start": 19.11,
-      "who": "Walter",
-      "text": "Sixteen. Well— sixteen and a week. And the first place I— oh, this was before Carol, I should say— anyway. Drove straight home, leaned on that horn till my mother came out on the porch."
+      "start": 30.51,
+      "who": "Ray",
+      "text": "Never was two more. We’d go till I couldn’t see the ball. Mom would flip the porch light on, that’s how you knew. The last time was that April. Before he got sick. He couldn’t throw it hard anymore, so he just… lobbed it. Easy. Like I was the one who might… break. Sorry."
     },
     {
-      "start": 31.95,
+      "start": 53.83,
       "who": "Biographer",
-      "text": "No way."
+      "text": "What did he say?"
     },
     {
-      "start": 33.01,
-      "who": "Walter",
-      "text": "She’s drying her hands on a dish towel, and she just… laughed so hard she had to sit down on the steps."
-    },
-    {
-      "start": 38.72,
-      "who": "Biographer",
-      "text": "What’d she say?"
-    },
-    {
-      "start": 40.74,
-      "who": "Walter",
-      "text": "She said… “Well, Walter… I guess you’re a grown man now.” … I still think about that porch."
+      "start": 54.82,
+      "who": "Ray",
+      "text": "Same as always. “Two more, then supper.” … And we did two. Just two. … I’d give anything to lose that ball in the dark one more time."
     }
   ]
 }

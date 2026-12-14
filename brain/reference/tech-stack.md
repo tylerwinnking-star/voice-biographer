@@ -57,4 +57,5 @@
   (`cgSgspJ2msm6clMCkdW9`), config in `src/lib/voice/vapi-assistant-elevenlabs.json`. To switch the site, copy that
   config into `vapi-assistant.json` and run the sync script. Backup of the realtime assistant:
   `scripts/vapi-backups/assistant-marin-realtime-2026-12-13.json`.
-- Homepage sample: ElevenLabs `eleven_v3`, Jessica (biographer) + Roger `CwhRBWXzGAHq8TQ4Fs17` (Walter).
+- Homepage sample: ElevenLabs `eleven_v3`, Jessica `cgSgspJ2msm6clMCkdW9` (biographer) + "Mark - Senior American male"
+  `JC5CBXLZbkEMt52L9Raa` (Ray). Script: `scripts/sample-call-test/script.json`.

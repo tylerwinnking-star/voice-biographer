@@ -6,24 +6,25 @@ export default function ChapterPreview() {
       <div className="flex-1 px-7 py-8 sm:px-10 sm:py-10">
         <p className="text-xs font-semibold uppercase tracking-widest text-clay">Chapter 4 · From a Tuesday call</p>
         <h3 className="mt-3 font-serif text-3xl leading-tight font-semibold text-balance sm:text-4xl">
-          The Red Chevy and the Summer of &rsquo;68
+          Two More, Then Supper
         </h3>
         <div className="mt-6 space-y-4 font-serif text-[1.05rem] leading-relaxed text-ink/85">
           <p>
             <span className="float-left mr-2 mt-1 font-serif text-5xl leading-[0.8] font-semibold text-clay">I</span>
-            bagged groceries at Hartley&rsquo;s all that spring, every Saturday and most afternoons. When I had four
-            hundred dollars folded up in a coffee can, I walked down to Russ Miller&rsquo;s lot and bought the red Chevy.
-            It had a crack in the dash and a radio that only played one station, and I thought it was the finest thing
-            on four wheels.
+            was nine when Dad bought me my first glove, a Rawlings, stiff as a board. Every night that winter he worked
+            neatsfoot oil into the pocket, tied a ball in with the laces, and slid it under my mattress. I can still
+            smell it: oil, leather, and a little of his Pall Malls. Come summer we&rsquo;d be out in the backyard at
+            dusk. &ldquo;Keep your eye on it, Ray,&rdquo; he&rsquo;d say. &ldquo;Two more, then supper.&rdquo; It was
+            never two more.
           </p>
           <p>
-            The first place I drove was home. I pulled up out front and leaned on that horn until Mother came out on
-            the porch, drying her hands on her apron. She took one look at me behind the wheel and laughed so hard she
-            had to sit right down on the steps.
+            The last time was that April, before he got sick. He couldn&rsquo;t throw hard anymore, so he lobbed it to
+            me, nice and easy, like I was the one who might break. He said it one last time, two more, then supper. And
+            for once, it was only two.
           </p>
         </div>
         <blockquote className="mt-6 border-l-2 border-clay pl-5 font-serif text-xl leading-snug text-ink italic">
-          &ldquo;Well, Walter, I guess you&rsquo;re a grown man now.&rdquo;
+          &ldquo;I&rsquo;d give anything to lose that ball in the dark one more time.&rdquo;
         </blockquote>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink/10 bg-sand/60 px-7 py-4 text-xs font-medium text-muted sm:px-10">

@@ -1,16 +1,20 @@
 // Homepage "Sample" call: one ElevenLabs eleven_v3 dialogue, produced like a real recorded phone call.
-// Script and direction: scripts/sample-call-script.md (keep LINES below in step with it).
+// Script and direction: scripts/sample-call-script.md; the lines themselves are read from a JSON file:
+//   { "narrator": "Ray", "lines": [ { "who": "Biographer" | <narrator>, "text": "...",
+//       "overlap": <s this line starts BEFORE the previous one ends>, "pauseBefore": <s of real silence before it> } ] }
 //
-//   node --env-file=.env.local scripts/generate-sample-call.mjs --seed 11 [--out /tmp/itv-sample-takes]
-//        [--walter <voiceId>] [--interviewer <voiceId>] [--stability 0.5]
+//   node --env-file=.env.local scripts/generate-sample-call.mjs --seed 11 --label a
+//        [--script scripts/sample-call-test/script.json] [--out /tmp/itv-sample-takes]
+//        [--narrator <voiceId>] [--interviewer <voiceId>] [--stability 0.5]
 //   node scripts/generate-sample-call.mjs --install <takeDir>   # copy a take to the site (backs up the old one)
 //
 // Generating never touches the site; only --install does.
 // Pipeline:
 //   1. POST /v1/text-to-dialogue/with-timestamps (eleven_v3): both speakers in ONE generation, natural turn-taking.
 //   2. Cut each line out using the returned character timings; re-time the turns: natural gaps clamped to
-//      120–700 ms, plus scripted overlaps (a cut-in, a backchannel, a laugh over a laugh).
-//   3. Walter = cell phone (300–3400 Hz band, compression, light saturation, ~3 dB quieter).
+//      120–700 ms, plus scripted overlaps (a cut-in, a backchannel, a laugh over a laugh) and scripted
+//      pauseBefore silences (exact length, room tone underneath).
+//   3. Narrator = cell phone (300–3400 Hz band, compression, light saturation, ~3 dB quieter).
 //      Interviewer = fuller and closer (recording on her end) with a faint small-room reverb.
 //   4. Constant room tone / line hiss (-57 dBFS RMS) under everything; no fades to digital silence.
 //   5. Two-pass loudnorm to -16 LUFS, limiter below -1 dBTP, MP3 44.1 kHz mono 128 kbps (what the player loads).
@@ -23,25 +27,16 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 
-// Chosen 2026-12-13 from the ElevenLabs Voice Library (see sample-call-script.md).
-const VOICES = {
-  Walter: opt("--walter", "k11eEqQB8mytYnx5Rg6O"), // "Charley - Calm": older American man, a bit of country
-  Biographer: opt("--interviewer", "u8qCcf2br17RVf03Ffdn"), // "Christine - Calm & Friendly": warm, everyday
-};
+const SCRIPT = JSON.parse(readFileSync(resolve(opt("--script", join(ROOT, "scripts/sample-call-test/script.json"))), "utf8"));
+const NARRATOR = SCRIPT.narrator; // speaker key for the parent; the other speaker is always "Biographer"
+const LINES = SCRIPT.lines;
+for (const l of LINES) if (l.who !== NARRATOR && l.who !== "Biographer") throw new Error(`Unknown speaker "${l.who}"`);
 
-// overlap: seconds this line starts BEFORE the previous one ends.
-const LINES = [
-  { who: "Biographer", text: "So you promised me the Chevy story." },
-  { who: "Walter", text: "[chuckles] The Chevy. Okay. So it was a, uh… a '67— no, '68. Red Bel Air, off Russ Miller's lot. Four hundred dollars." },
-  { who: "Biographer", text: "Four hundred—" },
-  { who: "Walter", text: "—every penny. Bagging groceries at Hartley's, you know, all spring.", overlap: 0.12 },
-  { who: "Biographer", text: "How old were you?" },
-  { who: "Walter", text: "Sixteen. Well— sixteen and a week. [laughs] And the first place I— oh, this was before Carol, I should say— anyway. Drove straight home, leaned on that horn till my mother came out on the porch." },
-  { who: "Biographer", text: "No way.", overlap: 0.15 },
-  { who: "Walter", text: "She's drying her hands on a dish towel, and she just… laughed so hard she had to sit down on the steps. [laughs]" },
-  { who: "Biographer", text: "[laughs] What'd she say?", overlap: 0.45 },
-  { who: "Walter", text: "[sighs] She said… \"Well, Walter… I guess you're a grown man now.\" … I still think about that porch." },
-];
+// Chosen from the ElevenLabs Voice Library (see sample-call-script.md).
+const VOICES = {
+  [NARRATOR]: opt("--narrator", "JC5CBXLZbkEMt52L9Raa"), // "Mark - Senior American male": warm, conversational, older
+  Biographer: opt("--interviewer", "cgSgspJ2msm6clMCkdW9"), // Jessica: warm, late 30s
+};
 const MIN_GAP = 0.12;
 const MAX_GAP = 0.7;
 const LEAD_IN = 0.6;
@@ -63,8 +58,12 @@ if (args.includes("--install")) {
   const backups = join(ROOT, "scripts/sample-call-backups");
   mkdirSync(backups, { recursive: true });
   const stamp = new Date().toISOString().slice(0, 10);
-  copyFileSync(mp3, join(backups, `sample-call-before-${stamp}.mp3`));
-  copyFileSync(seg, join(backups, `sample-call-segments-before-${stamp}.json`));
+  // Never overwrite an earlier backup: add -2, -3, ... when the name is taken.
+  let n = 1;
+  const name = (base, ext) => `${base}${n > 1 ? `-${n}` : ""}.${ext}`;
+  while (existsSync(join(backups, name(`sample-call-before-${stamp}`, "mp3"))) || existsSync(join(backups, name(`sample-call-segments-before-${stamp}`, "json")))) n++;
+  copyFileSync(mp3, join(backups, name(`sample-call-before-${stamp}`, "mp3")));
+  copyFileSync(seg, join(backups, name(`sample-call-segments-before-${stamp}`, "json")));
   copyFileSync(join(take, "sample-call.mp3"), mp3);
   copyFileSync(join(take, "segments.json"), seg);
   console.log(`Installed ${take} (previous version backed up in scripts/sample-call-backups/)`);
@@ -76,7 +75,8 @@ const key = process.env.ELEVENLABS_API_KEY;
 if (!key) throw new Error("Set ELEVENLABS_API_KEY (run with --env-file=.env.local)");
 const seed = Number(opt("--seed", 1));
 const stability = Number(opt("--stability", 0.5)); // eleven_v3: 0 Creative, 0.5 Natural, 1 Robust
-const take = resolve(opt("--out", "/tmp/itv-sample-takes"), `take-seed${seed}-${VOICES.Walter.slice(0, 6)}`);
+const label = opt("--label", "");
+const take = resolve(opt("--out", "/tmp/itv-sample-takes"), `take-${label ? `${label}-` : ""}seed${seed}-s${stability}-${VOICES[NARRATOR].slice(0, 6)}`);
 mkdirSync(take, { recursive: true });
 
 let dialogue;
@@ -142,10 +142,10 @@ LINES.forEach((line, i) => {
   ff(["-i", raw, "-af", `atrim=${from}:${to},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st=${Math.max(0, to - from - 0.04).toFixed(3)}:d=0.04`, file]);
   const natural = i ? s.start - spans[i - 1].end : null;
   // Keep the model's own pause when it left one; where it butted the turns together, pick a varied human gap
-  // (longer when Walter is answering a question: he's thinking).
-  const thinking = line.who === "Walter" && /\?\s*$/.test(LINES[i - 1]?.text ?? "");
+  // (longer when the narrator is answering a question: he's thinking). A scripted pauseBefore is used exactly.
+  const thinking = line.who === NARRATOR && /\?\s*$/.test(LINES[i - 1]?.text ?? "");
   const varied = (thinking ? 0.3 : 0.15) + rand() * (thinking ? 0.35 : 0.3);
-  const gap = line.overlap ? -line.overlap : natural >= MIN_GAP ? Math.min(MAX_GAP, natural) : varied;
+  const gap = line.pauseBefore != null ? line.pauseBefore : line.overlap ? -line.overlap : natural >= MIN_GAP ? Math.min(MAX_GAP, natural) : varied;
   const speechStart = i === 0 ? LEAD_IN : placed[i - 1].speechEnd + gap;
   const fileStart = speechStart - (s.start - from);
   placed.push({ ...line, file, fileStart, speechStart, speechEnd: speechStart + (s.end - s.start), natural });
@@ -155,7 +155,7 @@ const total = end + TAIL;
 
 // Per-speaker tracks with their own processing.
 const chain = {
-  Walter:
+  [NARRATOR]:
     "highpass=f=300,highpass=f=300,lowpass=f=3400,lowpass=f=3400,equalizer=f=1700:t=q:w=1.2:g=3," +
     "acompressor=threshold=-24dB:ratio=3.5:attack=4:release=90:makeup=2,volume=2.2,asoftclip=type=tanh,volume=0.4",
   Biographer:
@@ -163,7 +163,7 @@ const chain = {
     "acompressor=threshold=-20dB:ratio=2:attack=12:release=160:makeup=1.5,aecho=0.9:0.7:17|29:0.11|0.07",
 };
 const tracks = {};
-for (const who of ["Walter", "Biographer"]) {
+for (const who of [NARRATOR, "Biographer"]) {
   const mine = placed.filter((p) => p.who === who);
   const inputs = mine.flatMap((p) => ["-i", p.file]);
   const delays = mine.map((p, k) => `[${k}]adelay=${Math.round(p.fileStart * 1000)}:all=1[d${k}]`).join(";");
@@ -172,11 +172,11 @@ for (const who of ["Walter", "Biographer"]) {
   ff([...inputs, "-filter_complex", `${delays};${mix}amix=inputs=${mine.length}:normalize=0,apad=whole_dur=${total.toFixed(3)},atrim=0:${total.toFixed(3)},${chain[who]}`, "-ar", String(SR), "-ac", "1", tracks[who]]);
 }
 
-// Voices: Walter ~3 dB under the interviewer (far end of a phone line), then loudness. Targeting -15.5 lands the
+// Voices: narrator ~3 dB under the interviewer (far end of a phone line), then loudness. Targeting -15.5 lands the
 // finished MP3 (after the limiter and room tone) at about -16 LUFS, peaks under -1 dBTP.
 const pre = join(take, "voices-pre.wav");
 const voices = join(take, "voices.wav");
-ff(["-i", tracks.Biographer, "-i", tracks.Walter, "-filter_complex", "[1]volume=-3dB[w];[0][w]amix=inputs=2:normalize=0", pre]);
+ff(["-i", tracks.Biographer, "-i", tracks[NARRATOR], "-filter_complex", "[1]volume=-3dB[w];[0][w]amix=inputs=2:normalize=0", pre]);
 const m = JSON.parse(ffStderr(["-i", pre, "-af", "loudnorm=I=-15.5:TP=-2:LRA=11:print_format=json"]).match(/\{[\s\S]*\}/)[0]);
 ff(["-i", pre, "-af",
   `loudnorm=I=-15.5:TP=-2:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,` +
@@ -216,6 +216,6 @@ const segments = placed.map((p) => {
 });
 writeFileSync(join(take, "segments.json"), JSON.stringify({ engine: "ElevenLabs eleven_v3 (text-to-dialogue)", duration: Number(duration(out).toFixed(1)), segments }, null, 2) + "\n");
 const turns = placed.slice(1).map((p, k) => ({ into: `${k + 2} ${p.who}`, gap: Number((p.speechStart - placed[k].speechEnd).toFixed(3)), natural: Number(p.natural.toFixed(3)) }));
-writeFileSync(join(take, "report.json"), JSON.stringify({ seed, stability, voices: VOICES, total, turns, placed: placed.map((p) => ({ who: p.who, speechStart: p.speechStart, speechEnd: p.speechEnd })) }, null, 2));
+writeFileSync(join(take, "report.json"), JSON.stringify({ label, seed, stability, narrator: NARRATOR, voices: VOICES, total, turns, placed: placed.map((p) => ({ who: p.who, speechStart: p.speechStart, speechEnd: p.speechEnd })) }, null, 2));
 console.log(`take ${take}: ${duration(out).toFixed(1)}s`);
 for (const x of turns) console.log(`  -> ${x.into.padEnd(14)} ${x.gap < 0 ? "OVERLAP" : "gap    "} ${x.gap.toFixed(2)}s (natural ${x.natural.toFixed(2)}s)`);

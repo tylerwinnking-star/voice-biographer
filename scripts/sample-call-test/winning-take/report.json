@@ -1,0 +1,90 @@
+{
+  "label": "final",
+  "seed": 22,
+  "stability": 0.5,
+  "narrator": "Ray",
+  "voices": {
+    "Ray": "JC5CBXLZbkEMt52L9Raa",
+    "Biographer": "cgSgspJ2msm6clMCkdW9"
+  },
+  "total": 69.86301,
+  "turns": [
+    {
+      "into": "2 Ray",
+      "gap": 0.278,
+      "natural": 0.04
+    },
+    {
+      "into": "3 Biographer",
+      "gap": -0.1,
+      "natural": 0
+    },
+    {
+      "into": "4 Ray",
+      "gap": -0.1,
+      "natural": 0.2
+    },
+    {
+      "into": "5 Biographer",
+      "gap": -0.4,
+      "natural": 0
+    },
+    {
+      "into": "6 Ray",
+      "gap": 0.262,
+      "natural": -0.01
+    },
+    {
+      "into": "7 Biographer",
+      "gap": 2.1,
+      "natural": 0.61
+    },
+    {
+      "into": "8 Ray",
+      "gap": 0.623,
+      "natural": 0.06
+    }
+  ],
+  "placed": [
+    {
+      "who": "Biographer",
+      "speechStart": 0.6,
+      "speechEnd": 2.52
+    },
+    {
+      "who": "Ray",
+      "speechStart": 2.79804,
+      "speechEnd": 17.97804
+    },
+    {
+      "who": "Biographer",
+      "speechStart": 17.87804,
+      "speechEnd": 19.55804
+    },
+    {
+      "who": "Ray",
+      "speechStart": 19.458039999999997,
+      "speechEnd": 28.618039999999997
+    },
+    {
+      "who": "Biographer",
+      "speechStart": 28.21804,
+      "speechEnd": 30.298039999999997
+    },
+    {
+      "who": "Ray",
+      "speechStart": 30.559609999999996,
+      "speechEnd": 51.73961
+    },
+    {
+      "who": "Biographer",
+      "speechStart": 53.83961,
+      "speechEnd": 54.249610000000004
+    },
+    {
+      "who": "Ray",
+      "speechStart": 54.87301,
+      "speechEnd": 68.86301
+    }
+  ]
+}
