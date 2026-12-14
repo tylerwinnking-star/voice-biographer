@@ -8,7 +8,10 @@ import ChapterPreview from "@/components/chapter-preview";
 import TryCallDemo from "@/components/try-call-demo";
 import HeroSlideshow from "@/components/hero-slideshow";
 import TestimonialWall from "@/components/testimonial-wall";
+import OfferCountdown from "@/components/offer-countdown";
+import { cookies } from "next/headers";
 import { GIFT_HREF, START_HREF } from "@/lib/site";
+import { OFFER_COOKIE, currentOfferState, type OfferState } from "@/lib/offer";
 
 const steps = [
   {
@@ -53,22 +56,26 @@ const outputs = [
 ];
 
 // ---------- Pricing ----------
-// Monthly introductory price. To end the intro offer, set MONTHLY_PROMO_ON = false: the card, FAQ and buttons then use
-// MONTHLY_REGULAR_PRICE (switch STRIPE_PRICE_MONTHLY to the matching Stripe price at the same time).
-// Set MONTHLY_INTRO_ENDS (e.g. "March 1, 2027") once the date the price goes up is decided.
-const MONTHLY_PROMO_ON = true;
-const MONTHLY_REGULAR_PRICE = "$37";
-const MONTHLY_INTRO_PRICE = 23;
-const MONTHLY_INTRO_ENDS: string | null = "January 31, 2027";
+// Monthly has a per-visitor sign-up price: $MONTHLY_OFFER_PRICE during the visitor's offer window (see src/lib/offer.ts),
+// $MONTHLY_FULL_PRICE after it. The window is real: checkout charges the full price once it has passed. When the offer
+// system is off (STRIPE_PRICE_MONTHLY_FULL or OFFER_COOKIE_SECRET not set), Monthly is simply $MONTHLY_OFFER_PRICE.
+const MONTHLY_OFFER_PRICE = 23;
+const MONTHLY_FULL_PRICE = 37;
 const CALL_PACK_PRICE = 25; // 3 calls, one-time
 const YEAR_PASS_PRICE = 219; // 52 weekly calls, one-time
+// The One-Year Pass saving is always measured against 12 months at $23, so its badge never changes with the offer.
+const YEAR_PASS_COMPARE_BASE = 23 * 12;
 
-const MONTHLY_PRICE = MONTHLY_PROMO_ON ? MONTHLY_INTRO_PRICE : Number(MONTHLY_REGULAR_PRICE.replace(/[^\d.]/g, ""));
 const PACK_PER_CALL = CALL_PACK_PRICE / 3;
-const MONTHLY_PER_CALL = MONTHLY_PRICE / 4;
-const YEAR_SAVING = Math.round((1 - YEAR_PASS_PRICE / (MONTHLY_PRICE * 12)) * 100);
+const YEAR_SAVING = Math.round((1 - YEAR_PASS_PRICE / YEAR_PASS_COMPARE_BASE) * 100);
 
-const faqs = [
+// The Monthly price this visitor sees and would be charged.
+function monthlyPriceFor(offer: OfferState) {
+  return offer.enabled && !offer.active ? MONTHLY_FULL_PRICE : MONTHLY_OFFER_PRICE;
+}
+
+function buildFaqs(offer: OfferState) {
+  return [
   {
     q: "Will my parent know it's an AI?",
     a: "Yes. The biographer introduces itself as the story biographer their family set up, and if they ask directly it always tells the truth. Most people simply enjoy having someone who's genuinely curious about their life.",
@@ -91,9 +98,17 @@ const faqs = [
   },
   {
     q: "How does the One-Year Pass work, and can I cancel?",
-    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. Monthly is $${MONTHLY_PRICE} a month${MONTHLY_PROMO_ON ? ` at our introductory price (it goes to ${MONTHLY_REGULAR_PRICE}/month for new sign-ups${MONTHLY_INTRO_ENDS ? ` on ${MONTHLY_INTRO_ENDS}` : " later"})` : ""}, and you can cancel it anytime from your account. Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
+    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. ${monthlyFaqSentence(offer)} Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
   },
-];
+  ];
+}
+
+function monthlyFaqSentence(offer: OfferState) {
+  if (!offer.enabled) return `Monthly is $${MONTHLY_OFFER_PRICE} a month, and you can cancel it anytime from your account.`;
+  if (offer.active)
+    return `Monthly is $${MONTHLY_OFFER_PRICE} a month when you sign up within your offer window (then $${MONTHLY_FULL_PRICE} a month), and you keep $${MONTHLY_OFFER_PRICE} for as long as you stay subscribed. You can cancel anytime from your account.`;
+  return `Monthly is $${MONTHLY_FULL_PRICE} a month, and you can cancel it anytime from your account.`;
+}
 
 type PlanCard = {
   name: string;
@@ -101,7 +116,9 @@ type PlanCard = {
   kicker: string | null;
   price: string;
   unit: string;
+  compareAt: string | null; // struck-through regular price, shown only during the offer window
   priceNote: string | null;
+  countdownDeadlineMs: number | null;
   perCall: string;
   features: string[];
   cta: string;
@@ -110,14 +127,20 @@ type PlanCard = {
 };
 
 // Left to right on desktop. On mobile, Monthly (the hero) comes first.
-const PLANS_DISPLAY: PlanCard[] = [
+function buildPlans(offer: OfferState): PlanCard[] {
+  const monthlyPrice = monthlyPriceFor(offer);
+  const monthlyPerCall = monthlyPrice / 4;
+  const offerShowing = offer.enabled && offer.active;
+  return [
   {
     name: "Individual Calls",
     tier: "quiet",
     kicker: null,
     price: `$${CALL_PACK_PRICE}`,
     unit: " for 3 calls",
+    compareAt: null,
     priceNote: "One-time payment, never renews",
+    countdownDeadlineMs: null,
     perCall: `About $${PACK_PER_CALL.toFixed(2)} per call`,
     features: ["3 10-minute calls", "A written chapter after each call", "Private family podcast", "No subscription"],
     cta: `Buy 3 calls ($${CALL_PACK_PRICE})`,
@@ -128,15 +151,17 @@ const PLANS_DISPLAY: PlanCard[] = [
     name: "Monthly",
     tier: "hero",
     kicker: "Our pick for most families",
-    price: `$${MONTHLY_PRICE}`,
+    price: `$${monthlyPrice}`,
     unit: "/month",
-    priceNote: MONTHLY_PROMO_ON
-      ? MONTHLY_INTRO_ENDS
-        ? `Introductory price. Goes to ${MONTHLY_REGULAR_PRICE}/month on ${MONTHLY_INTRO_ENDS} for new sign-ups.`
-        : `Introductory price for new sign-ups. The regular price will be ${MONTHLY_REGULAR_PRICE}/month.`
-      : null,
-    perCall: `${MONTHLY_PER_CALL < 6 ? "Under $6" : `About $${MONTHLY_PER_CALL.toFixed(2)}`} per call${
-      MONTHLY_PER_CALL < PACK_PER_CALL ? ", less than buying calls one at a time" : ""
+    compareAt: offerShowing ? `$${MONTHLY_FULL_PRICE}` : null,
+    priceNote: offerShowing
+      ? `Big discount when you sign up now. Lock in $${MONTHLY_OFFER_PRICE}/month for as long as you stay subscribed.`
+      : offer.enabled
+        ? "Cancel anytime."
+        : null,
+    countdownDeadlineMs: offerShowing ? offer.deadlineMs : null,
+    perCall: `${monthlyPerCall < 6 ? "Under $6" : `About $${monthlyPerCall.toFixed(2)}`} per call${
+      monthlyPerCall < PACK_PER_CALL ? ", less than buying calls one at a time" : ""
     }`,
     features: [
       "4 calls a month (one every week)",
@@ -144,9 +169,9 @@ const PLANS_DISPLAY: PlanCard[] = [
       "Private family podcast",
       "Cancel anytime",
     ],
-    cta: `Start Monthly for $${MONTHLY_PRICE}/mo`,
+    cta: offerShowing ? `Lock in $${MONTHLY_OFFER_PRICE}/mo` : `Start Monthly for $${monthlyPrice}/mo`,
     href: "/checkout?plan=monthly",
-    badge: MONTHLY_PROMO_ON ? "Introductory price" : null,
+    badge: offerShowing ? "Sign-up price" : null,
   },
   {
     name: "One-Year Pass",
@@ -154,7 +179,9 @@ const PLANS_DISPLAY: PlanCard[] = [
     kicker: "Pay once · a lovely gift",
     price: `$${YEAR_PASS_PRICE}`,
     unit: " one time",
+    compareAt: null,
     priceNote: "vs. 12 months of Monthly",
+    countdownDeadlineMs: null,
     perCall: `About $${(YEAR_PASS_PRICE / 52).toFixed(2)} per call`,
     features: [
       "A full year of weekly calls (52)",
@@ -166,21 +193,24 @@ const PLANS_DISPLAY: PlanCard[] = [
     href: "/checkout?plan=gift_annual",
     badge: YEAR_SAVING > 0 ? `Save ${YEAR_SAVING}%` : null,
   },
-];
+  ];
+}
 
 function PrimaryCta({
   className = "",
   children,
+  monthlyPrice = MONTHLY_OFFER_PRICE,
 }: {
   className?: string;
   children?: React.ReactNode;
+  monthlyPrice?: number;
 }) {
   return (
     <Link
       href={START_HREF}
       className={`inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-center text-base font-semibold text-white shadow-lg shadow-clay/25 transition hover:-translate-y-0.5 hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${className}`}
     >
-      {children ?? <>Start your parent&rsquo;s first call free, then ${MONTHLY_PRICE}/mo</>}
+      {children ?? <>Start your parent&rsquo;s first call free, then ${monthlyPrice}/mo</>}
     </Link>
   );
 }
@@ -201,7 +231,14 @@ function Eyebrow({
   );
 }
 
-export default function Home() {
+// Reads the visitor's offer cookie, so this page renders per request (the price shown must match checkout).
+export const instant = false;
+
+export default async function Home() {
+  const offer = await currentOfferState((await cookies()).get(OFFER_COOKIE)?.value);
+  const monthlyPrice = monthlyPriceFor(offer);
+  const plans = buildPlans(offer);
+  const faqs = buildFaqs(offer);
   return (
     <>
       <SiteNav overHero />
@@ -412,7 +449,7 @@ export default function Home() {
               </p>
             </Reveal>
             <Reveal delay={120} className="mt-12 text-ink">
-              <TryCallDemo />
+              <TryCallDemo monthlyPrice={monthlyPrice} />
             </Reveal>
           </div>
         </section>
@@ -443,7 +480,7 @@ export default function Home() {
               </h2>
             </Reveal>
             <div className="mx-auto mt-14 grid max-w-xl items-stretch gap-6 lg:max-w-none lg:grid-cols-3 lg:gap-7">
-              {PLANS_DISPLAY.map((p, i) => {
+              {plans.map((p, i) => {
                 const hero = p.tier === "hero";
                 const quiet = p.tier === "quiet";
                 return (
@@ -479,7 +516,15 @@ export default function Home() {
                       >
                         {p.name}
                       </h3>
-                      <p className="mt-3 flex items-baseline gap-1">
+                      <p className="mt-3 flex flex-wrap items-baseline gap-x-1">
+                        {p.compareAt && (
+                          <s
+                            aria-label={`Regular price ${p.compareAt} per month`}
+                            className="mr-1.5 font-serif text-2xl font-semibold text-muted line-through"
+                          >
+                            {p.compareAt}
+                          </s>
+                        )}
                         <span
                           className={`font-serif font-semibold ${hero ? "text-6xl" : quiet ? "text-4xl" : "text-5xl"}`}
                         >
@@ -489,6 +534,13 @@ export default function Home() {
                       </p>
                       {p.priceNote && (
                         <p className="mt-1.5 text-sm leading-snug text-muted">{p.priceNote}</p>
+                      )}
+                      {p.countdownDeadlineMs !== null && (
+                        <OfferCountdown
+                          deadlineMs={p.countdownDeadlineMs}
+                          offerPrice={MONTHLY_OFFER_PRICE}
+                          fullPrice={MONTHLY_FULL_PRICE}
+                        />
                       )}
                       <p className={`mt-2 text-sm font-medium ${quiet ? "text-muted" : "text-clay"}`}>
                         {p.perCall}
@@ -577,7 +629,7 @@ export default function Home() {
               up the phone.
             </p>
             <div className="mt-10 flex flex-col items-center gap-4">
-              <PrimaryCta />
+              <PrimaryCta monthlyPrice={monthlyPrice} />
               <Link
                 href={GIFT_HREF}
                 className="inline-flex min-h-11 items-center text-sm font-medium text-cream/85 underline-offset-4 hover:underline"
