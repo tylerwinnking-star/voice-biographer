@@ -297,16 +297,16 @@ export default function TryCallDemo() {
             </p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/checkout?plan=weekly"
+                href="/checkout?plan=monthly"
                 className="inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 font-semibold text-white hover:bg-ember"
               >
-                Start weekly ($9/wk)
+                Start Monthly ($23/mo)
               </Link>
               <Link
                 href="/checkout?plan=gift_annual"
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-cream/40 px-6 font-semibold hover:bg-cream/10"
               >
-                Get the $129 One-Year Pass
+                Get the $219 One-Year Pass
               </Link>
             </div>
           </div>

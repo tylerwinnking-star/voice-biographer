@@ -52,6 +52,22 @@ const outputs = [
   },
 ];
 
+// ---------- Pricing ----------
+// Monthly introductory price. To end the intro offer, set MONTHLY_PROMO_ON = false: the card, FAQ and buttons then use
+// MONTHLY_REGULAR_PRICE (switch STRIPE_PRICE_MONTHLY to the matching Stripe price at the same time).
+// Set MONTHLY_INTRO_ENDS (e.g. "March 1, 2027") once the date the price goes up is decided.
+const MONTHLY_PROMO_ON = true;
+const MONTHLY_REGULAR_PRICE = "$37";
+const MONTHLY_INTRO_PRICE = 23;
+const MONTHLY_INTRO_ENDS: string | null = null;
+const CALL_PACK_PRICE = 25; // 3 calls, one-time
+const YEAR_PASS_PRICE = 219; // 52 weekly calls, one-time
+
+const MONTHLY_PRICE = MONTHLY_PROMO_ON ? MONTHLY_INTRO_PRICE : Number(MONTHLY_REGULAR_PRICE.replace(/[^\d.]/g, ""));
+const PACK_PER_CALL = CALL_PACK_PRICE / 3;
+const MONTHLY_PER_CALL = MONTHLY_PRICE / 4;
+const YEAR_SAVING = Math.round((1 - YEAR_PASS_PRICE / (MONTHLY_PRICE * 12)) * 100);
+
 const faqs = [
   {
     q: "Will my parent know it's an AI?",
@@ -75,65 +91,80 @@ const faqs = [
   },
   {
     q: "How does the One-Year Pass work, and can I cancel?",
-    a: "The One-Year Pass is a single $129 payment for 52 weekly calls, and it makes a lovely gift. It never renews automatically. Weekly ($9) and monthly ($29) plans can be cancelled anytime from your account.",
+    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. Monthly is $${MONTHLY_PRICE} a month${MONTHLY_PROMO_ON ? ` at our introductory price (it goes to ${MONTHLY_REGULAR_PRICE}/month for new sign-ups${MONTHLY_INTRO_ENDS ? ` on ${MONTHLY_INTRO_ENDS}` : " later"})` : ""}, and you can cancel it anytime from your account. Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
   },
 ];
 
-const PLANS_DISPLAY = [
+type PlanCard = {
+  name: string;
+  tier: "quiet" | "hero" | "standard";
+  kicker: string | null;
+  price: string;
+  unit: string;
+  priceNote: string | null;
+  perCall: string;
+  features: string[];
+  cta: string;
+  href: string;
+  badge: string | null;
+};
+
+// Left to right on desktop. On mobile, Monthly (the hero) comes first.
+const PLANS_DISPLAY: PlanCard[] = [
   {
-    name: "Weekly",
-    kicker: "Try it week by week",
-    price: "$9",
-    unit: "/week",
-    perCall: "$9 per call",
-    features: [
-      "1 weekly 10-minute call",
-      "Private family podcast",
-      "A written chapter after every call",
-      "Cancel anytime",
-    ],
-    comparison: "1 call/week · Lifetime access to every story you record",
-    cta: "Start weekly ($9/wk)",
-    href: "/checkout?plan=weekly",
-    featured: false,
+    name: "Individual Calls",
+    tier: "quiet",
+    kicker: null,
+    price: `$${CALL_PACK_PRICE}`,
+    unit: " for 3 calls",
+    priceNote: "One-time payment, never renews",
+    perCall: `About $${PACK_PER_CALL.toFixed(2)} per call`,
+    features: ["3 10-minute calls", "A written chapter after each call", "Private family podcast", "No subscription"],
+    cta: `Buy 3 calls ($${CALL_PACK_PRICE})`,
+    href: "/checkout?plan=calls_3",
     badge: null,
   },
   {
     name: "Monthly",
-    kicker: "First week free",
-    price: "$29",
+    tier: "hero",
+    kicker: "Our pick for most families",
+    price: `$${MONTHLY_PRICE}`,
     unit: "/month",
-    perCall: "About $6.70 per call",
+    priceNote: MONTHLY_PROMO_ON
+      ? MONTHLY_INTRO_ENDS
+        ? `Introductory price. Goes to ${MONTHLY_REGULAR_PRICE}/month on ${MONTHLY_INTRO_ENDS} for new sign-ups.`
+        : `Introductory price for new sign-ups. The regular price will be ${MONTHLY_REGULAR_PRICE}/month.`
+      : null,
+    perCall: `${MONTHLY_PER_CALL < 6 ? "Under $6" : `About $${MONTHLY_PER_CALL.toFixed(2)}`} per call${
+      MONTHLY_PER_CALL < PACK_PER_CALL ? ", less than buying calls one at a time" : ""
+    }`,
     features: [
-      "Weekly 10-minute calls",
+      "4 calls a month (one every week)",
+      "A written chapter after every call",
       "Private family podcast",
-      "Written chapters",
-      "First week free, cancel anytime",
+      "Cancel anytime",
     ],
-    comparison: "4–5 calls/month · Lifetime access to every story you record",
-    cta: "Start first call free, then $29/mo",
+    cta: `Start Monthly for $${MONTHLY_PRICE}/mo`,
     href: "/checkout?plan=monthly",
-    featured: false,
-    badge: null,
+    badge: MONTHLY_PROMO_ON ? "Introductory price" : null,
   },
   {
     name: "One-Year Pass",
-    kicker: "Pay once",
-    price: "$129",
+    tier: "standard",
+    kicker: "Pay once · a lovely gift",
+    price: `$${YEAR_PASS_PRICE}`,
     unit: " one time",
-    perCall: "$2.48 per call",
+    priceNote: "vs. 12 months of Monthly",
+    perCall: `About $${(YEAR_PASS_PRICE / 52).toFixed(2)} per call`,
     features: [
-      "52 weekly 10-minute calls",
+      "A full year of weekly calls (52)",
+      "A written chapter after every call",
       "Private family podcast",
-      "Written chapters",
       "Paid once, never auto-renews",
     ],
-    comparison:
-      "52 calls (1 full year) · Lifetime access to all saved stories forever",
-    cta: "Get the $129 One-Year Pass",
+    cta: `Get the $${YEAR_PASS_PRICE} One-Year Pass`,
     href: "/checkout?plan=gift_annual",
-    featured: true,
-    badge: "Best Value · 63% off",
+    badge: YEAR_SAVING > 0 ? `Save ${YEAR_SAVING}%` : null,
   },
 ];
 
@@ -149,7 +180,7 @@ function PrimaryCta({
       href={START_HREF}
       className={`inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-center text-base font-semibold text-white shadow-lg shadow-clay/25 transition hover:-translate-y-0.5 hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${className}`}
     >
-      {children ?? <>Start your parent&rsquo;s first call free, then $29/mo</>}
+      {children ?? <>Start your parent&rsquo;s first call free, then ${MONTHLY_PRICE}/mo</>}
     </Link>
   );
 }
@@ -411,64 +442,85 @@ export default function Home() {
                 Start with one call. Keep every story.
               </h2>
             </Reveal>
-            <div className="mx-auto mt-14 grid max-w-xl items-stretch gap-6 lg:max-w-none lg:grid-cols-3">
-              {PLANS_DISPLAY.map((p, i) => (
-                <Reveal key={p.name} delay={i * 120} className="h-full">
-                  <div
-                    className={`relative flex h-full flex-col rounded-3xl bg-cream p-7 sm:p-8 ${
-                      p.featured
-                        ? "shadow-xl shadow-clay/15 ring-2 ring-clay"
-                        : "ring-1 ring-ink/10"
-                    }`}
+            <div className="mx-auto mt-14 grid max-w-xl items-stretch gap-6 lg:max-w-none lg:grid-cols-3 lg:gap-7">
+              {PLANS_DISPLAY.map((p, i) => {
+                const hero = p.tier === "hero";
+                const quiet = p.tier === "quiet";
+                return (
+                  <Reveal
+                    key={p.name}
+                    delay={i * 120}
+                    // Mobile: Monthly first, Individual last. Desktop: Individual sits lower and shorter; Monthly is lifted and larger.
+                    className={`h-full ${hero ? "order-first lg:z-10 lg:order-none" : ""} ${quiet ? "order-last lg:order-none lg:pt-12" : ""}`}
                   >
-                    {p.badge && (
-                      <span className="absolute -top-3.5 left-7 rounded-full bg-clay px-3 py-1 text-xs font-bold tracking-wide text-white uppercase shadow">
-                        {p.badge}
-                      </span>
-                    )}
-                    <p
-                      className={`text-xs font-semibold tracking-widest uppercase ${p.featured ? "text-clay" : "text-sage"}`}
-                    >
-                      {p.kicker}
-                    </p>
-                    <h3 className="mt-2 font-serif text-2xl font-semibold">
-                      {p.name}
-                    </h3>
-                    <p className="mt-3 flex items-baseline gap-1">
-                      <span className="font-serif text-5xl font-semibold">
-                        {p.price}
-                      </span>
-                      <span className="text-muted">{p.unit}</span>
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-clay">
-                      {p.perCall}
-                    </p>
-                    <ul className="mt-6 flex-1 space-y-2.5 text-ink/80">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex gap-2">
-                          <span className="text-clay" aria-hidden>
-                            ✓
-                          </span>
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-6 border-t border-ink/10 pt-4 text-sm leading-relaxed text-muted">
-                      {p.comparison}
-                    </p>
-                    <Link
-                      href={p.href}
-                      className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-center text-sm font-semibold transition ${
-                        p.featured
-                          ? "bg-clay text-white shadow-lg shadow-clay/25 hover:bg-clay-dark"
-                          : "border-2 border-clay text-clay hover:bg-clay hover:text-white"
+                    <div
+                      className={`relative flex h-full flex-col rounded-3xl bg-cream ${
+                        hero
+                          ? "p-8 shadow-2xl shadow-clay/20 ring-2 ring-clay sm:p-9 lg:scale-105"
+                          : quiet
+                            ? "p-6 text-ink/75 ring-1 ring-ink/10 sm:p-7"
+                            : "p-7 ring-1 ring-ink/10 sm:p-8"
                       }`}
                     >
-                      {p.cta}
-                    </Link>
-                  </div>
-                </Reveal>
-              ))}
+                      {p.badge && (
+                        <span className="absolute -top-3.5 left-7 rounded-full bg-clay px-3 py-1 text-xs font-bold tracking-wide text-white uppercase shadow">
+                          {p.badge}
+                        </span>
+                      )}
+                      {p.kicker && (
+                        <p
+                          className={`text-xs font-semibold tracking-widest uppercase ${hero ? "text-clay" : "text-sage"}`}
+                        >
+                          {p.kicker}
+                        </p>
+                      )}
+                      <h3
+                        className={`font-serif font-semibold ${p.kicker ? "mt-2" : ""} ${quiet ? "text-xl" : "text-2xl"}`}
+                      >
+                        {p.name}
+                      </h3>
+                      <p className="mt-3 flex items-baseline gap-1">
+                        <span
+                          className={`font-serif font-semibold ${hero ? "text-6xl" : quiet ? "text-4xl" : "text-5xl"}`}
+                        >
+                          {p.price}
+                        </span>
+                        <span className="text-muted">{p.unit}</span>
+                      </p>
+                      {p.priceNote && (
+                        <p className="mt-1.5 text-sm leading-snug text-muted">{p.priceNote}</p>
+                      )}
+                      <p className={`mt-2 text-sm font-medium ${quiet ? "text-muted" : "text-clay"}`}>
+                        {p.perCall}
+                      </p>
+                      <ul className={`mt-6 flex-1 space-y-2.5 ${quiet ? "text-sm text-ink/70" : "text-ink/80"}`}>
+                        {p.features.map((f) => (
+                          <li key={f} className="flex gap-2">
+                            <span className={quiet ? "text-muted" : "text-clay"} aria-hidden>
+                              ✓
+                            </span>
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        href={p.href}
+                        className={
+                          quiet
+                            ? "mt-6 inline-flex min-h-11 items-center justify-center text-sm font-semibold text-muted underline underline-offset-4 hover:text-clay"
+                            : `mt-7 inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-center text-sm font-semibold transition ${
+                                hero
+                                  ? "bg-clay text-white shadow-lg shadow-clay/25 hover:bg-clay-dark"
+                                  : "border-2 border-clay text-clay hover:bg-clay hover:text-white"
+                              }`
+                        }
+                      >
+                        {p.cta}
+                      </Link>
+                    </div>
+                  </Reveal>
+                );
+              })}
             </div>
             <Reveal className="mt-10 text-center text-sm text-muted">
               Printed hardcover book: optional, and ordered separately whenever
@@ -530,7 +582,7 @@ export default function Home() {
                 href={GIFT_HREF}
                 className="inline-flex min-h-11 items-center text-sm font-medium text-cream/85 underline-offset-4 hover:underline"
               >
-                Or give the $129 One-Year Pass
+                Or give the ${YEAR_PASS_PRICE} One-Year Pass
               </Link>
             </div>
           </Reveal>

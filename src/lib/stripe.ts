@@ -1,13 +1,22 @@
 import Stripe from "stripe";
 
-export type Plan = "weekly" | "monthly" | "gift_annual";
+export type Plan = "weekly" | "monthly" | "gift_annual" | "calls_3";
 
-// weekly: $9/week subscription · monthly: $29/month subscription (7-day free trial) · gift_annual: $129 one-time
-export const PLANS: Record<Plan, { priceEnv: string; mode: "subscription" | "payment"; trialDays?: number }> = {
-  weekly: { priceEnv: "STRIPE_PRICE_WEEKLY", mode: "subscription" },
+// calls_3: $25 one-time for 3 calls (never renews) · monthly: $23/month introductory price (7-day free trial)
+// · gift_annual: $219 one-time One-Year Pass (never auto-renews).
+// weekly ($9/week) is retired: no new checkouts, but existing weekly subscribers keep working through the webhook.
+export const PLANS: Record<
+  Plan,
+  { priceEnv: string; mode: "subscription" | "payment"; trialDays?: number; retired?: boolean }
+> = {
+  weekly: { priceEnv: "STRIPE_PRICE_WEEKLY", mode: "subscription", retired: true },
   monthly: { priceEnv: "STRIPE_PRICE_MONTHLY", mode: "subscription", trialDays: 7 },
   gift_annual: { priceEnv: "STRIPE_PRICE_GIFT_ANNUAL", mode: "payment" },
+  calls_3: { priceEnv: "STRIPE_PRICE_CALLS_3", mode: "payment" },
 };
+
+// Calls included in the one-time 3-call pack.
+export const CALL_PACK_SIZE = 3;
 
 export function isPlan(value: unknown): value is Plan {
   return typeof value === "string" && value in PLANS;

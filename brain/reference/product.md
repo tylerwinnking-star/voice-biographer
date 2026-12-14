@@ -7,8 +7,10 @@ A warm AI interviewer calls a parent or grandparent on their regular phone once 
 Adult children, ages 30–55, who want their family's stories kept.
 
 ## Pricing
-- **Monthly:** $29/mo
-- **Gift pass:** $129/yr
+- **Individual calls:** $25 one-time for 3 calls (never renews; deliberately not the recommended option)
+- **Monthly:** $23/mo introductory price (regular price will be $37/mo for new sign-ups), 7-day free trial
+- **One-Year Pass (gift):** $219 one-time for 52 weekly calls, never auto-renews
+- The $9/week plan is retired for new checkouts (any existing weekly subscribers keep working).
 
 ## What the family gets from each call
 1. **Private family podcast feed:** the audio of every call.

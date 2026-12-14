@@ -32,9 +32,9 @@ export default function TermsPage() {
       <section>
         <h2>Plans and payment</h2>
         <ul>
-          <li>Weekly plans cost $9 per week and renew automatically until cancelled.</li>
-          <li>Monthly plans cost $29 per month after a free first week, and renew automatically until cancelled.</li>
-          <li>One-Year Passes (also given as gifts) cost $129 once and cover one year of weekly calls. They do not renew automatically.</li>
+          <li>3-call packs cost $25 once and cover three calls. They do not renew.</li>
+          <li>Monthly plans cost the price shown when you sign up (currently $23 per month) after a free first week, and renew automatically until cancelled.</li>
+          <li>One-Year Passes (also given as gifts) cost $219 once and cover one year of weekly calls. They do not renew automatically.</li>
           <li>You can cancel a monthly plan at any time. You&rsquo;ll keep access until the end of the period you&rsquo;ve paid for.</li>
         </ul>
       </section>

@@ -1,5 +1,5 @@
 import type Stripe from "stripe";
-import { getStripe } from "@/lib/stripe";
+import { CALL_PACK_SIZE, getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Stripe → us. Keeps users.subscription_status / plan in sync.
@@ -27,6 +27,20 @@ export async function POST(request: Request) {
       if (session.mode === "subscription" && typeof session.subscription === "string") {
         const sub = await stripe.subscriptions.retrieve(session.subscription);
         await admin.from("users").update(subscriptionFields(sub)).eq("id", userId);
+      } else if (session.mode === "payment" && session.payment_status === "paid" && session.metadata?.plan === "calls_3") {
+        // 3-call pack: one payment, 3 calls, never renews. Setting (not adding) the count keeps Stripe's retried
+        // deliveries of this event from granting extra calls. The 1-year expiry is a safety limit.
+        const oneYear = new Date();
+        oneYear.setFullYear(oneYear.getFullYear() + 1);
+        await admin
+          .from("users")
+          .update({
+            subscription_status: "active",
+            plan: "calls_3",
+            calls_remaining: CALL_PACK_SIZE,
+            current_period_end: oneYear.toISOString(),
+          })
+          .eq("id", userId);
       } else if (session.mode === "payment" && session.payment_status === "paid") {
         // Gift pass: one payment, one year of access, no auto-renew.
         const oneYear = new Date();

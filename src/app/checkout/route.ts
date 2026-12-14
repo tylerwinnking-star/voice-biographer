@@ -3,11 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLANS, getStripe, isPlan } from "@/lib/stripe";
 
-// GET /checkout?plan=weekly|monthly|gift_annual → redirects to Stripe Checkout (or to /login first).
+// GET /checkout?plan=calls_3|monthly|gift_annual → redirects to Stripe Checkout (or to /login first).
+// Retired plans (weekly) and unknown plans go back to the pricing section to pick a current plan.
 export async function GET(request: NextRequest) {
   const plan = request.nextUrl.searchParams.get("plan");
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin;
-  if (!isPlan(plan)) return NextResponse.redirect(new URL("/#pricing", appUrl));
+  if (!isPlan(plan) || PLANS[plan].retired) return NextResponse.redirect(new URL("/#pricing", appUrl));
 
   const supabase = await createClient();
   const {
