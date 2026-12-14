@@ -6,7 +6,7 @@ import { PLANS, getStripe, isPlan } from "@/lib/stripe";
 
 // GET /checkout?plan=calls_3|monthly|gift_annual → redirects straight to Stripe Checkout.
 // Signed-in users check out as their account (their Stripe customer). Visitors who aren't signed in check out as
-// guests: Stripe collects their email, and the webhook creates (or finds) their account and emails a sign-in link.
+// guests: Stripe collects their email, and /checkout/success (plus the webhook) creates their account and signs them in.
 // Retired plans (weekly) and unknown plans go back to the pricing section to pick a current plan.
 export async function GET(request: NextRequest) {
   const plan = request.nextUrl.searchParams.get("plan");
@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
   const stripe = getStripe();
   let accountFields: Pick<Stripe.Checkout.SessionCreateParams, "customer" | "client_reference_id" | "customer_creation">;
   let metadata: Record<string, string>;
+  let successPath: string;
 
   if (user) {
     // Reuse the user's Stripe customer, or create one and save it.
@@ -43,10 +44,12 @@ export async function GET(request: NextRequest) {
     }
     accountFields = { customer: customerId, client_reference_id: user.id };
     metadata = { user_id: user.id, plan };
+    successPath = "/onboarding";
   } else {
     // Guest: no account yet. Stripe asks for the email; one-time payments still get a Stripe customer.
     accountFields = mode === "payment" ? { customer_creation: "always" } : {};
     metadata = { plan, guest: "true" };
+    successPath = "/checkout/success";
   }
 
   const session = await stripe.checkout.sessions.create({
@@ -58,7 +61,7 @@ export async function GET(request: NextRequest) {
     ...(mode === "subscription" && {
       subscription_data: { ...(trialDays && { trial_period_days: trialDays }), metadata },
     }),
-    success_url: `${appUrl}/onboarding?session_id={CHECKOUT_SESSION_ID}`,
+    success_url: `${appUrl}${successPath}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/#pricing`,
   });
 
