@@ -44,6 +44,9 @@
 - Vapi's API has no `backchannelingEnabled` / `backgroundDenoisingEnabled` any more; replacements are
   `stopSpeakingPlan.acknowledgementPhrases` and `backgroundSpeechDenoisingPlan`. Realtime assistants don't play `office` background sound.
 
+- Intro beat (test, off by default): `ITV_INTRO_V2=true` swaps in `src/lib/prompts-intro.ts` greetings and an
+  OPENING THE CALL section (persona "Ellie", says it's an AI, who asked, recorded for the family) for weekly and demo calls.
+
 ## Homepage sample call
 - `scripts/generate-sample-call.mjs` renders `public/media/sample-call.mp3` and `src/components/sample-call-segments.json`
   (transcript timings) with ElevenLabs `eleven_v3` (ELEVENLABS_API_KEY) or OpenAI `gpt-4o-mini-tts` (OPENAI_API_KEY),

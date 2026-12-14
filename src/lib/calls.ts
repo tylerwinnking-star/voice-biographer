@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildStoryMemoryBrief } from "@/lib/memory";
 import { interviewerSystemPrompt, openingGreeting } from "@/lib/prompts";
+import { greetingFirstCallV2, greetingRepeatCallV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import type { Parent } from "@/lib/types";
 import { getVoiceProvider } from "@/lib/voice";
 
@@ -22,12 +23,21 @@ export async function triggerCall(admin: SupabaseClient, parent: Parent) {
       .eq("parent_id", parent.id)
       .eq("status", "completed");
 
+    let systemPrompt = interviewerSystemPrompt(brief);
+    let firstMessage = openingGreeting(parent.name, !count);
+    // Test feature (off unless ITV_INTRO_V2=true): a warm introduction spread over the first few turns.
+    // TODO: pass the gifter's first name once we store it (users has no name column yet)
+    if (introV2Enabled()) {
+      firstMessage = !count ? greetingFirstCallV2(parent.name, null) : greetingRepeatCallV2(parent.name);
+      systemPrompt = withIntroOpening(systemPrompt, !count ? "first" : "repeat", { parentName: parent.name, gifterName: null });
+    }
+
     const { providerCallId } = await getVoiceProvider().startCall({
       callId: call.id,
       phoneNumber: parent.phone_number,
       customerName: parent.name,
-      systemPrompt: interviewerSystemPrompt(brief),
-      firstMessage: openingGreeting(parent.name, !count),
+      systemPrompt,
+      firstMessage,
     });
 
     await admin.from("calls").update({ provider_call_id: providerCallId }).eq("id", call.id);

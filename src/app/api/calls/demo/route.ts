@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { demoGreeting, demoSystemPrompt } from "@/lib/prompts";
+import { greetingDemoV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import { DEMO_CALL_MAX_SECONDS, getVoiceProvider } from "@/lib/voice";
 import { normalizeUsPhoneToE164 } from "@/lib/phone";
 
@@ -54,12 +55,16 @@ export async function POST(request: Request) {
   });
 
   try {
+    // Test feature (off unless ITV_INTRO_V2=true): a short, honest introduction before the story.
+    const introV2 = introV2Enabled();
     const { providerCallId } = await getVoiceProvider().startCall({
       callId: `demo-${randomUUID()}`,
       phoneNumber: phone.e164,
       customerName: firstName,
-      systemPrompt: demoSystemPrompt(firstName, topic),
-      firstMessage: demoGreeting(firstName),
+      systemPrompt: introV2
+        ? withIntroOpening(demoSystemPrompt(firstName, topic), "demo", { parentName: firstName })
+        : demoSystemPrompt(firstName, topic),
+      firstMessage: introV2 ? greetingDemoV2(firstName) : demoGreeting(firstName),
       maxDurationSeconds: DEMO_CALL_MAX_SECONDS,
       metadata: { demo: "true", userId: user.id },
     });
