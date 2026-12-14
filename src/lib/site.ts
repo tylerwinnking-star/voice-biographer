@@ -5,8 +5,7 @@ export const BRAND = "In Their Voice";
 export const START_HREF = "/#try-it";
 export const GIFT_HREF = "/checkout?plan=gift_annual";
 
-// TODO: update to the real support inbox.
-export const CONTACT_EMAIL = "hello@intheirvoice.com";
+export const CONTACT_EMAIL = "tyler@tryintheirvoice.com";
 
 export const NAV_LINKS = [
   { href: "/#why-now", label: "Why now" },
