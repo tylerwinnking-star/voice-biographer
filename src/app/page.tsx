@@ -7,6 +7,7 @@ import SampleCallPlayer from "@/components/sample-call-player";
 import ChapterPreview from "@/components/chapter-preview";
 import TryCallDemo from "@/components/try-call-demo";
 import HeroSlideshow from "@/components/hero-slideshow";
+import TestimonialWall from "@/components/testimonial-wall";
 import { GIFT_HREF, START_HREF } from "@/lib/site";
 
 const steps = [
@@ -48,25 +49,6 @@ const outputs = [
     body: "When you're ready, gather the chapters into a printed book to pass down. Optional, and ordered separately.",
     img: "/media/keepsake-book.jpg",
     alt: "A cloth-bound hardcover book resting on a wooden table",
-  },
-];
-
-// PLACEHOLDER QUOTES: illustrative only. Replace with real beta-family testimonials (with permission) before launch.
-const testimonials = [
-  {
-    quote:
-      "I gave this to my dad for his 75th. He told our biographer about his time in the Merchant Marines, stories none of us had ever heard. Now I can hear him tell them whenever I want.",
-    who: "Placeholder · daughter, gifted it to her dad",
-  },
-  {
-    quote:
-      "I listen to Mom's episodes on my drive to work. Hearing her laugh about the time she drove the tractor into the pond gets me every single time.",
-    who: "Placeholder · son, listens on his commute",
-  },
-  {
-    quote:
-      "My brother, my sister and I each got a copy of Grandpa's book for Christmas. We read it out loud at the table, and he corrected every date.",
-    who: "Placeholder · siblings who shared the book",
   },
 ];
 
@@ -413,27 +395,11 @@ export default function Home() {
                 &ldquo;I had no idea he&rsquo;d done that.&rdquo;
               </h2>
             </Reveal>
-            <div className="mt-14 grid gap-6 md:grid-cols-3">
-              {testimonials.map((t, i) => (
-                <Reveal key={i} delay={i * 120}>
-                  <figure className="flex h-full flex-col rounded-3xl bg-sand p-8">
-                    <span
-                      className="font-serif text-6xl leading-none text-clay"
-                      aria-hidden
-                    >
-                      &ldquo;
-                    </span>
-                    <blockquote className="mt-2 flex-1 font-serif text-xl leading-relaxed">
-                      {t.quote}
-                    </blockquote>
-                    <figcaption className="mt-6 text-sm font-medium text-muted">
-                      {t.who}
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
           </div>
+          {/* Full-bleed wall: outside the max-width container; each row clips its own overflow. */}
+          <Reveal delay={120} className="mt-12">
+            <TestimonialWall />
+          </Reveal>
         </section>
 
         {/* 8. Pricing */}
