@@ -44,9 +44,11 @@ const input =
 export default function ParentForm({
   parent,
   redirectTo,
+  displayName,
 }: {
   parent?: Parent;
   redirectTo?: string;
+  displayName?: string | null; // the signed-in user's saved users.display_name
 }) {
   const [state, action, pending] = useActionState<SaveParentState, FormData>(
     saveParent,
@@ -98,6 +100,18 @@ export default function ParentForm({
           />
         </label>
       </div>
+
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
+        What does your parent call you?
+        <input
+          name="display_name"
+          defaultValue={displayName ?? ""}
+          maxLength={40}
+          autoComplete="given-name"
+          placeholder="e.g. Sarah, or Mike"
+          className={input}
+        />
+      </label>
 
       <div className="grid gap-5 sm:grid-cols-3">
         <label className="flex flex-col gap-1.5 text-sm font-medium">

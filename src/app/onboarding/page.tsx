@@ -28,6 +28,13 @@ async function OnboardingContent() {
     .select("id", { count: "exact", head: true });
   if (count) redirect("/dashboard");
 
+  // Prefill what the storyteller calls this user, so saving the form never blanks a name saved earlier.
+  const { data: profile } = await supabase
+    .from("users")
+    .select("display_name")
+    .eq("id", user.id)
+    .maybeSingle<{ display_name: string | null }>();
+
   return (
     <>
       <h1 className="font-serif text-3xl font-semibold">Who should we call?</h1>
@@ -36,7 +43,7 @@ async function OnboardingContent() {
         and a few stories you&rsquo;d love to hear. You can change any of this
         later.
       </p>
-      <ParentForm redirectTo="/dashboard" />
+      <ParentForm redirectTo="/dashboard" displayName={profile?.display_name} />
     </>
   );
 }

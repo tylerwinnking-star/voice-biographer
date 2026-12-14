@@ -26,10 +26,20 @@ export async function triggerCall(admin: SupabaseClient, parent: Parent) {
     let systemPrompt = interviewerSystemPrompt(brief);
     let firstMessage = openingGreeting(parent.name, !count);
     // Test feature (off unless ITV_INTRO_V2=true): a warm introduction spread over the first few turns.
-    // TODO: pass the gifter's first name once we store it (users has no name column yet)
+    // On a first call, name the person who set it up: what the storyteller calls them (users.display_name,
+    // optional; prompts-intro.ts sanitizes it). If it's missing or can't be read, the "family" wording is used.
     if (introV2Enabled()) {
-      firstMessage = !count ? greetingFirstCallV2(parent.name, null) : greetingRepeatCallV2(parent.name);
-      systemPrompt = withIntroOpening(systemPrompt, !count ? "first" : "repeat", { parentName: parent.name, gifterName: null });
+      let gifterName: string | null = null;
+      if (!count) {
+        const { data: payer } = await admin
+          .from("users")
+          .select("display_name")
+          .eq("id", parent.user_id)
+          .maybeSingle<{ display_name: string | null }>();
+        gifterName = payer?.display_name ?? null;
+      }
+      firstMessage = !count ? greetingFirstCallV2(parent.name, gifterName) : greetingRepeatCallV2(parent.name);
+      systemPrompt = withIntroOpening(systemPrompt, !count ? "first" : "repeat", { parentName: parent.name, gifterName });
     }
 
     const { providerCallId } = await getVoiceProvider().startCall({

@@ -60,6 +60,14 @@ async function Dashboard() {
     .returns<Parent[]>();
   if (!parents?.length) redirect("/onboarding");
 
+  // What the storyteller calls this user (optional); RLS lets users read their own row.
+  const { data: profile } = await supabase
+    .from("users")
+    .select("display_name")
+    .eq("id", user.id)
+    .maybeSingle<{ display_name: string | null }>();
+  const displayName = profile?.display_name ?? null;
+
   const { data: calls } = await supabase
     .from("calls")
     .select(
@@ -88,6 +96,7 @@ async function Dashboard() {
           <ParentCard
             key={parent.id}
             parent={parent}
+            displayName={displayName}
             calls={(calls ?? [])
               .filter((c) => c.parent_id === parent.id)
               .slice(0, 10)}
@@ -99,7 +108,7 @@ async function Dashboard() {
           + Add another storyteller
         </summary>
         <div className="mt-6">
-          <ParentForm />
+          <ParentForm displayName={displayName} />
         </div>
       </details>
     </>
@@ -114,7 +123,15 @@ function formatTime(time: string) {
   });
 }
 
-function ParentCard({ parent, calls }: { parent: Parent; calls: Call[] }) {
+function ParentCard({
+  parent,
+  calls,
+  displayName,
+}: {
+  parent: Parent;
+  calls: Call[];
+  displayName: string | null;
+}) {
   const busy = calls.some(
     (c) => c.status === "scheduled" || c.status === "in_progress",
   );
@@ -138,7 +155,7 @@ function ParentCard({ parent, calls }: { parent: Parent; calls: Call[] }) {
           Edit details &amp; topics
         </summary>
         <div className="mt-5">
-          <ParentForm parent={parent} />
+          <ParentForm parent={parent} displayName={displayName} />
         </div>
       </details>
 

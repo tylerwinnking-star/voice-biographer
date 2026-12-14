@@ -12,10 +12,27 @@ export function introV2Enabled(): boolean {
 const firstWord = (name: string) => name.trim().split(/\s+/)[0];
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Every phrase that mentions who set up the calls. No gifter name is stored yet, so the "family" wording is
-// what real calls use today; it has to read naturally on its own.
+// Makes a stored name safe to put inside the prompt: newlines, braces, quotes and anything other than letters,
+// spaces, hyphens, apostrophes and periods become spaces; spaces are collapsed; max 40 characters.
+// Returns null when no letters are left, which means "use the family wording".
+export function sanitizeGifterName(raw?: string | null): string | null {
+  const cleaned = Array.from(
+    (raw ?? "")
+      .normalize("NFC")
+      .replace(/[^\p{L} '’.-]+/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  )
+    .slice(0, 40)
+    .join("")
+    .trim();
+  return /\p{L}/u.test(cleaned) ? cleaned : null;
+}
+
+// Every phrase that mentions who set up the calls. With no name stored, the "family" wording is used; it has to
+// read naturally on its own.
 function gifterWording(gifterName?: string | null) {
-  const g = gifterName?.trim();
+  const g = sanitizeGifterName(gifterName);
   return g
     ? {
         firstMessageTail: `${capitalize(g)} asked me to give you a call.`,

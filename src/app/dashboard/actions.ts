@@ -24,6 +24,12 @@ export async function saveParent(
   const timezone = String(formData.get("timezone") ?? "");
   const callDay = Number(formData.get("call_day"));
   const callTime = String(formData.get("call_time") ?? "");
+  // What the storyteller calls the signed-in user (optional): trimmed, spaces collapsed, max 40 characters.
+  const displayName =
+    Array.from(String(formData.get("display_name") ?? "").replace(/\s+/g, " ").trim())
+      .slice(0, 40)
+      .join("")
+      .trim() || null;
   let topics: string[] = [];
   try {
     topics = (
@@ -56,6 +62,23 @@ export async function saveParent(
     starter_topics: topics,
   };
 
+  // Make sure the profile row exists (e.g. accounts created before the sign-up trigger), then save the name.
+  // Saved before the parent so a failure here never leaves a half-saved form (and retrying can't duplicate a parent).
+  // users has no update policy for signed-in users, so this goes through the server-side admin client.
+  const admin = createAdminClient();
+  await admin
+    .from("users")
+    .upsert(
+      { id: user.id, email: user.email },
+      { onConflict: "id", ignoreDuplicates: true },
+    );
+  const { error: nameError } = await admin
+    .from("users")
+    .update({ display_name: displayName })
+    .eq("id", user.id);
+  if (nameError)
+    return { error: "Couldn't save what your parent calls you. Please try again." };
+
   if (id) {
     // RLS limits updates to the user's own parents.
     const { error } = await supabase
@@ -64,13 +87,6 @@ export async function saveParent(
       .eq("id", id);
     if (error) return { error: error.message };
   } else {
-    // Make sure the profile row exists (e.g. accounts created before the sign-up trigger).
-    await createAdminClient()
-      .from("users")
-      .upsert(
-        { id: user.id, email: user.email },
-        { onConflict: "id", ignoreDuplicates: true },
-      );
     const { error } = await supabase
       .from("parents")
       .insert({ ...fields, user_id: user.id });
