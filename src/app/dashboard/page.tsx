@@ -330,7 +330,7 @@ function CallRow({ call, timezone }: { call: Call; timezone: string }) {
           {s.label}
         </span>
         <span className="text-sm">{when}</span>
-        {call.audio_url && (
+        {call.audio_url?.startsWith("https://") && (
           <a
             href={call.audio_url}
             target="_blank"

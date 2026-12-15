@@ -38,6 +38,7 @@ export async function GET(request: NextRequest) {
   let accountFields: Pick<Stripe.Checkout.SessionCreateParams, "customer" | "client_reference_id" | "customer_creation">;
   let metadata: Record<string, string>;
   let successPath: string;
+  let hadSubscription = false;
 
   if (user) {
     // Reuse the user's Stripe customer, or create one and save it.
@@ -50,6 +51,11 @@ export async function GET(request: NextRequest) {
       await admin.from("users").upsert({ id: user.id, email: user.email, stripe_customer_id: customerId });
     }
     accountFields = { customer: customerId, client_reference_id: user.id };
+    // One free trial per account: skip it if this customer has ever had a subscription (any status).
+    if (mode === "subscription" && trialDays) {
+      const past = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 1 });
+      if (past.data.length > 0) hadSubscription = true;
+    }
     metadata = { user_id: user.id, plan };
     successPath = "/onboarding";
   } else {
@@ -65,7 +71,7 @@ export async function GET(request: NextRequest) {
     line_items: [{ price: process.env[priceEnv]!, quantity: 1 }],
     metadata,
     ...(mode === "subscription" && {
-      subscription_data: { ...(trialDays && { trial_period_days: trialDays }), metadata },
+      subscription_data: { ...(trialDays && !hadSubscription && { trial_period_days: trialDays }), metadata },
     }),
     success_url: `${appUrl}${successPath}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/#pricing`,

@@ -25,7 +25,8 @@ export async function saveParent(
   if (!user) redirect("/login");
 
   const id = String(formData.get("id") ?? "");
-  const name = String(formData.get("name") ?? "").trim();
+  // Name and topics go into the call prompt: one line each, bounded length, bounded count.
+  const name = Array.from(String(formData.get("name") ?? "").replace(/\s+/g, " ").trim()).slice(0, 60).join("").trim();
   const phone = normalizeUsPhoneToE164(formData.get("phone_number"));
   const timezone = String(formData.get("timezone") ?? "");
   const callDay = Number(formData.get("call_day"));
@@ -41,8 +42,9 @@ export async function saveParent(
     topics = (
       JSON.parse(String(formData.get("starter_topics") ?? "[]")) as string[]
     )
-      .map((t) => String(t).trim())
+      .map((t) => Array.from(String(t).replace(/[\s{}<>]+/g, " ").trim()).slice(0, 80).join("").trim())
       .filter(Boolean);
+    topics = [...new Set(topics)].slice(0, 15);
   } catch {
     return { error: "Couldn't read the topics. Please try again." };
   }
@@ -54,9 +56,9 @@ export async function saveParent(
   } catch {
     return { error: "Please choose a valid timezone.", field: "timezone" };
   }
-  if (!(callDay >= 0 && callDay <= 6))
+  if (!(Number.isInteger(callDay) && callDay >= 0 && callDay <= 6))
     return { error: "Please choose a call day.", field: "call_day" };
-  if (!/^\d{2}:\d{2}$/.test(callTime))
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(callTime))
     return { error: "Please choose a call time.", field: "call_time" };
 
   const admin = createAdminClient();

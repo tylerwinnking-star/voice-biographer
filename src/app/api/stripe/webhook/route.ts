@@ -34,8 +34,14 @@ export async function POST(request: Request) {
   // Load-test dry run (never on Vercel): signature checked, nothing else touched.
   if (isDryRun()) return Response.json({ received: true, dryRun: true }, { headers: dryRunHeaders() });
 
+  const admin = createAdminClient();
+  // Already handled this exact event (a Stripe retry or a replay)? Then there's nothing to do.
+  const { data: seen, error: seenError } = await admin.from("stripe_events").select("id").eq("id", event.id).maybeSingle();
+  if (seenError) console.error("Stripe webhook: couldn't check the event log; handling anyway", { eventId: event.id, error: seenError.message });
+  if (seen) return Response.json({ received: true, duplicate: true });
+
   try {
-    await handleEvent(stripe, createAdminClient(), event);
+    await handleEvent(stripe, admin, event);
   } catch (err) {
     // No secrets here: just the event and Stripe/Postgres error details.
     console.error("Stripe webhook failed; returning 500 so Stripe retries", {
@@ -45,6 +51,11 @@ export async function POST(request: Request) {
     });
     return Response.json({ error: "Webhook processing failed" }, { status: 500 });
   }
+
+  // Record it only after it worked, so a failed attempt is still retried. If recording fails, a retry just runs the
+  // (already idempotent) handler again.
+  const { error: logError } = await admin.from("stripe_events").upsert({ id: event.id, type: event.type }, { onConflict: "id", ignoreDuplicates: true });
+  if (logError) console.error("Stripe webhook: couldn't record the handled event", { eventId: event.id, error: logError.message });
 
   return Response.json({ received: true });
 }

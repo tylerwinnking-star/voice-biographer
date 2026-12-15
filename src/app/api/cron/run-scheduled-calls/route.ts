@@ -78,6 +78,13 @@ async function run(request: Request) {
     .lt("created_at", new Date(Date.now() - 730 * 24 * 60 * 60_000).toISOString());
   if (leadsError) console.error("Cron: couldn't delete old preview leads", { error: leadsError.message });
 
+  // The Stripe event log only needs to outlast Stripe's 3-day retry window; keep 30 days.
+  const { error: eventsError } = await admin
+    .from("stripe_events")
+    .delete()
+    .lt("processed_at", new Date(Date.now() - 30 * 24 * 60 * 60_000).toISOString());
+  if (eventsError) console.error("Cron: couldn't clean up the Stripe event log", { error: eventsError.message });
+
   return Response.json({ checked: parents.length, due: due.length, results, processing });
 }
 

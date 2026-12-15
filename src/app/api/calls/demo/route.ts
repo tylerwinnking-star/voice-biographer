@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { demoGreeting, demoSystemPrompt, withDefaultOpening } from "@/lib/prompts";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { greetingDemoV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
+import { sanitizeGifterName, greetingDemoV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import { DEMO_CALL_MAX_SECONDS, getVoiceProvider } from "@/lib/voice";
 import { normalizeUsPhoneToE164 } from "@/lib/phone";
 import { clientIp, tooManyRequests, withinLimits } from "@/lib/rate-limit";
@@ -69,11 +69,8 @@ export async function POST(request: Request) {
   }
   const phone = normalizeUsPhoneToE164(body.phoneNumber);
   if (!phone.ok) return Response.json({ error: phone.error }, { status: 400, headers: dryRunHeaders() });
-  const firstName =
-    String(body.firstName ?? "")
-      .trim()
-      .split(/\s+/)[0]
-      ?.slice(0, 30) || "there";
+  // Goes into the call prompt: one word, letters only (sanitizeGifterName strips everything else), max 30.
+  const firstName = sanitizeGifterName(String(body.firstName ?? "").trim().split(/\s+/)[0]?.slice(0, 30))?.split(" ")[0] || "there";
   const topicId = TOPICS[String(body.topic)] ? String(body.topic) : "childhood-home";
   const topic = TOPICS[topicId];
 
