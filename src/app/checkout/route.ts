@@ -3,6 +3,9 @@ import type Stripe from "stripe";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PLANS, getStripe, isPlan } from "@/lib/stripe";
+import { clientIp, withinLimits } from "@/lib/rate-limit";
+
+export const maxDuration = 30;
 
 // GET /checkout?plan=calls_3|monthly|gift_annual → redirects straight to Stripe Checkout.
 // Signed-in users check out as their account (their Stripe customer). Visitors who aren't signed in check out as
@@ -12,6 +15,14 @@ export async function GET(request: NextRequest) {
   const plan = request.nextUrl.searchParams.get("plan");
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin;
   if (!isPlan(plan) || PLANS[plan].retired) return NextResponse.redirect(new URL("/#pricing", appUrl));
+
+  // Each visit creates a Stripe Checkout Session, so cap it per network: 30 every 10 minutes.
+  if (!(await withinLimits([{ name: "checkout:ip", id: clientIp(request), max: 30, windowSeconds: 600 }]))) {
+    return new Response("Too many checkout attempts from this network. Please wait a few minutes and try again.", {
+      status: 429,
+      headers: { "Retry-After": "600" },
+    });
+  }
 
   const { priceEnv, mode, trialDays } = PLANS[plan];
   if (!process.env.STRIPE_SECRET_KEY || !process.env[priceEnv]) {

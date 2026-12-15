@@ -27,6 +27,13 @@ async function spendOneCall(admin: SupabaseClient, userId: string, pack: CallPac
   if (error) console.error("Couldn't update calls_remaining for the 3-call pack", error);
 }
 
+// Thrown when this storyteller already has a call scheduled or in progress (from the last 20 minutes).
+export class CallInProgressError extends Error {
+  constructor() {
+    super("A call is already in progress.");
+  }
+}
+
 // Shared by "Test Call Now" and the weekly scheduler:
 // insert call row → build memory brief → place call → mark in_progress (or failed).
 export async function triggerCall(admin: SupabaseClient, parent: Parent) {
@@ -35,12 +42,11 @@ export async function triggerCall(admin: SupabaseClient, parent: Parent) {
     throw new Error("This family's 3-call pack has no calls left.");
   }
 
-  const { data: call, error } = await admin
-    .from("calls")
-    .insert({ parent_id: parent.id, status: "scheduled", scheduled_at: new Date().toISOString() })
-    .select("id")
-    .single();
+  // Atomic: creates the call row only if no call is already scheduled or in progress for this storyteller.
+  const { data: newCallId, error } = await admin.rpc("start_call_row", { p_parent_id: parent.id });
   if (error) throw error;
+  if (!newCallId) throw new CallInProgressError();
+  const call = { id: newCallId as string };
 
   try {
     const brief = await buildStoryMemoryBrief(admin, parent);

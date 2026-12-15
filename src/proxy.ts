@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Keeps the Supabase auth session fresh on every page request.
+// Keeps the Supabase auth session fresh where the server reads the signed-in user. Server Components can't write
+// cookies, so the dashboard and onboarding pages rely on this refresh. Public marketing pages (/, /privacy, /terms,
+// /login) and static files skip it entirely, so they're served straight from the CDN with no Supabase call.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -25,5 +27,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api/stripe/webhook|api/vapi/webhook|api/cron|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    "/dashboard/:path*",
+    "/onboarding/:path*",
+    "/checkout/:path*",
+    "/auth/:path*",
+    "/api/calls/:path*",
+    "/api/auth/:path*",
+  ],
 };

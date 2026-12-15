@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 
 export default function LoginForm() {
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("Something went wrong. Please try again.");
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -16,10 +16,16 @@ export default function LoginForm() {
     // After sign-in, continue to checkout if a plan was chosen, otherwise onboarding.
     const plan = params.get("plan");
     const next = plan ? `/checkout?plan=${encodeURIComponent(plan)}` : "/onboarding";
-    const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-
-    const { error } = await createClient().auth.signInWithOtp({ email, options: { emailRedirectTo } });
-    setState(error ? "error" : "sent");
+    // The server sends the link (rate-limited per email and per network).
+    const res = await fetch("/api/auth/sign-in", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, next }),
+    }).catch(() => null);
+    if (res?.ok) return setState("sent");
+    const json = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
+    setErrorMessage(json?.error ?? "Something went wrong. Please try again.");
+    setState("error");
   }
 
   if (state === "sent") {
@@ -55,7 +61,11 @@ export default function LoginForm() {
         >
           {state === "sending" ? "Sending…" : "Email me a sign-in link"}
         </button>
-        {state === "error" && <p className="text-sm text-clay-dark">Something went wrong. Please try again.</p>}
+        {state === "error" && (
+          <p role="alert" className="text-sm text-clay-dark">
+            {errorMessage}
+          </p>
+        )}
       </form>
     </>
   );

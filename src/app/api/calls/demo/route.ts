@@ -5,6 +5,10 @@ import { demoGreeting, demoSystemPrompt } from "@/lib/prompts";
 import { greetingDemoV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import { DEMO_CALL_MAX_SECONDS, getVoiceProvider } from "@/lib/voice";
 import { normalizeUsPhoneToE164 } from "@/lib/phone";
+import { clientIp, tooManyRequests, withinLimits } from "@/lib/rate-limit";
+import { dryRunHeaders, isDryRun } from "@/lib/dry-run";
+
+export const maxDuration = 30;
 
 const TOPICS: Record<string, string> = {
   "first-job": "Their very first job",
@@ -21,7 +25,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // nothing is emailed from here). Limits: one preview per phone number ever, one per email, at most 3 per network per
 // 24 hours, plus one per account for signed-in users. Hard 3-minute cutoff.
 // Not stored in public.calls; the Vapi webhook ignores it (no matching row).
+// Also capped at 5 requests per network every 10 minutes, so bursts get a quick 429 before any other work.
 export async function POST(request: Request) {
+  if (!(await withinLimits([{ name: "demo:ip", id: clientIp(request), max: 5, windowSeconds: 600 }]))) {
+    return tooManyRequests("Too many previews from this network today.");
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -40,10 +49,10 @@ export async function POST(request: Request) {
   // Signed-in visitors always use their account email.
   const email = (user?.email ?? String(body.email ?? "")).trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) {
-    return Response.json({ error: "Please enter a valid email address." }, { status: 400 });
+    return Response.json({ error: "Please enter a valid email address." }, { status: 400, headers: dryRunHeaders() });
   }
   const phone = normalizeUsPhoneToE164(body.phoneNumber);
-  if (!phone.ok) return Response.json({ error: phone.error }, { status: 400 });
+  if (!phone.ok) return Response.json({ error: phone.error }, { status: 400, headers: dryRunHeaders() });
   const firstName =
     String(body.firstName ?? "")
       .trim()
@@ -60,6 +69,11 @@ export async function POST(request: Request) {
   const hash = (kind: string, value: string) => createHash("sha256").update(`${salt}:${kind}:${value}`).digest("hex");
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
   const ipHash = ip ? hash("ip", ip) : null;
+
+  // Load-test dry run (never on Vercel): checks and limits above ran; no lead is saved and no call is placed.
+  if (isDryRun()) {
+    return Response.json({ ok: true, dryRun: true, maxDurationSeconds: DEMO_CALL_MAX_SECONDS }, { headers: dryRunHeaders() });
+  }
 
   const admin = createAdminClient();
 

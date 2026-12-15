@@ -3,6 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { CALL_PACK_SIZE, getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveGuestAccount } from "@/lib/guest-checkout";
+import { dryRunHeaders, isDryRun } from "@/lib/dry-run";
+
+// Handlers make a few quick Stripe and database calls and answer within a second or two; this is a safety cap.
+export const maxDuration = 60;
 
 // Stripe → us. Keeps users.subscription_status / plan in sync.
 // Paid users are sent to /onboarding by Checkout's success_url; this handler records the payment.
@@ -26,6 +30,9 @@ export async function POST(request: Request) {
   } catch {
     return new Response("Invalid signature", { status: 400 });
   }
+
+  // Load-test dry run (never on Vercel): signature checked, nothing else touched.
+  if (isDryRun()) return Response.json({ received: true, dryRun: true }, { headers: dryRunHeaders() });
 
   try {
     await handleEvent(stripe, createAdminClient(), event);

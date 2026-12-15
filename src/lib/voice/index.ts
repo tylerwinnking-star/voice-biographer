@@ -1,4 +1,5 @@
 import { vapiProvider } from "./vapi";
+import { isDryRun } from "@/lib/dry-run";
 
 export type StartCallInput = {
   callId: string; // our public.calls id, echoed back in webhooks
@@ -21,7 +22,16 @@ export interface VoiceProvider {
   startCall(input: StartCallInput): Promise<{ providerCallId: string }>;
 }
 
+// Load-test dry run (never on Vercel): pretends to place the call, without contacting Vapi.
+const dryRunProvider: VoiceProvider = {
+  name: "dry-run",
+  async startCall({ callId }) {
+    return { providerCallId: `dry-run-${callId}` };
+  },
+};
+
 export function getVoiceProvider(): VoiceProvider {
+  if (isDryRun()) return dryRunProvider;
   switch (process.env.VOICE_PROVIDER ?? "vapi") {
     case "vapi":
       return vapiProvider;

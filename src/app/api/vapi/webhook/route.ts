@@ -1,8 +1,11 @@
+import { timingSafeEqual } from "crypto";
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { digestTranscript, embed } from "@/lib/ai";
+import { processCall } from "@/lib/call-processing";
 import type { CallStatus } from "@/lib/types";
 
+// The webhook answers in well under a second; this budget is for the AI work that runs after the response
+// (summary + embedding). Anything that doesn't finish is retried by the cron route.
 export const maxDuration = 120;
 
 type VapiCall = { id: string; metadata?: { callId?: string }; assistantOverrides?: { metadata?: { callId?: string } } };
@@ -10,9 +13,19 @@ type VapiMessage = {
   type: string;
   status?: string;
   endedReason?: string;
+  startedAt?: string;
   endedAt?: string;
+  durationSeconds?: number;
+  cost?: number;
+  analysis?: unknown;
+  summary?: string;
   call?: VapiCall;
-  artifact?: { transcript?: string; recordingUrl?: string; recording?: { mono?: { combinedUrl?: string } } };
+  artifact?: {
+    transcript?: string;
+    recordingUrl?: string;
+    recording?: { mono?: { combinedUrl?: string } };
+    messages?: { role?: string }[];
+  };
   recordingUrl?: string;
   transcript?: string;
 };
@@ -27,12 +40,34 @@ function finalStatus(endedReason = "", transcript = ""): CallStatus {
   return transcript.trim().length > 200 ? "completed" : "failed";
 }
 
+function secretMatches(provided: string | null | undefined, secret: string): boolean {
+  if (!provided) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// The parts of Vapi's end-of-call report worth keeping. Deliberately leaves out the call/assistant objects: they echo
+// back our call settings, including the webhook secret header, and calls rows are readable by the family.
+function trimmedReport(message: VapiMessage) {
+  return {
+    endedReason: message.endedReason ?? null,
+    startedAt: message.startedAt ?? null,
+    endedAt: message.endedAt ?? null,
+    durationSeconds: message.durationSeconds ?? null,
+    cost: message.cost ?? null,
+    summary: message.summary ?? null,
+    analysis: message.analysis ?? null,
+    messages: (message.artifact?.messages ?? []).filter((m) => m.role !== "system"),
+  };
+}
+
 export async function POST(request: Request) {
   const secret = process.env.VAPI_WEBHOOK_SECRET;
   const provided = request.headers.get("x-vapi-secret") ?? request.headers.get("authorization")?.replace(/^Bearer /, "");
-  if (!secret || provided !== secret) return new Response("Unauthorized", { status: 401 });
+  if (!secret || !secretMatches(provided, secret)) return new Response("Unauthorized", { status: 401 });
 
-  const { message } = (await request.json()) as { message?: VapiMessage };
+  const { message } = ((await request.json().catch(() => ({}))) ?? {}) as { message?: VapiMessage };
   if (!message?.call?.id) return Response.json({ ok: true });
 
   const admin = createAdminClient();
@@ -58,7 +93,8 @@ export async function POST(request: Request) {
     const audioUrl =
       message.artifact?.recordingUrl ?? message.artifact?.recording?.mono?.combinedUrl ?? message.recordingUrl ?? null;
 
-    const { data: row } = await admin
+    // 1. Save the report and the call's final status. Safe to repeat if Vapi delivers the report twice.
+    const { data: row, error } = await admin
       .from("calls")
       .update({
         status,
@@ -67,32 +103,28 @@ export async function POST(request: Request) {
         completed_at: message.endedAt ?? new Date().toISOString(),
         audio_url: audioUrl,
         raw_transcript: transcript || null,
+        end_of_call_report: trimmedReport(message),
       })
       .eq(match.col, match.val)
-      .select("id, parents(name)")
-      .single();
+      .select("id")
+      .maybeSingle<{ id: string }>();
+    if (error) {
+      console.error("Vapi webhook: couldn't save the end-of-call report", { error: error.message });
+      return Response.json({ error: "Couldn't save the report" }, { status: 500 }); // Vapi retries
+    }
 
-    // Summarize + embed after responding, so Vapi isn't kept waiting.
+    // 2. Queue the AI work once. Only a call with no processing status yet becomes "pending", so a repeated report
+    //    never queues it again.
     if (row && status === "completed" && transcript.trim()) {
-      const parentName = (row.parents as unknown as { name: string } | null)?.name ?? "the storyteller";
-      after(() => processTranscript(row.id, parentName, transcript));
+      await admin
+        .from("calls")
+        .update({ processing_status: "pending", processing_updated_at: new Date().toISOString() })
+        .eq("id", row.id)
+        .is("processing_status", null);
+      // 3. Run it after responding, so Vapi isn't kept waiting. The cron route retries it if this doesn't finish.
+      after(() => processCall(createAdminClient(), row.id));
     }
   }
 
   return Response.json({ ok: true });
-}
-
-// Summary + follow-ups (Claude) and embedding (OpenAI). Each step is skipped if its key isn't set.
-async function processTranscript(callId: string, parentName: string, transcript: string) {
-  const admin = createAdminClient();
-  try {
-    const digest = await digestTranscript(parentName, transcript);
-    const embedding = await embed(digest?.summary ?? transcript);
-    const update: Record<string, unknown> = {};
-    if (digest) Object.assign(update, { summary: digest.summary, follow_ups: digest.follow_ups });
-    if (embedding) update.embedding = embedding;
-    if (Object.keys(update).length) await admin.from("calls").update(update).eq("id", callId);
-  } catch (err) {
-    console.error(`Transcript processing failed for call ${callId}`, err);
-  }
 }

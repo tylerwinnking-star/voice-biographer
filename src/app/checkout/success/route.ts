@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { resolveGuestAccount, sessionCustomerId } from "@/lib/guest-checkout";
+import { clientIp, withinLimits } from "@/lib/rate-limit";
+
+export const maxDuration = 30;
 
 // GET /checkout/success?session_id=cs_… : where Stripe sends a guest after paying. Creates (or finds) their account
 // and signs them in right here, with no email, then continues to onboarding.
@@ -21,6 +24,10 @@ export async function GET(request: NextRequest) {
   const toLogin = () => NextResponse.redirect(new URL("/login?notice=paid", appUrl));
   const sessionId = request.nextUrl.searchParams.get("session_id") ?? "";
   if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) return toLogin();
+  // Signs people in, so cap it per network (20 every 10 minutes). Over the limit: sign in by email instead.
+  if (!(await withinLimits([{ name: "checkout-success:ip", id: clientIp(request), max: 20, windowSeconds: 600 }]))) {
+    return toLogin();
+  }
 
   const supabase = await createClient();
   const {

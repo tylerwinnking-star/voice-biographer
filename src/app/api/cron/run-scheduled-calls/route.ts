@@ -1,13 +1,18 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { triggerCall } from "@/lib/calls";
 import { isDueNow } from "@/lib/schedule";
+import { retryStuckProcessing } from "@/lib/call-processing";
+import { isDryRun } from "@/lib/dry-run";
 import type { Parent } from "@/lib/types";
 
 export const maxDuration = 300;
 
 // Weekly scheduler. Run every 15 minutes with `Authorization: Bearer $CRON_SECRET`.
 // (Vercel Cron sends GET with that header automatically, so both methods are accepted.)
+// Each run also retries after-call processing that's stuck (see src/lib/call-processing.ts) and deletes old
+// rate-limit counters. No separate scheduler needed.
 async function run(request: Request) {
+  const started = Date.now();
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return new Response("Unauthorized", { status: 401 });
@@ -17,7 +22,8 @@ async function run(request: Request) {
   const { data: parents, error } = await admin.from("parents").select("*").eq("active", true);
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
-  const due = (parents as Parent[]).filter((p) => isDueNow(p));
+  // Load-test dry run (never on Vercel): don't create call rows for real customers; only retries and cleanup run.
+  const due = isDryRun() ? [] : (parents as Parent[]).filter((p) => isDueNow(p));
   const sixDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60_000).toISOString();
   const results: { parentId: string; status: string; detail?: string }[] = [];
 
@@ -42,7 +48,16 @@ async function run(request: Request) {
     }
   }
 
-  return Response.json({ checked: parents.length, due: due.length, results });
+  // Placing calls comes first; retries get what's left of the time budget (leaving a margin before maxDuration).
+  const processing = await retryStuckProcessing(admin, Math.max(0, (maxDuration - 60) * 1000 - (Date.now() - started)));
+
+  const { error: cleanupError } = await admin
+    .from("rate_limits")
+    .delete()
+    .lt("window_start", new Date(Date.now() - 2 * 24 * 60 * 60_000).toISOString());
+  if (cleanupError) console.error("Cron: couldn't clean up old rate limits", { error: cleanupError.message });
+
+  return Response.json({ checked: parents.length, due: due.length, results, processing });
 }
 
 export const GET = run;

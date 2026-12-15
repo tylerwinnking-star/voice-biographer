@@ -1,8 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { isDryRun } from "@/lib/dry-run";
 
 // Embeddings: OpenAI text-embedding-3-small (1536 dims, matches calls.embedding).
 // Returns null when OPENAI_API_KEY isn't set so callers can skip memory search.
 export async function embed(text: string): Promise<number[] | null> {
+  if (isDryRun()) return null; // load-test dry run: no OpenAI call
   if (!process.env.OPENAI_API_KEY || !text.trim()) return null;
   const res = await fetch("https://api.openai.com/v1/embeddings", {
     method: "POST",
@@ -19,6 +21,7 @@ export type CallDigest = { summary: string; follow_ups: string[] };
 // Summary + follow-up threads from a call transcript, via Claude.
 // Returns null when ANTHROPIC_API_KEY isn't set.
 export async function digestTranscript(parentName: string, transcript: string): Promise<CallDigest | null> {
+  if (isDryRun()) return null; // load-test dry run: no Claude call
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
 

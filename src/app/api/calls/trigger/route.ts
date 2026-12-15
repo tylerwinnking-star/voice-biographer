@@ -1,15 +1,26 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { triggerCall } from "@/lib/calls";
+import { CallInProgressError, triggerCall } from "@/lib/calls";
+import { clientIp, tooManyRequests, withinLimits } from "@/lib/rate-limit";
+import { dryRunHeaders } from "@/lib/dry-run";
 import type { Parent } from "@/lib/types";
 
+export const maxDuration = 60;
+
 // POST /api/calls/trigger { parentId } → place a call right now ("Test Call Now").
+// Limits: 5 per account and 20 per network every 10 minutes (on top of "one call in progress at a time").
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return Response.json({ error: "Please sign in." }, { status: 401 });
+  if (!user) return Response.json({ error: "Please sign in." }, { status: 401, headers: dryRunHeaders() });
+
+  const allowed = await withinLimits([
+    { name: "trigger:user", id: user.id, max: 5, windowSeconds: 600 },
+    { name: "trigger:ip", id: clientIp(request), max: 20, windowSeconds: 600 },
+  ]);
+  if (!allowed) return tooManyRequests("You've started a lot of test calls. Please wait a few minutes and try again.");
 
   const { parentId } = (await request.json().catch(() => ({}))) as { parentId?: string };
   if (!parentId) return Response.json({ error: "parentId is required." }, { status: 400 });
@@ -26,12 +37,17 @@ export async function POST(request: Request) {
     .in("status", ["scheduled", "in_progress"])
     .gte("scheduled_at", new Date(Date.now() - 20 * 60_000).toISOString())
     .limit(1);
-  if (active?.length) return Response.json({ error: "A call is already in progress." }, { status: 409 });
+  if (active?.length) {
+    return Response.json({ error: "A call is already in progress." }, { status: 409, headers: dryRunHeaders() });
+  }
 
   try {
     const result = await triggerCall(admin, parent);
-    return Response.json(result);
+    return Response.json(result, { headers: dryRunHeaders() });
   } catch (err) {
+    if (err instanceof CallInProgressError) {
+      return Response.json({ error: err.message }, { status: 409, headers: dryRunHeaders() });
+    }
     console.error("Test call failed", err);
     return Response.json({ error: err instanceof Error ? err.message : "Call failed." }, { status: 502 });
   }
