@@ -341,13 +341,26 @@ export default function Home() {
           </Reveal>
         </section>
 
-        {/* Pull-quote from the sample call */}
-        <section className="bg-espresso py-20 text-cream lg:py-28">
+        {/* Pull-quote from the sample call, over a darkened family photo (decorative: the quote carries the meaning).
+            Overlay: phones 0.86 to 0.78 top to bottom; wider screens 0.86 behind the text column easing to 0.6 at the
+            right edge. Window light from the top left (.window-light) and a faint grain (.grain-dark). */}
+        <section data-theme="dark" className="grain-dark overflow-hidden bg-espresso py-20 text-cream lg:py-28">
+          <div className="quote-photo window-light absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+            <Image
+              src="/media/family-table.jpg"
+              alt=""
+              fill
+              sizes="100vw"
+              quality={70}
+              className="object-cover object-[62%_30%]"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.78)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.82)_50%,rgba(30,22,18,0.6)_100%)]" />
+          </div>
           <figure className={WRAP}>
             <blockquote className="max-w-5xl font-serif text-[2.25rem] leading-[1.12] font-medium text-balance md:text-6xl lg:text-[4.25rem]">
               &ldquo;I&rsquo;d give anything to lose that ball in the dark one more time.&rdquo;
             </blockquote>
-            <figcaption className="mt-8 flex items-center gap-4 text-cream/85">
+            <figcaption className="mt-8 flex max-w-xl items-center gap-4 text-cream/85">
               <span className="h-px w-10 bg-clay" aria-hidden />
               Ray, near the end of the sample call. Voices recreated for this demo.
             </figcaption>
@@ -494,8 +507,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Closing call to action: a plain espresso band */}
-        <section className="bg-espresso py-20 text-cream lg:py-24">
+        {/* Closing call to action: warmer espresso with window light and grain, and a thin line before the footer. */}
+        <section data-theme="dark" className="grain-dark espresso-warm border-b border-cream/10 py-20 text-cream lg:py-28">
           <div className={`${WRAP} grid items-end gap-10 lg:grid-cols-2 lg:gap-20`}>
             <div>
               <h2 className="type-h2">Every family has stories worth keeping.</h2>

@@ -125,6 +125,48 @@ main:focus {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .14 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* The same faint grain for dark sections: light specks instead of dark ones, so it shows on espresso. A layer of
+   its own (::before), so it sits on top of any photo or gradient background but under the text. */
+.grain-dark {
+  position: relative;
+  isolation: isolate;
+}
+.grain-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .98 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Warmer espresso for the closing band: #2a1d16 easing into #1e1612, with soft window light from the top left. */
+.espresso-warm {
+  background-color: #1e1612;
+  background-image:
+    radial-gradient(90% 85% at 0% 0%, rgba(255, 212, 160, 0.1), rgba(255, 212, 160, 0) 60%),
+    linear-gradient(160deg, #2a1d16 0%, #1e1612 70%);
+}
+
+/* Pull-quote photo: settles from 1.04 to 1 as the section scrolls through (browsers with scroll-driven animations
+   only; no JavaScript). Off entirely with reduced motion. */
+@keyframes quote-settle {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .quote-photo img {
+      animation: quote-settle linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
 /* Hero text: a short fade on load. */
 @keyframes hero-in {
   from {
@@ -155,7 +197,7 @@ main:focus {
 /* One light for every photo: warm window light from the top left, falling off to a soft shadow at the bottom
    right. Put .window-light on the element that holds the photo (it must clip: overflow hidden). */
 .window-light {
-  position: relative;
+  /* No position here: the element sets its own (relative or absolute) with a utility class. */
   isolation: isolate;
 }
 .window-light::after {

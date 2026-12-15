@@ -86,6 +86,15 @@ const pairs = [
   ["Hero link and headline: cream on #3b2a1f", c.cream, "#3b2a1f", 4.5],
   ["Facts row: cream/85 on espresso", over(c.cream, 0.85, c.espresso), c.espresso, 4.5],
   ["Step labels: sage on cream", c.sage, c.cream, 4.5],
+  // Pull-quote over the family photo. Worst case everywhere: a pure-white photo pixel under the overlay, then the
+  // light grain (cream at up to 7%) on top. The quote is large text (36px+), so it needs 3:1; the caption needs 4.5:1.
+  ["Quote (large) at the right edge: overlay 0.60 over white + grain", c.cream, over(c.cream, 0.07, over(c.espresso, 0.6, c.white)), 3],
+  ["Quote (large) top left: overlay 0.86 + window glow 0.24 + grain", c.cream, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.86, c.white))), 3],
+  ["Caption (cream/85) in the text column: overlay 0.82 over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.82, c.white))), over(c.cream, 0.07, over(c.espresso, 0.82, c.white)), 4.5],
+  ["Phones, caption (cream/85): overlay 0.78 over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.78, c.white))), over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 4.5],
+  ["Phones, quote (large): overlay 0.86 at the top + glow + grain", c.cream, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.86, c.white))), 3],
+  ["Phones, quote (large): overlay 0.78 at the bottom + grain", c.cream, over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 3],
+  ["Closing band: cream/85 on its lightest corner (#2a1d16 + glow + grain)", over(c.cream, 0.85, over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16"))), over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16")), 4.5],
 ];
 
 let failed = 0;

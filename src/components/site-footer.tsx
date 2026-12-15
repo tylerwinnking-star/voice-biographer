@@ -4,7 +4,7 @@ import BrandMark from "@/components/brand-mark";
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-espresso text-cream/80">
+    <footer className="grain-dark bg-espresso text-cream/80">
       <div className="mx-auto grid max-w-[1200px] gap-10 border-t border-cream/15 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
           <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-serif text-2xl font-semibold text-cream">
