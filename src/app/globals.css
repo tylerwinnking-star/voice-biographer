@@ -50,9 +50,9 @@ body {
   letter-spacing: -0.015em;
 }
 .type-h2 {
-  font-size: 2rem;
+  font-size: 2.125rem;
   font-weight: 560;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.022em;
 }
 .type-h3 {
   font-size: 1.3125rem;
@@ -65,18 +65,18 @@ body {
   font-size: 2.75rem;
   font-weight: 560;
   line-height: 1.04;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.028em;
   text-wrap: balance;
 }
 @media (min-width: 768px) {
   .type-hero { font-size: 4rem; }
 }
 @media (min-width: 1280px) {
-  .type-hero { font-size: 5rem; }
+  .type-hero { font-size: 5.5rem; } /* 88px */
 }
 @media (min-width: 768px) {
   .type-h1 { font-size: 4rem; }
-  .type-h2 { font-size: 2.75rem; }
+  .type-h2 { font-size: 3.25rem; }
   .type-h3 { font-size: 1.5rem; }
 }
 
@@ -152,33 +152,47 @@ main:focus {
   transform: none;
 }
 
-/* Hero slideshow (components/hero-slideshow.tsx): the video, then two photos, 7s each with a 1.5s crossfade and a
-   very slow zoom on the photos. Pauses with the Pause button, and while the hero is hovered or has keyboard focus. */
-@keyframes hero-fade {
-  0% { opacity: 0; }
-  7% { opacity: 1; }
-  33.3% { opacity: 1; }
-  40.3% { opacity: 0; }
-  100% { opacity: 0; }
+/* One light for every photo: warm window light from the top left, falling off to a soft shadow at the bottom
+   right. Put .window-light on the element that holds the photo (it must clip: overflow hidden). */
+.window-light {
+  position: relative;
+  isolation: isolate;
 }
-@keyframes hero-drift {
-  from { transform: scale(1.02); }
-  to { transform: scale(1.07); }
+.window-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 0% 0%, rgba(255, 212, 160, 0.24), rgba(255, 212, 160, 0) 55%),
+    radial-gradient(150% 130% at 100% 100%, rgba(30, 22, 18, 0.42), rgba(30, 22, 18, 0) 62%);
 }
-.hero-slide {
+
+/* How it works (components/story-steps.tsx): the picture for the step in view fades and lifts in. */
+.step-visual {
   opacity: 0;
-  animation: hero-fade 21s linear infinite;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.hero-slide img {
-  animation: hero-drift 21s ease-out infinite alternate;
+.step-visual[data-active] {
+  opacity: 1;
+  transform: none;
 }
-.hero-bg[data-paused] .hero-slide,
-.hero-bg[data-paused] .hero-slide img,
-.hero-section:hover .hero-slide,
-.hero-section:hover .hero-slide img,
-.hero-section:focus-within .hero-slide,
-.hero-section:focus-within .hero-slide img {
-  animation-play-state: paused;
+/* Transcript lines in step 2 arrive one after another. */
+.step-line {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+  transition-delay: var(--line-delay, 0ms);
+}
+[data-active] .step-line {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,9 +207,12 @@ main:focus {
     transform: none;
     transition: none;
   }
-  .hero-slide { animation: none !important; }
-  .hero-slide:first-child { opacity: 1; }
-  .hero-slide img { animation: none !important; }
+  /* No movement: step pictures and transcript lines simply appear. */
+  .step-visual,
+  .step-line {
+    transform: none;
+    transition: none;
+  }
 }
 
 /* Global: with "reduce motion" on, no animation or smooth scrolling anywhere (WCAG 2.3.3). */

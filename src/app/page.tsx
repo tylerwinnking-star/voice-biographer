@@ -3,7 +3,8 @@ import Link from "next/link";
 import SiteNav from "@/components/site-nav";
 import SiteFooter from "@/components/site-footer";
 import Reveal from "@/components/reveal";
-import HeroSlideshow from "@/components/hero-slideshow";
+import HeroVideo from "@/components/hero-video";
+import StorySteps from "@/components/story-steps";
 import { ArrowDownRight, ArrowUpLeft, HandNote, HandUnderline } from "@/components/hand-drawn";
 import SampleCallPlayer from "@/components/sample-call-player";
 import ChapterPreview from "@/components/chapter-preview";
@@ -25,6 +26,14 @@ const steps = [
     title: "You get the recording and a chapter",
     body: "After each call, the recording and a written chapter appear in your account. Only you can see them.",
   },
+];
+
+// The row under the hero: short, true facts about the product. No numbers.
+const facts = [
+  "Weekly calls to a landline or mobile",
+  "Nothing for them to download",
+  "Recorded, transcribed and written up",
+  "Your family owns the stories",
 ];
 
 const receives = [
@@ -194,7 +203,7 @@ function Photo({
 }) {
   return (
     <figure>
-      <div className={`relative overflow-hidden rounded-lg ${aspect}`}>
+      <div className={`window-light relative overflow-hidden rounded-lg ${aspect}`}>
         <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
       </div>
       <figcaption className="mt-3 text-[0.9375rem] text-muted">{caption}</figcaption>
@@ -210,32 +219,47 @@ export default function Home() {
       <SiteNav />
       <AccountDeletedNotice />
       <main id="main" tabIndex={-1} className="flex-1">
-        {/* Hero: big headline on the left; the slow video and photo slideshow on the right (below the text on phones). */}
-        <section className="hero-section paper grid border-b border-ink/15 bg-cream lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2">
-          <div className="flex items-center px-5 py-14 sm:px-8 lg:py-20 lg:pr-12 lg:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]">
-            <div className="hero-in max-w-[38rem]">
-              <h1 className="type-hero">
-                Their life stories, in their own{" "}
+        {/* Hero: espresso, one plain headline, then one real subject (the video) in warm window light. */}
+        <section
+          data-theme="dark"
+          className="bg-espresso bg-[radial-gradient(ellipse_70%_60%_at_55%_70%,#3b2a1f_0%,#1e1612_70%)] pt-16 text-cream lg:pt-24"
+        >
+          <div className={WRAP}>
+            <div className="hero-in">
+              <h1 className="type-hero max-w-5xl">
+                We call your parent. They tell their story. You{" "}
                 <span className="relative inline-block whitespace-nowrap">
-                  <em className="font-medium italic">voice</em>.
-                  <HandUnderline className="absolute -bottom-1.5 left-0 h-3 w-[calc(100%-0.3em)] text-clay md:-bottom-2.5 md:h-4" />
+                  keep it
+                  <HandUnderline className="absolute -bottom-1.5 left-0 h-3 w-full text-clay md:-bottom-2.5 md:h-4" />
                 </span>
+                .
               </h1>
-              <p className="mt-8 max-w-lg text-ink/85 md:text-xl md:leading-relaxed">
-                Once a week, our AI biographer calls your mom or dad for about ten minutes. They talk. We save the
-                recording and turn it into a written chapter you can read.
-              </p>
-              <div className="mt-9 flex flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:items-center">
-                <PrimaryCta>Start your first free call</PrimaryCta>
-                <a href="#sample" className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:text-clay-dark">
-                  Hear a sample call
-                </a>
+              <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <p className="max-w-xl text-cream/85 md:text-xl md:leading-relaxed">
+                  An AI biographer calls once a week for about ten minutes. Each call becomes a recording and a
+                  written chapter in your account.
+                </p>
+                <div className="flex shrink-0 flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:items-center">
+                  <PrimaryCta>Start your first free call</PrimaryCta>
+                  <a href="#sample" className="inline-flex min-h-11 items-center font-semibold text-cream underline underline-offset-4 hover:text-cream/80">
+                    Hear a sample call
+                  </a>
+                </div>
               </div>
-              <p className="mt-6 text-[0.9375rem] text-muted">No app to download. They just answer the phone they already have.</p>
             </div>
-          </div>
-          <div className="relative aspect-[4/3] lg:aspect-auto">
-            <HeroSlideshow />
+            <div className="relative mt-12 aspect-[4/3] overflow-hidden rounded-lg sm:aspect-[16/9] lg:mt-16 lg:aspect-[2/1]">
+              <HeroVideo />
+            </div>
+            <ul className="grid py-8 text-cream/85 sm:grid-cols-2 lg:grid-cols-4 lg:py-10">
+              {facts.map((f) => (
+                <li
+                  key={f}
+                  className="border-t border-cream/20 py-4 text-[0.9375rem] first:border-t-0 sm:nth-2:border-t-0 sm:even:border-l sm:even:pl-6 lg:border-t-0 lg:border-l lg:px-6 lg:py-1 lg:first:border-l-0 lg:first:pl-0"
+                >
+                  {f}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -243,7 +267,7 @@ export default function Home() {
         <section id="why-now" className="paper bg-sand py-20 lg:py-28">
           <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16`}>
             <div>
-              <h2 className="type-h2">Someday you&rsquo;ll wish you&rsquo;d asked. Ask now, while they&rsquo;re here to tell it.</h2>
+              <h2 className="type-h2">Ask while they&rsquo;re here to tell it.</h2>
               <p className="mt-6 text-ink/85">
                 We assume there will be another Sunday dinner and another chance to ask about the farm, the Navy, or how
                 they met. Then one day the chance is gone.
@@ -263,44 +287,19 @@ export default function Home() {
           </div>
         </section>
 
-        {/* How it works: a photo beside a numbered list */}
-        <section id="how-it-works" className="paper bg-cream py-24 lg:py-32">
-          <div className={`${WRAP} grid items-start gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20`}>
-            <div className="lg:sticky lg:top-24">
-              <Photo
-                src="/media/phone-call.jpg"
-                alt="A grandmother in a beaded collar laughing into the phone from her armchair"
-                caption="Ten minutes on the phone she already has. Nothing new to learn."
-                aspect="aspect-[4/5]"
-                sizes="(min-width: 1024px) 40vw, 100vw"
-              />
-            </div>
-            <div>
-              <p className="text-[0.9375rem] font-semibold text-sage">How it works</p>
-              <h2 className="type-h2 mt-3">One short phone call a week</h2>
-              <ol className="mt-10 border-t border-ink/15">
-                {steps.map((s, i) => (
-                  <li key={s.title} className="grid grid-cols-[2.75rem_1fr] gap-x-4 border-b border-ink/15 py-8 sm:grid-cols-[4rem_1fr]">
-                    <span className="font-serif text-4xl leading-none font-medium text-clay-dark sm:text-5xl" aria-hidden>
-                      {i + 1}
-                    </span>
-                    <div>
-                      <h3 className="type-h3">
-                        <span className="sr-only">Step {i + 1}: </span>
-                        {s.title}
-                      </h3>
-                      <p className="mt-2 text-ink/80">{s.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+        {/* How it works: three steps; the picture changes as you scroll (components/story-steps.tsx). */}
+        <section id="how-it-works" className="paper bg-cream py-24 lg:py-28">
+          <div className={WRAP}>
+            <h2 className="type-h2 max-w-2xl">One short call a week</h2>
+            <div className="mt-12 lg:mt-14">
+              <StorySteps steps={steps} />
             </div>
           </div>
         </section>
 
         {/* Full-width photo band */}
         <figure className="bg-espresso">
-          <div className="relative h-[56vw] max-h-[680px] min-h-[300px]">
+          <div className="window-light relative h-[56vw] max-h-[680px] min-h-[300px] overflow-hidden">
             <Image
               src="/media/father-son-laughing.jpg"
               alt="A father and his grown son laughing face to face, the son's hands clasped near his chin"
@@ -318,7 +317,7 @@ export default function Home() {
         <section id="sample" className="overflow-x-clip bg-sage py-24 text-cream lg:py-32">
           <Reveal className={WRAP}>
             <div className="max-w-2xl">
-              <h2 className="type-h2">A sample call, and the chapter it became</h2>
+              <h2 className="type-h2">Hear a call. Read the chapter.</h2>
               <p className="mt-5 text-cream">
                 Press play to hear part of a call, then read the page we wrote from it.
               </p>
@@ -343,12 +342,15 @@ export default function Home() {
         </section>
 
         {/* Pull-quote from the sample call */}
-        <section className="bg-clay py-20 text-cream lg:py-28">
+        <section className="bg-espresso py-20 text-cream lg:py-28">
           <figure className={WRAP}>
             <blockquote className="max-w-5xl font-serif text-[2.25rem] leading-[1.12] font-medium text-balance md:text-6xl lg:text-[4.25rem]">
               &ldquo;I&rsquo;d give anything to lose that ball in the dark one more time.&rdquo;
             </blockquote>
-            <figcaption className="mt-8 text-cream">Ray, near the end of the sample call. Voices recreated for this demo.</figcaption>
+            <figcaption className="mt-8 flex items-center gap-4 text-cream/85">
+              <span className="h-px w-10 bg-clay" aria-hidden />
+              Ray, near the end of the sample call. Voices recreated for this demo.
+            </figcaption>
           </figure>
         </section>
 

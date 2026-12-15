@@ -82,6 +82,10 @@ const pairs = [
   ["Step numbers (large): clay-dark on cream", c["clay-dark"], c.cream, 3],
   ["Photo band caption: cream on espresso", c.cream, c.espresso, 4.5],
   ["Pause button: white on espresso/85 over a light photo", c.white, over(c.espresso, 0.85, c.white), 4.5],
+  ["Hero text: cream/85 on the lightest part of the hero (#3b2a1f)", over(c.cream, 0.85, "#3b2a1f"), "#3b2a1f", 4.5],
+  ["Hero link and headline: cream on #3b2a1f", c.cream, "#3b2a1f", 4.5],
+  ["Facts row: cream/85 on espresso", over(c.cream, 0.85, c.espresso), c.espresso, 4.5],
+  ["Step labels: sage on cream", c.sage, c.cream, 4.5],
 ];
 
 let failed = 0;

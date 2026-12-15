@@ -120,15 +120,12 @@ try {
     const afterSkip = await page.evaluate(() => document.activeElement?.id);
     check("Skip link moves focus to <main>", afterSkip === "main", afterSkip);
 
-    const pauseHero = page.getByRole("button", { name: "Pause slideshow" });
-    check("Hero slideshow has a Pause button", (await pauseHero.count()) === 1);
+    const pauseHero = page.getByRole("button", { name: "Pause video" });
+    check("Hero video has a Pause button", (await pauseHero.count()) === 1);
     if (await pauseHero.count()) {
       await pauseHero.click();
-      const pausedNow = await page.evaluate(() => ({
-        video: document.querySelector(".hero-bg video")?.paused,
-        slides: getComputedStyle(document.querySelector(".hero-slide")).animationPlayState,
-      }));
-      check("Hero Pause stops the video and the slideshow", pausedNow.video === true && pausedNow.slides === "paused", JSON.stringify(pausedNow));
+      const pausedNow = await page.evaluate(() => document.querySelector(".hero-bg video")?.paused);
+      check("Hero Pause stops the video", pausedNow === true, String(pausedNow));
     }
 
     const slider = page.getByRole("slider", { name: "Position in the sample call" });
