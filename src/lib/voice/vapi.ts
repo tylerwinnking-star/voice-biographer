@@ -9,6 +9,27 @@ void assistantName;
 
 const VAPI_API = "https://api.vapi.ai";
 
+// Per call only (consent calls and previews): Vapi's post-call analysis reads the transcript and answers one question.
+// The webhook (src/app/api/vapi/webhook) turns "yes" into stored consent, "no" into an opt-out, and treats anything
+// else as unclear (calls pause until the family checks in).
+const CONSENT_ANALYSIS_PLAN = {
+  structuredDataPlan: {
+    enabled: true,
+    schema: {
+      type: "object",
+      properties: {
+        storyteller_consent: {
+          type: "string",
+          enum: ["yes", "no", "unclear"],
+          description:
+            "Near the start of the call the assistant asked the person (the user, not the assistant) whether it's okay to record the conversation and call them for story sessions. 'yes' only if the person clearly agreed. 'no' if they declined, said they don't want to be recorded or called, or asked to stop. 'unclear' if they never clearly answered, the call ended first, or it went to voicemail.",
+        },
+      },
+      required: ["storyteller_consent"],
+    },
+  },
+};
+
 function headers() {
   return { Authorization: `Bearer ${process.env.VAPI_API_KEY}`, "Content-Type": "application/json" };
 }
@@ -16,7 +37,7 @@ function headers() {
 export const vapiProvider: VoiceProvider = {
   name: "vapi",
 
-  async startCall({ callId, phoneNumber, customerName, systemPrompt, firstMessage, maxDurationSeconds, metadata }) {
+  async startCall({ callId, phoneNumber, customerName, systemPrompt, firstMessage, maxDurationSeconds, metadata, captureConsent }) {
     const assistantId = process.env.VAPI_ASSISTANT_ID;
     const phoneNumberId = process.env.VAPI_PHONE_NUMBER_ID;
     if (!process.env.VAPI_API_KEY || !assistantId || !phoneNumberId) {
@@ -42,6 +63,7 @@ export const vapiProvider: VoiceProvider = {
           // 600s for regular calls; 180s for free homepage preview calls (see DEMO_CALL_MAX_SECONDS).
           maxDurationSeconds: maxDurationSeconds ?? REGULAR_CALL_MAX_SECONDS,
           metadata: { ...metadata, callId },
+          ...(captureConsent && { analysisPlan: CONSENT_ANALYSIS_PLAN }),
           serverMessages: ["status-update", "end-of-call-report"],
           ...(appUrl && {
             server: {

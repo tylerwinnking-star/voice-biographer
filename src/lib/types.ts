@@ -8,10 +8,18 @@ export type Parent = {
   call_time: string; // "HH:MM:SS", local to timezone
   starter_topics: string[];
   active: boolean;
-  consent_at?: string | null; // when the account holder confirmed the person agreed to AI calls and recording
+  // The storyteller's own spoken yes on a call (written by the Vapi webhook). Until it covers this phone number, every
+  // call opens with the consent question.
+  consent_at?: string | null;
   consent_text_version?: string | null;
-  consent_given_by?: string | null;
-  consent_phone_number?: string | null; // consent covers this number; a new number needs new consent
+  consent_given_by?: string | null; // 'storyteller_voice'
+  consent_phone_number?: string | null;
+  // The account holder's checkbox: permission for the first (consent) call to this number.
+  call_permission_at?: string | null;
+  call_permission_by?: string | null;
+  call_permission_phone?: string | null;
+  call_permission_version?: string | null;
+  paused_reason?: "consent_unclear" | null; // paused automatically: the consent call ended without a clear yes
   opted_out_at?: string | null; // the person asked not to be called again; never resumed automatically
 };
 

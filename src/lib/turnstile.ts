@@ -1,12 +1,20 @@
-// Cloudflare Turnstile bot check for the free preview. Off unless TURNSTILE_SECRET_KEY is set (the form shows the
-// widget only when NEXT_PUBLIC_TURNSTILE_SITE_KEY is set; set both together).
+import { isProduction } from "@/lib/env";
+
+// Cloudflare Turnstile bot check for the free preview. Set both keys together: the form shows the widget only when
+// NEXT_PUBLIC_TURNSTILE_SITE_KEY is set, and the server requires a passing check whenever TURNSTILE_SECRET_KEY is set.
+// Production fails closed: without TURNSTILE_SECRET_KEY on the live site, free previews are switched off.
 export function turnstileEnabled() {
   return Boolean(process.env.TURNSTILE_SECRET_KEY);
 }
 
+// Free previews can run: Turnstile is set up, or this isn't production.
+export function turnstileReady() {
+  return turnstileEnabled() || !isProduction();
+}
+
 export async function verifyTurnstile(token: string | undefined, ip: string | null): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
+  if (!secret) return !isProduction();
   if (!token) return false;
   const form = new URLSearchParams({ secret, response: token });
   if (ip && ip !== "unknown") form.set("remoteip", ip);

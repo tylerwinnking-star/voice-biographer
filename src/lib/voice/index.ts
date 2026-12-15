@@ -9,6 +9,9 @@ export type StartCallInput = {
   firstMessage: string;
   maxDurationSeconds?: number; // defaults to REGULAR_CALL_MAX_SECONDS
   metadata?: Record<string, string>;
+  // Consent calls and free previews: after the call, Vapi reads the transcript and reports the storyteller's answer to
+  // the recording question as structured data (analysis.structuredData.storyteller_consent), which the webhook stores.
+  captureConsent?: boolean;
 };
 
 // Regular weekly calls: 10-minute cap.

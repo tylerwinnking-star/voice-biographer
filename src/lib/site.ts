@@ -19,5 +19,9 @@ export const NAV_LINKS = [
 
 // Shown next to every Monthly checkout button (auto-renewal disclosure). Keep in step with MONTHLY_PRICE in
 // src/app/page.tsx and trialDays in src/lib/stripe.ts.
-export const MONTHLY_TRIAL_DISCLOSURE = "7-day free trial, then $23/month until you cancel. Cancel anytime.";
+// Auto-renewal terms, shown next to every Monthly checkout button (and on Stripe's checkout page).
+export const MONTHLY_TRIAL_DISCLOSURE =
+  "7-day free trial, then renews automatically at $23/month until you cancel. Cancel anytime online: Dashboard → Plan and billing → Manage billing or cancel.";
+// Shown next to the 3-call pack and One-Year Pass buttons.
+export const ONE_TIME_DISCLOSURE = "One-time payment. Never renews.";
 export const ADULTS_ONLY = "For adults 18 and older.";

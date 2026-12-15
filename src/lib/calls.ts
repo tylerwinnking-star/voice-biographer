@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildStoryMemoryBrief } from "@/lib/memory";
-import { interviewerSystemPrompt, openingGreeting, withDefaultOpening } from "@/lib/prompts";
+import { consentGreeting, interviewerSystemPrompt, openingGreeting, withConsentOpening, withDefaultOpening } from "@/lib/prompts";
+import { hasVoiceConsent } from "@/lib/consent";
+import { isWithinCallingHours } from "@/lib/calling-hours";
 import { greetingFirstCallV2, greetingRepeatCallV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import type { Parent } from "@/lib/types";
 import { getVoiceProvider } from "@/lib/voice";
@@ -28,6 +30,13 @@ export class CallInProgressError extends Error {
   }
 }
 
+// Calls are only placed between 9:00 AM and 8:00 PM in the storyteller's time zone (src/lib/calling-hours.ts).
+export class OutsideCallingHoursError extends Error {
+  constructor(name: string) {
+    super(`It's outside calling hours for ${name.trim().split(/\s+/)[0]} right now. We only call between 9 AM and 8 PM in their time zone.`);
+  }
+}
+
 // Shared by "Test Call Now" and the weekly scheduler:
 // insert call row → build memory brief → place call → mark in_progress (or failed).
 // Only for families with an active plan (src/lib/access.ts): a cancelled, ended, unpaid or used-up plan places no call.
@@ -35,6 +44,11 @@ export class CallInProgressError extends Error {
 export async function triggerCall(admin: SupabaseClient, parent: Parent, opts: { skipPlanCheck?: boolean } = {}) {
   // Someone who asked not to be called is never called, whoever asks.
   if (parent.opted_out_at) throw new NoCallAccessError(`${parent.name} asked not to be called again.`);
+  if (!isWithinCallingHours(parent.timezone)) throw new OutsideCallingHoursError(parent.name);
+  // Until the storyteller has said yes on a call (for this number), the call is a consent call: it opens with the AI and
+  // recording disclosure and the consent question, carries on only after a clear yes, and Vapi reports the answer.
+  // A regular call never starts without that consent.
+  const consentCall = !hasVoiceConsent(parent);
   const billing = await getBilling(admin, parent.user_id);
   const access = callAccess(billing);
   if (!access.allowed && !opts.skipPlanCheck) throw new NoCallAccessError(access.reason);
@@ -56,10 +70,16 @@ export async function triggerCall(admin: SupabaseClient, parent: Parent, opts: {
 
     let systemPrompt = withDefaultOpening(interviewerSystemPrompt(brief));
     let firstMessage = openingGreeting(parent.name, !count);
+    if (consentCall) {
+      systemPrompt = withConsentOpening(systemPrompt);
+      firstMessage = consentGreeting(parent.name, !count);
+    }
     // Test feature (off unless ITV_INTRO_V2=true): a warm introduction spread over the first few turns.
     // On a first call, name the person who set it up: what the storyteller calls them (users.display_name,
     // optional; prompts-intro.ts sanitizes it). If it's missing or can't be read, the "family" wording is used.
-    if (introV2Enabled()) {
+    // The intro beat covers first calls (it asks the consent question itself) and repeat calls with consent on file. A
+    // repeat call that still needs consent keeps the default consent opening above.
+    if (introV2Enabled() && (!count || !consentCall)) {
       let gifterName: string | null = null;
       if (!count) {
         const { data: payer } = await admin
@@ -79,6 +99,8 @@ export async function triggerCall(admin: SupabaseClient, parent: Parent, opts: {
       customerName: parent.name,
       systemPrompt,
       firstMessage,
+      captureConsent: consentCall,
+      metadata: consentCall ? { consentCall: "1" } : undefined,
     });
     if (pack) await spendOneCall(admin, parent.user_id, pack);
 

@@ -2,6 +2,7 @@ import type Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import { isDryRun } from "@/lib/dry-run";
+import { deleteVapiCall } from "@/lib/voice/vapi-admin";
 
 // Deletes a customer's account and everything tied to it. Safe to run twice: each step treats "already gone" as done.
 //
@@ -11,7 +12,6 @@ import { isDryRun } from "@/lib/dry-run";
 // 3. Free-preview leads tied to this account or email.
 // 4. The Supabase auth user. users, parents and calls (and everything on them) cascade from it.
 
-const VAPI_API = "https://api.vapi.ai";
 
 export type DeletionResult = { ok: true; vapiFailed: number } | { ok: false; error: string };
 
@@ -58,25 +58,8 @@ async function deleteVapiCalls(providerCallIds: string[]) {
   let failed = 0;
   // A few at a time, so a long call history doesn't hit Vapi with a burst.
   for (let i = 0; i < ids.length; i += 4) {
-    await Promise.all(
-      ids.slice(i, i + 4).map(async (id) => {
-        try {
-          const res = await fetch(`${VAPI_API}/call/${encodeURIComponent(id)}`, {
-            method: "DELETE",
-            headers: { Authorization: `Bearer ${key}` },
-            signal: AbortSignal.timeout(10_000),
-          });
-          if (res.ok || res.status === 404) return;
-          const body = await res.text().catch(() => "");
-          if (/not found/i.test(body)) return; // Vapi answers 400 "Call not found" once it's gone
-          failed++;
-          console.error("Account deletion: couldn't delete a Vapi call", { providerCallId: id, status: res.status });
-        } catch (err) {
-          failed++;
-          console.error("Account deletion: Vapi delete failed", { providerCallId: id, message: (err as Error).message });
-        }
-      }),
-    );
+    const done = await Promise.all(ids.slice(i, i + 4).map((id) => deleteVapiCall(id)));
+    failed += done.filter((ok) => !ok).length;
   }
   return failed;
 }

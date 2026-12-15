@@ -1,10 +1,10 @@
 import Image from "next/image";
 import data from "./testimonials.json";
 
-// The reviews in testimonials.json are EXAMPLES, not real customer reviews, and the photos in
-// public/images/testimonials/ are AI-generated faces of people who don't exist. Keep this note on while any example
-// remains. Once the wall holds only real reviews and photos (shared with permission), set it to false.
-const SHOW_EXAMPLE_NOTE = true;
+// ONLY REAL, PERMISSIONED REVIEWS GO HERE. Each entry must be a genuine review from a real customer, quoted
+// accurately, with their written permission to show it (and, for a photo, permission to show their photo). No made-up,
+// example, paraphrased-into-praise, or AI-generated reviews or faces, ever: that breaks the FTC's rule on fake reviews.
+// With no entries, the wall and the homepage's Stories section don't render at all.
 
 // One entry per card. rating (1–5) and photo (a path under /images/testimonials/) are optional. Without a photo the
 // card shows the person's initial.
@@ -17,6 +17,7 @@ type Testimonial = {
 };
 
 const testimonials = data as Testimonial[];
+export const HAS_TESTIMONIALS = testimonials.length > 0;
 
 const AVATAR_TONES = ["bg-clay/15 text-clay-dark", "bg-sage/20 text-sage", "bg-ink/10 text-ink"];
 
@@ -76,16 +77,12 @@ function Card({ t, tone }: { t: Testimonial; tone: string }) {
 // No motion: on phones the cards sit in one swipeable row (with a peek of the next card); from md up they wrap and
 // center (3 + 2 on desktop). Each card appears once in the DOM.
 export default function TestimonialWall() {
+  if (!HAS_TESTIMONIALS) return null;
   return (
     <div className="mx-auto max-w-6xl md:px-8">
-      {SHOW_EXAMPLE_NOTE && (
-        <p className="mx-auto mb-10 w-fit max-w-[calc(100%-2.5rem)] rounded-full bg-sand px-4 py-1.5 text-center text-sm font-medium text-muted">
-          Example reviews &ndash; real family stories coming soon.
-        </p>
-      )}
       <ul
         className="flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:snap-none md:flex-wrap md:justify-center md:gap-6 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
-        aria-label={SHOW_EXAMPLE_NOTE ? "Example family reviews" : "Family reviews"}
+        aria-label="Family reviews"
         tabIndex={0}
       >
         {testimonials.map((t, i) => (

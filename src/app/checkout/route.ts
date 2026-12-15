@@ -70,6 +70,18 @@ export async function GET(request: NextRequest) {
     ...accountFields,
     line_items: [{ price: process.env[priceEnv]!, quantity: 1 }],
     metadata,
+    // Renewal terms on Stripe's page too, right above the pay button.
+    custom_text: {
+      submit: {
+        message:
+          mode === "subscription"
+            ? `${hadSubscription ? "Billed $23 today, then" : "Free for 7 days, then"} renews automatically at $23/month until you cancel. Cancel anytime online from your In Their Voice dashboard (Plan and billing).`
+            : "One-time payment. It never renews.",
+      },
+    },
+    // "I agree to the Terms of Service" checkbox on Stripe's page. Needs a Terms of Service URL in the Stripe account
+    // (Settings → Public details), or Stripe rejects the session, so it's switched on with STRIPE_TERMS_CONSENT=true.
+    ...(process.env.STRIPE_TERMS_CONSENT === "true" && { consent_collection: { terms_of_service: "required" as const } }),
     ...(mode === "subscription" && {
       subscription_data: { ...(trialDays && !hadSubscription && { trial_period_days: trialDays }), metadata },
     }),

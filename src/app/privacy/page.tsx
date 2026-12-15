@@ -11,11 +11,11 @@ const mail = (
   </a>
 );
 
-// Plain-English DRAFT, written from what the code does on December 14, 2026. Have it reviewed by a lawyer before
+// Plain-English DRAFT, written from what the code does on December 15, 2026. Have it reviewed by a lawyer before
 // launch, and update it whenever a new service starts handling personal data.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="December 14, 2026">
+    <LegalPage title="Privacy Policy" updated="December 15, 2026">
       <section>
         <p>
           {BRAND} helps families save the stories of the people they love. An AI biographer phones someone you choose
@@ -39,8 +39,12 @@ export default function PrivacyPage() {
           <li>Their name, phone number, timezone, and the day and time you choose for calls.</li>
           <li>The story topics you suggest.</li>
           <li>
-            A record of your confirmation that they agreed to AI calls and recording: when you confirmed it, the wording,
-            and the phone number it covered.
+            A record of your permission for the first call: when you gave it, the wording, and the phone number it
+            covered.
+          </li>
+          <li>
+            Their own answer when the biographer asks permission to record and keep calling: when they said yes, the
+            wording, and the number it covered (or that they said no, or didn&rsquo;t clearly answer).
           </li>
           <li>Whether they&rsquo;ve asked not to be called again, and when.</li>
           <li>
@@ -54,15 +58,17 @@ export default function PrivacyPage() {
           <li>
             When you ask for a free 3-minute preview, we save your email address, the first name and story topic you
             entered, scrambled (hashed) versions of the phone number and your internet (IP) address, when you confirmed
-            you have permission to have the number called, and whether the call went through.
+            you have permission to have the number called, whether you ticked the box for marketing emails, and whether
+            the call went through.
           </li>
           <li>
-            We use these to allow one free preview per phone number and email, and a few per network each day, and to
-            send you updates and offers about {BRAND} by email. You can unsubscribe anytime.
+            We use these to allow one free preview per phone number and email, and a few per network each day. We send
+            updates and offers by email only if you ticked that (optional, unticked) box, and you can unsubscribe
+            anytime.
           </li>
           <li>
-            The preview call itself is recorded and transcribed by our calling provider, Vapi. We don&rsquo;t save the
-            preview&rsquo;s recording or transcript in your account.
+            The preview call starts by asking permission to record. It&rsquo;s recorded and transcribed by our calling
+            provider, Vapi. We don&rsquo;t save its recording or transcript, and we delete them at Vapi after 30 days.
           </li>
         </ul>
         <h3>Technical information</h3>
@@ -93,7 +99,9 @@ export default function PrivacyPage() {
           <li>To place the calls you schedule, and to help the biographer remember earlier conversations.</li>
           <li>To create summaries and written chapters from each call and show them on your dashboard.</li>
           <li>To run your account, take payments, prevent abuse, and send you emails about your account.</li>
-          <li>To send you updates and offers about {BRAND} by email. You can unsubscribe anytime.</li>
+          <li>
+            If you opted in, to send you updates and offers about {BRAND} by email. You can unsubscribe anytime.
+          </li>
         </ul>
         <p>
           We don&rsquo;t sell personal information, we don&rsquo;t share it for targeted advertising, and we never use your
@@ -102,10 +110,11 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>Who handles your data</h2>
+        <h2>Who handles your data (including AI providers)</h2>
         <p>
           Only you can see your dashboard, with its recordings, transcripts and chapters. To run {BRAND}, we use these
-          service providers, who may use the data only to provide their service to us:
+          service providers (subprocessors), who may use the data only to provide their service to us. The AI providers
+          are Vapi, OpenAI and Anthropic:
         </p>
         <ul>
           <li>
@@ -135,7 +144,8 @@ export default function PrivacyPage() {
             <strong>Google Workspace</strong>: our support email. If you email us, your message is stored there.
           </li>
           <li>
-            <strong>An email delivery service (Resend)</strong>, when we use one to send updates and offers.
+            <strong>An email delivery service (Resend)</strong>, when we use one: to send account emails such as trial
+            reminders, and updates if you opted in.
           </li>
           <li>
             <strong>Cloudflare Turnstile</strong>, when it&rsquo;s switched on: a check on the free-preview form that
@@ -149,14 +159,34 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2>Consent for calls</h2>
+        <h2>Call consent and recording</h2>
         <p>
-          Calls are recorded so they can become your family&rsquo;s stories. When you add someone, you confirm that they
-          have agreed to receive these calls and to be recorded, and we keep a record of that confirmation. At the start
-          of every call, the biographer says that it&rsquo;s an AI and that the call is recorded for the family. Anyone
-          we call can hang up at any time. If they tell the biographer they don&rsquo;t want to be called again, it
-          ends the call and we stop their calls; the family sees this on their dashboard. They can also ask us to
-          delete their recordings and details (see below).
+          Calls are recorded so they can become your family&rsquo;s stories. When you add someone, you confirm you have
+          their permission for a first call. On that call, and on any call until they&rsquo;ve said yes, the biographer
+          says it&rsquo;s an AI and asks them directly whether it&rsquo;s okay to record and keep calling. It carries on
+          only after a clear yes, which we record. If they say no or don&rsquo;t clearly say yes, it ends the call and we
+          delete that call&rsquo;s recording and transcript. We only call between 9:00 AM and 8:00 PM in their time
+          zone.
+        </p>
+      </section>
+
+      <section>
+        <h2>Stopping calls (opt-out)</h2>
+        <p>
+          Anyone we call can hang up at any time. If they tell the biographer they don&rsquo;t want to be called, or say
+          no when it asks permission, we stop their calls, and the family sees this on their dashboard. Only our support
+          team can restart them, after confirming with the person. They can also ask us to delete their recordings and
+          details (see below).
+        </p>
+      </section>
+
+      <section>
+        <h2>Voice data</h2>
+        <p>
+          Call recordings contain the voices of the person we call and the AI biographer. We use them only to provide
+          {" "}{BRAND}: to make the transcript, summary and chapter, and so your family can listen. We don&rsquo;t create
+          voiceprints, we don&rsquo;t use voices to identify or verify anyone, and we don&rsquo;t use recordings to train
+          AI models. Recordings are stored by Vapi and played to you through short-lived private links.
         </p>
       </section>
 
@@ -168,6 +198,11 @@ export default function PrivacyPage() {
             as your account is open. When you delete your account, they&rsquo;re deleted.
           </li>
           <li>Free-preview details: up to 24 months, then they&rsquo;re deleted automatically.</li>
+          <li>Free-preview recordings and transcripts (kept only by Vapi): 30 days, then deleted.</li>
+          <li>
+            Recordings and transcripts of calls where the person didn&rsquo;t say yes to recording: deleted straight away.
+          </li>
+          <li>Payment event records we use to avoid processing a payment twice: 30 days.</li>
           <li>Hashed request counters used to prevent abuse: two days.</li>
           <li>
             Payment records: Stripe keeps these for as long as tax and accounting laws require, even after you delete

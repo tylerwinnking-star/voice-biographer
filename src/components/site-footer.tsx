@@ -10,8 +10,7 @@ export default function SiteFooter() {
             {BRAND}
           </Link>
           <p className="mt-3 max-w-sm leading-relaxed">
-            One warm phone call a week turns your family&rsquo;s stories into a private podcast, written chapters, and a
-            book to pass down.
+            One warm phone call a week turns your family&rsquo;s stories into private recordings and written chapters.
           </p>
         </div>
         <div>

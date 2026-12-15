@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CallInProgressError, triggerCall } from "@/lib/calls";
+import { OutsideCallingHoursError, CallInProgressError, triggerCall } from "@/lib/calls";
 import { NoCallAccessError } from "@/lib/access";
 import { clientIp, tooManyRequests, withinLimits } from "@/lib/rate-limit";
 import { dryRunHeaders } from "@/lib/dry-run";
@@ -72,7 +72,11 @@ export async function POST(request: Request) {
     if (err instanceof NoCallAccessError) {
       return Response.json({ error: err.message }, { status: 402, headers: dryRunHeaders() });
     }
-    console.error("Test call failed", err);
-    return Response.json({ error: err instanceof Error ? err.message : "Call failed." }, { status: 502 });
+    if (err instanceof OutsideCallingHoursError) {
+      return Response.json({ error: err.message }, { status: 409, headers: dryRunHeaders() });
+    }
+    // Never show the provider's raw error text to the family; it's in the server log.
+    console.error("Test call failed", { error: err instanceof Error ? err.message : String(err) });
+    return Response.json({ error: "We couldn't start the call. Please try again in a few minutes." }, { status: 502 });
   }
 }

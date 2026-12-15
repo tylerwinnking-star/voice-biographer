@@ -4,6 +4,7 @@ import { CALL_PACK_SIZE, getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveGuestAccount } from "@/lib/guest-checkout";
 import { dryRunHeaders, isDryRun } from "@/lib/dry-run";
+import { sendEmail, trialReminderEmail, trialRemindersEnabled } from "@/lib/email";
 
 // Handlers make a few quick Stripe and database calls and answer within a second or two; this is a safety cap.
 export const maxDuration = 60;
@@ -78,6 +79,22 @@ async function handleEvent(stripe: Stripe, admin: SupabaseClient, event: Stripe.
         return;
       }
       await fulfillCheckout(stripe, admin, session, guest.userId);
+      return;
+    }
+
+    // 3 days before a trial ends: remind the subscriber of the first charge and how to cancel (auto-renewal laws).
+    // Behind TRIAL_REMINDER_EMAILS=true. The event log above means one email per event, even if Stripe retries.
+    case "customer.subscription.trial_will_end": {
+      if (!trialRemindersEnabled()) return;
+      const sub = await stripe.subscriptions.retrieve(event.data.object.id);
+      if (sub.status !== "trialing" || !sub.trial_end || sub.cancel_at_period_end) return; // cancelled meanwhile
+      const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+      const customer = await stripe.customers.retrieve(customerId);
+      const email = customer.deleted ? null : customer.email;
+      if (!email) return;
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.tryintheirvoice.com";
+      const { subject, text } = trialReminderEmail(new Date(sub.trial_end * 1000), appUrl);
+      await sendEmail(email, subject, text);
       return;
     }
 

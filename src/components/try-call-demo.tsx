@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import UsPhoneInput from "@/components/us-phone-input";
 import { createClient } from "@/lib/supabase/client";
-import { ADULTS_ONLY, MONTHLY_TRIAL_DISCLOSURE } from "@/lib/site";
-import { DEMO_CONSENT_TEXT } from "@/lib/consent";
+import { ADULTS_ONLY, MONTHLY_TRIAL_DISCLOSURE, ONE_TIME_DISCLOSURE } from "@/lib/site";
+import { DEMO_CONSENT_TEXT, DEMO_MARKETING_TEXT } from "@/lib/consent";
 import TurnstileWidget, { turnstileOn } from "@/components/turnstile-widget";
 
 type Topic = {
@@ -84,6 +84,7 @@ export default function TryCallDemo() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
+  const [marketing, setMarketing] = useState(false); // optional, unticked: marketing emails only if they tick it
   const [botToken, setBotToken] = useState<string | null>(null);
   const [botReset, setBotReset] = useState(0);
   // Signed-in visitors use their account email (prefilled and locked).
@@ -120,6 +121,9 @@ export default function TryCallDemo() {
         firstName: name || "there",
         topic: topic?.id ?? "childhood-home",
         consent,
+        marketing,
+        // Only used for calling hours when the phone's area code doesn't say where it is.
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         turnstileToken: botToken ?? undefined,
       }),
     });
@@ -354,6 +358,18 @@ export default function TryCallDemo() {
                   {DEMO_CONSENT_TEXT} <span className="text-muted">(required)</span>
                 </span>
               </label>
+              <label className="flex items-start gap-3 text-sm leading-relaxed">
+                <input
+                  type="checkbox"
+                  name="marketing"
+                  checked={marketing}
+                  onChange={(e) => setMarketing(e.target.checked)}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-clay"
+                />
+                <span>
+                  {DEMO_MARKETING_TEXT} <span className="text-muted">(optional)</span>
+                </span>
+              </label>
               <TurnstileWidget onToken={setBotToken} resetKey={botReset} />
               <button
                 type="submit"
@@ -365,8 +381,8 @@ export default function TryCallDemo() {
                   : "Call me: free 3-min preview"}
               </button>
               <p className="text-xs leading-relaxed text-muted">
-                We&rsquo;ll email you about your preview and In Their Voice.
-                Unsubscribe anytime.
+                We call between 9 AM and 8 PM. The call starts by asking if it&rsquo;s okay to record, and ends if the
+                answer is no.
               </p>
             </form>
           )}
@@ -398,7 +414,7 @@ export default function TryCallDemo() {
               </Link>
             </div>
             <p className="mt-3 text-xs text-cream/80">
-              Monthly: {MONTHLY_TRIAL_DISCLOSURE} {ADULTS_ONLY}
+              Monthly: {MONTHLY_TRIAL_DISCLOSURE} One-Year Pass: {ONE_TIME_DISCLOSURE} {ADULTS_ONLY}
             </p>
           </div>
         )}

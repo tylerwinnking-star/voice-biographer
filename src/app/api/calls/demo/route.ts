@@ -2,7 +2,8 @@ import { createHash, randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { demoGreeting, demoSystemPrompt, withDefaultOpening } from "@/lib/prompts";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { turnstileReady, verifyTurnstile } from "@/lib/turnstile";
+import { isValidTimeZone, isWithinCallingHours, timeZoneForPhone } from "@/lib/calling-hours";
 import { sanitizeGifterName, greetingDemoV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import { DEMO_CALL_MAX_SECONDS, getVoiceProvider } from "@/lib/voice";
 import { normalizeUsPhoneToE164 } from "@/lib/phone";
@@ -28,7 +29,8 @@ function dailyCap() {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // POST /api/calls/demo { email, phoneNumber, firstName, topic, consent, turnstileToken }
-// `consent` must be true (the visitor ticked: their number or they have permission; AI call; recorded).
+// `consent` must be true (their number or they have permission; AI call). `marketing` is the separate, optional opt-in.
+// The call itself opens by asking the person for permission to record, and ends if they say no.
 // Free homepage preview call. No account needed: the visitor's email is saved in public.demo_leads (for marketing;
 // nothing is emailed from here). Limits: one preview per phone number ever, one per email, at most 3 per network per
 // 24 hours, plus one per account for signed-in users. Hard 3-minute cutoff.
@@ -54,6 +56,8 @@ export async function POST(request: Request) {
     firstName?: string;
     topic?: string;
     consent?: boolean;
+    marketing?: boolean;
+    timezone?: string;
     turnstileToken?: string;
   };
   if (body.consent !== true) {
@@ -73,6 +77,22 @@ export async function POST(request: Request) {
   const firstName = sanitizeGifterName(String(body.firstName ?? "").trim().split(/\s+/)[0]?.slice(0, 30))?.split(" ")[0] || "there";
   const topicId = TOPICS[String(body.topic)] ? String(body.topic) : "childhood-home";
   const topic = TOPICS[topicId];
+
+  // Calling hours: only between 9 AM and 8 PM where the phone is (its area code; the visitor's browser time zone if the
+  // area code isn't known). Checked before anything is saved, so trying again later still works.
+  const callTz = timeZoneForPhone(phone.e164, isValidTimeZone(body.timezone) ? body.timezone : "America/New_York");
+  if (!isWithinCallingHours(callTz)) {
+    return Response.json(
+      { error: "We'll call during daytime hours. Please try again between 9 AM and 8 PM your time." },
+      { status: 409, headers: dryRunHeaders() },
+    );
+  }
+
+  // Bot check is required on the live site: no Turnstile secret there means no free previews.
+  if (!turnstileReady()) {
+    console.error("Demo call: TURNSTILE_SECRET_KEY is not set in production; free previews are off");
+    return Response.json({ error: "Free previews aren't available right now. Please try again later." }, { status: 503 });
+  }
 
   const salt = process.env.DEMO_HASH_SALT;
   if (!salt) {
@@ -139,6 +159,10 @@ export async function POST(request: Request) {
       topic: topicId,
       user_id: user?.id ?? null,
       consent_at: new Date().toISOString(),
+      // Marketing emails only with the separate, unticked opt-in box.
+      // TODO (CAN-SPAM): every marketing email must include a working unsubscribe link (set marketing_ok = false when
+      // used) and our postal address. Nothing sends marketing email yet; add both before anything does.
+      marketing_ok: body.marketing === true,
     })
     .select("id")
     .single<{ id: string }>();
@@ -185,6 +209,8 @@ export async function POST(request: Request) {
       maxDurationSeconds: DEMO_CALL_MAX_SECONDS,
       metadata: { demo: "true", ...(user && { userId: user.id }) },
     });
+    // Kept so the cron can delete the preview's recording and transcript at Vapi after 30 days.
+    await admin.from("demo_leads").update({ provider_call_id: providerCallId }).eq("id", lead.id);
     return Response.json({
       ok: true,
       providerCallId,

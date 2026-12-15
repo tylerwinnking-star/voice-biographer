@@ -28,11 +28,11 @@ export default function ChapterPreview() {
         </blockquote>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink/10 bg-sand/60 px-7 py-4 text-xs font-medium text-muted sm:px-10">
-        <span>Private family podcast</span>
+        <span>Call recording</span>
         <span aria-hidden>·</span>
         <span>Written chapter</span>
         <span aria-hidden>·</span>
-        <span>Hardcover book</span>
+        <span>Printed book coming soon</span>
       </div>
     </article>
   );

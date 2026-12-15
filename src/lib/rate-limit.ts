@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { isProduction } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dryRunHeaders } from "@/lib/dry-run";
 
@@ -38,8 +39,11 @@ export async function withinLimits(limits: Limit[]): Promise<boolean> {
           p_max: l.max,
         });
         if (error) {
-          console.error("Rate limiter unavailable; allowing request", { limit: l.name, error: error.message });
-          return true;
+          // Production fails closed (a broken limiter mustn't open the door to unlimited calls or sign-in emails);
+          // elsewhere it allows the request, so local development and previews keep working.
+          const allow = !isProduction();
+          console.error(`Rate limiter unavailable; ${allow ? "allowing" : "refusing"} request`, { limit: l.name, error: error.message });
+          return allow;
         }
         return data !== false;
       }),

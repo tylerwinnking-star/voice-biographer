@@ -72,6 +72,33 @@ export function withDefaultOpening(systemPrompt: string) {
 - If they say they don't want these calls, or don't want to be recorded, don't argue or try to talk them round. Say kindly that's completely fine and you won't call again, say a warm goodbye, and end the call.`);
 }
 
+// The storyteller's own consent (src/lib/consent.ts). Until they've said yes on a call, every call is a consent call:
+// the first message gives the AI and recording disclosure and asks VOICE_CONSENT_QUESTION word for word, and the
+// prompt says to carry on only after a clear yes. The Vapi webhook reads the answer from the call's structured data.
+const CONSENT_QUESTION = "Is it okay if I record our conversation and call you for these story sessions?";
+
+export function consentGreeting(parentName: string, isFirstCall: boolean) {
+  const first = parentName.trim().split(/\s+/)[0];
+  return isFirstCall
+    ? `Hi ${first}! This is your family's story biographer, calling from In Their Voice. I should say up front, I'm an AI, and your family set this up so your stories can be saved for them. ${CONSENT_QUESTION}`
+    : `Hi ${first}, it's your AI story biographer from In Their Voice. Before we start, I need to check one thing with you. ${CONSENT_QUESTION}`;
+}
+
+export function withConsentOpening(systemPrompt: string) {
+  if (!systemPrompt.includes("STORY MEMORY BRIEF\n")) throw new Error("withConsentOpening: anchor not found");
+  return systemPrompt.replace(
+    "STORY MEMORY BRIEF\n",
+    `ASKING PERMISSION FIRST (THIS CALL)
+- Your first message told them you're an AI and asked: "${CONSENT_QUESTION}" Nothing else happens until they answer.
+- Carry on only after a clear yes ("yes", "sure", "of course", "that's fine", "go ahead"). Then thank them in a few words and move gently into the call.
+- If they ask a question first (who is this, who set this up, who'll hear it), answer simply and honestly, then ask again in your own words.
+- If they say no, or you still don't have a clear yes after asking one more time, don't push. Say kindly that's completely fine, say a warm goodbye, and end the call. Don't ask any story questions before a clear yes.
+
+STORY MEMORY BRIEF
+`,
+  );
+}
+
 export function openingGreeting(parentName: string, isFirstCall: boolean) {
   const first = parentName.trim().split(/\s+/)[0];
   return isFirstCall
@@ -89,7 +116,7 @@ export function demoSystemPrompt(firstName: string, topic: string) {
   ].join("\n");
   const preview = `PACING & WRAPPING UP (PREVIEW CALL)
 - This preview is only 3 minutes, and the line cuts off at exactly 3:00, so it has to end before then.
-- Ask about the starting story in your very first turn, and follow just that one story.
+- Once they've said a clear yes to the recording question, go straight to the starting story, and follow just that one story.
 - You can't see a clock, so count turns: after about six back-and-forths (roughly two and a half minutes), wrap up even if they're mid-story. Keep the goodbye short and warm: mention one detail you loved, say that's the end of this little preview, and say bye. For example: "Oh, I could listen to this all day. That's our three minutes, but I'm so glad I got to hear about Mrs. Jensen's porch. Bye for now!"
 - Never mention prices, plans, or signing up.
 
@@ -98,5 +125,5 @@ export function demoSystemPrompt(firstName: string, topic: string) {
 }
 
 export function demoGreeting(firstName: string) {
-  return `Hi ${firstName}! This is a quick preview call from In Their Voice. I'm an AI story biographer, and this call is recorded. I'd love to hear one of your stories for just a few minutes. Is now an okay time?`;
+  return `Hi ${firstName}! This is a quick preview call from In Their Voice. I'm an AI story biographer, and I'd love to hear one of your stories for a few minutes. ${CONSENT_QUESTION}`;
 }

@@ -4,7 +4,8 @@ import { useActionState, useState } from "react";
 import { saveParent, type SaveParentState } from "@/app/dashboard/actions";
 import type { Parent } from "@/lib/types";
 import UsPhoneInput from "@/components/us-phone-input";
-import { parentConsentText } from "@/lib/consent";
+import { callPermissionText } from "@/lib/consent";
+import { CALL_WINDOW_START, CALLING_HOURS_TEXT, LAST_SCHEDULED_START, timeZoneForPhone } from "@/lib/calling-hours";
 
 const DAYS = [
   "Sunday",
@@ -61,8 +62,16 @@ export default function ParentForm({
   const [topics, setTopics] = useState<string[]>(parent?.starter_topics ?? []);
   const [draft, setDraft] = useState("");
   const [name, setName] = useState(parent?.name ?? "");
-  // Consent is needed for a new storyteller, and again only if the phone number changes (checked on the server).
-  const consentOnFile = Boolean(parent?.consent_at);
+  // Permission for the first (consent) call: needed for a new storyteller, and again only if the phone number changes
+  // (checked on the server).
+  const consentOnFile = Boolean(parent?.call_permission_at);
+  // Time zone: defaults from the phone number's area code until the family picks one themselves.
+  const [timezone, setTimezone] = useState(parent?.timezone ?? "America/New_York");
+  const [timezoneChosen, setTimezoneChosen] = useState(Boolean(parent));
+  function phoneChanged(value: string) {
+    if (timezoneChosen || value.replace(/\D/g, "").length < 10) return;
+    setTimezone(timeZoneForPhone(value));
+  }
   // Props for the field the latest error is about: marked invalid and linked to the error message.
   const errorFor = (field: NonNullable<SaveParentState["field"]>) =>
     state.field === field ? { "aria-invalid": true, "aria-describedby": "parent-form-error" } : {};
@@ -114,6 +123,7 @@ export default function ParentForm({
             describedBy={`parent-phone-hint${state.field === "phone_number" ? " parent-form-error" : ""}`}
             invalid={state.field === "phone_number"}
             defaultValue={parent?.phone_number}
+            onValueChange={phoneChanged}
           />
           <p id="parent-phone-hint" className="text-xs font-normal text-muted">
             10-digit US number
@@ -139,7 +149,12 @@ export default function ParentForm({
           <select
             name="timezone"
             {...errorFor("timezone")}
-            defaultValue={parent?.timezone ?? "America/New_York"}
+            value={timezone}
+            onChange={(e) => {
+              setTimezone(e.target.value);
+              setTimezoneChosen(true);
+            }}
+            aria-describedby="parent-timezone-hint"
             className={input}
           >
             {timezones.map(([tz, label]) => (
@@ -148,6 +163,9 @@ export default function ParentForm({
               </option>
             ))}
           </select>
+          <span id="parent-timezone-hint" className="text-xs font-normal text-muted">
+            Set from their area code; change it if that&rsquo;s wrong.
+          </span>
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           Call day
@@ -170,10 +188,17 @@ export default function ParentForm({
             name="call_time"
             type="time"
             required
+            min={CALL_WINDOW_START}
+            max={LAST_SCHEDULED_START}
+            step={900}
             {...errorFor("call_time")}
+            aria-describedby={`parent-time-hint${state.field === "call_time" ? " parent-form-error" : ""}`}
             defaultValue={parent?.call_time?.slice(0, 5) ?? "10:00"}
             className={input}
           />
+          <span id="parent-time-hint" className="text-xs font-normal text-muted">
+            {`Any time ${CALLING_HOURS_TEXT}. We only call 9 AM–8 PM.`}
+          </span>
         </label>
       </div>
 
@@ -249,7 +274,7 @@ export default function ParentForm({
           className="mt-0.5 h-5 w-5 shrink-0 accent-clay"
         />
         <span>
-          {parentConsentText(name)}{" "}
+          {callPermissionText(name)}{" "}
           {consentOnFile ? (
             <span className="text-muted">(Only needed again if you change their phone number.)</span>
           ) : (

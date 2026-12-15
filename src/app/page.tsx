@@ -8,9 +8,9 @@ import ChapterPreview from "@/components/chapter-preview";
 import TryCallDemo from "@/components/try-call-demo";
 import HeroSlideshow from "@/components/hero-slideshow";
 import LoopingVideo from "@/components/looping-video";
-import TestimonialWall from "@/components/testimonial-wall";
+import TestimonialWall, { HAS_TESTIMONIALS } from "@/components/testimonial-wall";
 import AccountDeletedNotice from "@/components/account-deleted-notice";
-import { ADULTS_ONLY, GIFT_HREF, MONTHLY_TRIAL_DISCLOSURE, START_HREF } from "@/lib/site";
+import { ADULTS_ONLY, GIFT_HREF, MONTHLY_TRIAL_DISCLOSURE, ONE_TIME_DISCLOSURE, START_HREF } from "@/lib/site";
 
 const steps = [
   {
@@ -27,7 +27,7 @@ const steps = [
   },
   {
     title: "Your family keeps every story",
-    body: "Each call becomes a podcast episode and a written chapter, shared privately with the people you choose.",
+    body: "Each call is recorded and becomes a written chapter, kept privately in your account.",
     img: "/media/family-table.jpg",
     alt: "Three generations of a family laughing together around a dining table",
   },
@@ -35,8 +35,8 @@ const steps = [
 
 const outputs = [
   {
-    title: "A private family podcast",
-    body: "Their real voice, their laugh, the way they pause before the good part. Listen on your commute or share an episode with a cousin.",
+    title: "Their voice, saved",
+    body: "Every call is recorded, so you keep their real voice, their laugh, the way they pause before the good part.",
     img: "/media/father-son.jpg",
     alt: "An adult son listening closely as his father talks in a sunlit room",
   },
@@ -47,8 +47,8 @@ const outputs = [
     alt: "Hands turning the pages of an old family photo album",
   },
   {
-    title: "A hardcover keepsake",
-    body: "When you're ready, gather the chapters into a printed book to pass down. Optional, and ordered separately.",
+    title: "A printed book (coming soon)",
+    body: "We're working on a way to gather the chapters into a printed book to pass down. It isn't available yet.",
     img: "/media/keepsake-book.jpg",
     alt: "A cloth-bound hardcover book resting on a wooden table",
   },
@@ -56,9 +56,8 @@ const outputs = [
 
 // ---------- Pricing ----------
 // Monthly is $23/month (Stripe STRIPE_PRICE_MONTHLY), after a free first week, and stays $23 for as long as the
-// subscriber stays: no coupon, no later increase. $37 is shown struck through as the former price.
+// subscriber stays: no coupon, no later increase.
 const MONTHLY_PRICE = 23;
-const MONTHLY_WAS_PRICE = 37;
 const CALL_PACK_PRICE = 25; // 3 calls, one-time
 const YEAR_PASS_PRICE = 219; // 52 weekly calls, one-time
 // The One-Year Pass saving is still measured against 12 months at $23 (left as it was).
@@ -79,15 +78,15 @@ function buildFaqs() {
   },
   {
     q: "What if they miss a call?",
-    a: "If they don't pick up, we try again a little later in their call window. You can also start a call anytime from your dashboard, and they can always ask to skip a week.",
+    a: "If they don't pick up, we try once more a little later. You can also start a call from your dashboard during daytime hours (9 AM to 8 PM their time), and pause calls anytime.",
   },
   {
     q: "Who can hear the recordings?",
-    a: "Only you and the family members you invite. Recordings and chapters are private by default and never used for advertising.",
+    a: "Only you, from your account. Recordings and chapters are private and never used for advertising.",
   },
   {
-    q: "How does the printed book work?",
-    a: "Once you have chapters you love, you can gather them into a hardcover book. You review every page before it's printed. Books are optional and priced separately from your plan.",
+    q: "Can I get a printed book?",
+    a: "Not yet. Printed books are coming soon. For now, every call gives you a recording and a written chapter in your account.",
   },
   {
     q: "How does the One-Year Pass work, and can I cancel?",
@@ -101,8 +100,6 @@ type PlanCard = {
   name: string;
   tier: "quiet" | "hero" | "standard";
   kicker: string | null;
-  introLabel?: string;
-  wasPrice?: string;
   price: string;
   unit: string;
   priceLock?: string;
@@ -126,17 +123,16 @@ function buildPlans(): PlanCard[] {
     unit: " for 3 calls",
     priceNote: "One-time payment, never renews",
     perCall: `About $${PACK_PER_CALL.toFixed(2)} per call`,
-    features: ["3 10-minute calls", "A written chapter after each call", "Private family podcast", "No subscription"],
+    features: ["3 10-minute calls", "A written chapter after each call", "A recording of every call", "No subscription"],
     cta: `Buy 3 calls ($${CALL_PACK_PRICE})`,
     href: "/checkout?plan=calls_3",
     badge: null,
+    disclosure: ONE_TIME_DISCLOSURE,
   },
   {
     name: "Monthly",
     tier: "hero",
     kicker: "Our pick for most families",
-    introLabel: "New lower price",
-    wasPrice: `$${MONTHLY_WAS_PRICE}`,
     price: `$${MONTHLY_PRICE}`,
     unit: "/mo",
     priceLock: "Price locked for as long as you stay",
@@ -145,7 +141,7 @@ function buildPlans(): PlanCard[] {
     features: [
       "4 calls a month (one every week)",
       "A written chapter after every call",
-      "Private family podcast",
+      "A recording of every call",
       "Cancel anytime",
     ],
     cta: `Start Monthly: $${MONTHLY_PRICE}/mo`,
@@ -164,12 +160,13 @@ function buildPlans(): PlanCard[] {
     features: [
       "A full year of weekly calls (52)",
       "A written chapter after every call",
-      "Private family podcast",
+      "A recording of every call",
       "Paid once, never auto-renews",
     ],
     cta: `Get the $${YEAR_PASS_PRICE} One-Year Pass`,
     href: "/checkout?plan=gift_annual",
     badge: YEAR_SAVING > 0 ? `Save ${YEAR_SAVING}%` : null,
+    disclosure: ONE_TIME_DISCLOSURE,
   },
   ];
 }
@@ -246,8 +243,8 @@ export default function Home() {
               </h1>
               <p className="rise mt-6 max-w-2xl text-lg leading-relaxed text-white/85 [animation-delay:240ms] sm:text-xl">
                 One warm, 10-minute phone call a week, on the phone they already
-                have. No app to download. Every call becomes a private family
-                podcast and a written chapter you&rsquo;ll keep forever.
+                have. No app to download. Every call becomes a private
+                recording and a written chapter, kept in your account.
               </p>
               <div className="rise mt-9 flex flex-col items-start gap-4 [animation-delay:360ms] sm:flex-row sm:items-center sm:gap-6">
                 <PrimaryCta>Start your first free call</PrimaryCta>
@@ -271,8 +268,8 @@ export default function Home() {
             <Reveal>
               <Eyebrow>Capture their voice while you can</Eyebrow>
               <h2 className="mt-6 font-serif text-4xl leading-[1.1] font-semibold text-balance sm:text-5xl lg:text-6xl">
-                10 out of 10 people regret not hearing more of their
-                parent&rsquo;s or grandparent&rsquo;s story.
+                Someday you&rsquo;ll wish you&rsquo;d asked. Ask now, while
+                they&rsquo;re here to tell it.
               </h2>
             </Reveal>
             <Reveal delay={150}>
@@ -422,7 +419,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 7. Stories */}
+        {/* 7. Stories: only when there are real, permissioned reviews (see src/components/testimonial-wall.tsx). */}
+        {HAS_TESTIMONIALS && (
         <section id="stories" className="py-24 sm:py-32">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <Reveal className="mx-auto max-w-2xl text-center">
@@ -437,6 +435,7 @@ export default function Home() {
             <TestimonialWall />
           </Reveal>
         </section>
+        )}
 
         {/* 8. Pricing */}
         <section id="pricing" className="bg-sand py-24 sm:py-32">
@@ -484,20 +483,7 @@ export default function Home() {
                       >
                         {p.name}
                       </h3>
-                      {p.introLabel && (
-                        <p className="mt-3 text-xs font-semibold tracking-widest text-clay uppercase">
-                          {p.introLabel}
-                        </p>
-                      )}
-                      <p className={`${p.introLabel ? "mt-1" : "mt-3"} flex flex-wrap items-baseline gap-x-1`}>
-                        {p.wasPrice && (
-                          <s
-                            aria-label={`Was ${p.wasPrice} a month`}
-                            className="mr-1.5 font-serif text-2xl text-muted decoration-2"
-                          >
-                            {p.wasPrice}
-                          </s>
-                        )}
+                      <p className="mt-3 flex flex-wrap items-baseline gap-x-1">
                         <span
                           className={`font-serif font-semibold ${hero ? "text-6xl" : quiet ? "text-4xl" : "text-5xl"}`}
                         >
@@ -547,8 +533,7 @@ export default function Home() {
               })}
             </div>
             <Reveal className="mt-10 text-center text-sm text-muted">
-              Printed hardcover book: optional, and ordered separately whenever
-              you&rsquo;re ready.
+              Printed books are coming soon.
               <span className="mt-1 block">
                 {ADULTS_ONLY} By buying, you agree to our{" "}
                 <Link href="/terms" className="underline underline-offset-2 hover:text-clay-dark">
@@ -618,6 +603,7 @@ export default function Home() {
               >
                 Or give the ${YEAR_PASS_PRICE} One-Year Pass
               </Link>
+              <p className="-mt-3 text-xs text-cream/80">One-Year Pass: {ONE_TIME_DISCLOSURE}</p>
             </div>
           </Reveal>
         </section>

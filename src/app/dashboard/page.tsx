@@ -7,6 +7,8 @@ import ParentForm from "@/components/parent-form";
 import TestCallButton from "./test-call-button";
 import DeleteAccount from "./delete-account";
 import CallToggle from "./call-toggle";
+import { hasVoiceConsent } from "@/lib/consent";
+import { CALLING_HOURS_TEXT, isAllowedScheduleTime } from "@/lib/calling-hours";
 import { callAccess, type BillingRow } from "@/lib/access";
 import AutoRefresh from "./auto-refresh";
 import type { Call, CallStatus, Parent } from "@/lib/types";
@@ -276,7 +278,15 @@ function ParentCard({
           name={parent.name}
           active={parent.active}
           optedOut={Boolean(parent.opted_out_at)}
+          consentUnclear={parent.paused_reason === "consent_unclear"}
+          awaitingConsent={!hasVoiceConsent(parent)}
         />
+        {!isAllowedScheduleTime(parent.call_time.slice(0, 5)) && (
+          <p role="status" className="mt-3 text-sm font-medium text-clay-dark">
+            Weekly calls are on hold: please choose a call time {CALLING_HOURS_TEXT} under &ldquo;Edit details&rdquo;.
+            We only call between 9 AM and 8 PM in their time zone.
+          </p>
+        )}
       </div>
 
       <details className="mt-6 rounded-xl bg-cream/60 p-4 sm:p-5">
@@ -330,9 +340,9 @@ function CallRow({ call, timezone }: { call: Call; timezone: string }) {
           {s.label}
         </span>
         <span className="text-sm">{when}</span>
-        {call.audio_url?.startsWith("https://") && (
+        {call.audio_url && (
           <a
-            href={call.audio_url}
+            href={`/api/recordings/${call.id}`}
             target="_blank"
             rel="noreferrer"
             aria-label={`Listen to the ${when} call (opens in a new tab)`}
@@ -341,8 +351,8 @@ function CallRow({ call, timezone }: { call: Call; timezone: string }) {
             Listen
           </a>
         )}
-        {call.status === "failed" && call.ended_reason && (
-          <span className="text-xs text-muted">{call.ended_reason}</span>
+        {call.status === "failed" && (
+          <span className="text-xs text-muted">The call couldn&rsquo;t be placed. We&rsquo;ll try again at the next scheduled time.</span>
         )}
       </div>
       {hasContent && (
