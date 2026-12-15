@@ -38,8 +38,11 @@ const SUGGESTED_TOPICS = [
 ];
 
 // text-base (16px) stops iOS Safari from zooming in on focus; min-h-12 keeps fields easy to tap.
+// Borders are ink/55 so the fields stand out (3:1) against the cream and sand backgrounds.
 const input =
-  "min-h-12 w-full min-w-0 rounded-lg border border-ink/20 bg-cream px-4 py-2.5 text-base outline-none focus:border-clay";
+  "min-h-12 w-full min-w-0 rounded-lg border border-ink/55 bg-cream px-4 py-2.5 text-base aria-invalid:border-clay-dark aria-invalid:border-2";
+
+const required = <span className="font-normal text-muted">(required)</span>;
 
 export default function ParentForm({
   parent,
@@ -56,6 +59,9 @@ export default function ParentForm({
   );
   const [topics, setTopics] = useState<string[]>(parent?.starter_topics ?? []);
   const [draft, setDraft] = useState("");
+  // Props for the field the latest error is about: marked invalid and linked to the error message.
+  const errorFor = (field: NonNullable<SaveParentState["field"]>) =>
+    state.field === field ? { "aria-invalid": true, "aria-describedby": "parent-form-error" } : {};
 
   const timezones =
     parent && !TIMEZONES.some(([tz]) => tz === parent.timezone)
@@ -82,23 +88,32 @@ export default function ParentForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Their name
+          <span>Their name {required}</span>
           <input
             name="name"
             required
+            autoComplete="off"
+            {...errorFor("name")}
             defaultValue={parent?.name}
             placeholder="Margaret Lee"
             className={input}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Phone number
+        <div className="flex flex-col gap-1.5 text-sm font-medium">
+          <label htmlFor="parent-phone">Phone number {required}</label>
           <UsPhoneInput
+            id="parent-phone"
             name="phone_number"
             required
+            ariaLabel={null}
+            describedBy={`parent-phone-hint${state.field === "phone_number" ? " parent-form-error" : ""}`}
+            invalid={state.field === "phone_number"}
             defaultValue={parent?.phone_number}
           />
-        </label>
+          <p id="parent-phone-hint" className="text-xs font-normal text-muted">
+            10-digit US number
+          </p>
+        </div>
       </div>
 
       <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -118,6 +133,7 @@ export default function ParentForm({
           Timezone
           <select
             name="timezone"
+            {...errorFor("timezone")}
             defaultValue={parent?.timezone ?? "America/New_York"}
             className={input}
           >
@@ -132,6 +148,7 @@ export default function ParentForm({
           Call day
           <select
             name="call_day"
+            {...errorFor("call_day")}
             defaultValue={parent?.call_day ?? 0}
             className={input}
           >
@@ -143,19 +160,20 @@ export default function ParentForm({
           </select>
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Call time (their time)
+          <span>Call time (their time) {required}</span>
           <input
             name="call_time"
             type="time"
             required
+            {...errorFor("call_time")}
             defaultValue={parent?.call_time?.slice(0, 5) ?? "10:00"}
             className={input}
           />
         </label>
       </div>
 
-      <div className="flex flex-col gap-2 text-sm font-medium">
-        Stories you&rsquo;d love to hear
+      <fieldset className="flex min-w-0 flex-col gap-2 text-sm font-medium">
+        <legend className="mb-2">Stories you&rsquo;d love to hear</legend>
         <div className="flex flex-wrap gap-2">
           {topics.map((t) => (
             <span
@@ -174,8 +192,12 @@ export default function ParentForm({
             </span>
           ))}
         </div>
+        <label htmlFor="parent-topic-draft" className="sr-only">
+          Add your own story idea
+        </label>
         <div className="flex gap-2">
           <input
+            id="parent-topic-draft"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -190,9 +212,9 @@ export default function ParentForm({
           <button
             type="button"
             onClick={() => addTopic(draft)}
-            className="min-h-12 shrink-0 rounded-lg bg-ink/5 px-4 font-semibold hover:bg-ink/10"
+            className="min-h-12 shrink-0 rounded-lg border border-ink/55 bg-cream px-4 font-semibold hover:bg-ink/5"
           >
-            Add
+            Add<span className="sr-only"> story idea</span>
           </button>
         </div>
         <div className="flex flex-wrap gap-2 font-normal">
@@ -201,13 +223,15 @@ export default function ParentForm({
               key={t}
               type="button"
               onClick={() => addTopic(t)}
-              className="min-h-11 rounded-full border border-dashed border-ink/25 px-4 py-1 text-muted hover:border-clay hover:text-clay"
+              className="min-h-11 rounded-full border border-dashed border-ink/55 px-4 py-1 text-ink/80 hover:border-clay hover:text-clay-dark"
             >
-              + {t}
+              <span aria-hidden>+ </span>
+              <span className="sr-only">Add story idea: </span>
+              {t}
             </button>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       <div className="flex flex-wrap items-center gap-4">
         <button
@@ -217,8 +241,15 @@ export default function ParentForm({
         >
           {pending ? "Saving…" : parent ? "Save changes" : "Save and continue"}
         </button>
-        {state.error && <p className="text-sm text-clay-dark">{state.error}</p>}
-        {state.saved && <p className="text-sm text-sage">Saved.</p>}
+        {state.error && (
+          <p id="parent-form-error" role="alert" className="text-sm font-medium text-clay-dark">
+            <span aria-hidden>⚠ </span>
+            {state.error}
+          </p>
+        )}
+        <p role="status" className="text-sm text-sage">
+          {state.saved ? "Saved." : null}
+        </p>
       </div>
     </form>
   );

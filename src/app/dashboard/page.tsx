@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,9 @@ import TestCallButton from "./test-call-button";
 import AutoRefresh from "./auto-refresh";
 import type { Call, CallStatus, Parent } from "@/lib/types";
 import { formatUsPhoneDisplay } from "@/lib/phone";
+import { BRAND } from "@/lib/site";
+
+export const metadata: Metadata = { title: `Your family's stories | ${BRAND}` };
 
 const DAYS = [
   "Sunday",
@@ -28,8 +32,8 @@ const STATUS: Record<CallStatus, { label: string; className: string }> = {
 
 export default function DashboardPage() {
   return (
-    <main className="flex-1">
-      <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6 sm:py-6">
+    <>
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4 sm:px-6 sm:py-6">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center font-serif text-xl font-semibold"
@@ -37,12 +41,14 @@ export default function DashboardPage() {
           In Their Voice
         </Link>
       </header>
-      <div className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">
-        <Suspense fallback={<p className="text-muted">Loading…</p>}>
-          <Dashboard />
-        </Suspense>
-      </div>
-    </main>
+      <main id="main" tabIndex={-1} className="flex-1">
+        <div className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">
+          <Suspense fallback={<p className="text-muted">Loading…</p>}>
+            <Dashboard />
+          </Suspense>
+        </div>
+      </main>
+    </>
   );
 }
 
@@ -206,6 +212,7 @@ function CallRow({ call, timezone }: { call: Call; timezone: string }) {
             href={call.audio_url}
             target="_blank"
             rel="noreferrer"
+            aria-label={`Listen to the ${when} call (opens in a new tab)`}
             className="inline-flex min-h-11 items-center text-sm text-clay hover:underline"
           >
             Listen

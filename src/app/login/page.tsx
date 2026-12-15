@@ -1,10 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
 import LoginForm from "./login-form";
+import { BRAND } from "@/lib/site";
+
+export const metadata: Metadata = { title: `Sign in | ${BRAND}` };
 
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-20">
+    <main id="main" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-20">
       <div className="w-full max-w-md rounded-2xl bg-sand p-6 sm:p-10">
         <Link
           href="/"

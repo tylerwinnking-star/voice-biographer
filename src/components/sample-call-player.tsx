@@ -25,6 +25,8 @@ export default function SampleCallPlayer() {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(CLIP_SECONDS);
+  // Screen-reader announcement on play, pause and seek (not every tick).
+  const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
     const a = audio.current;
@@ -49,17 +51,35 @@ export default function SampleCallPlayer() {
     if (a.paused) {
       a.play();
       setPlaying(true);
+      setAnnouncement(`Playing from ${fmt(a.currentTime)}`);
     } else {
       a.pause();
       setPlaying(false);
+      setAnnouncement(`Paused at ${fmt(a.currentTime)} of ${fmt(duration)}`);
     }
   }
 
-  function seek(fraction: number) {
+  function seekTo(seconds: number) {
     const a = audio.current;
     if (!a) return;
-    a.currentTime = fraction * duration;
+    a.currentTime = Math.max(0, Math.min(duration, seconds));
     setTime(a.currentTime);
+  }
+
+  function seek(fraction: number) {
+    seekTo(fraction * duration);
+  }
+
+  // Slider keys: arrows ±5s, Page Up/Down ±15s, Home/End.
+  function onSeekKey(e: React.KeyboardEvent) {
+    const steps: Record<string, number> = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 15, PageDown: -15 };
+    let next: number | null = null;
+    if (e.key in steps) next = time + steps[e.key];
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = duration;
+    if (next === null) return;
+    e.preventDefault();
+    seekTo(next);
   }
 
   const progress = Math.min(time / duration, 1);
@@ -72,7 +92,7 @@ export default function SampleCallPlayer() {
         <p className="text-xs font-semibold uppercase tracking-widest text-ember">
           Sample call · Week 6
         </p>
-        <p className="text-xs text-cream/50">Voices recreated for this demo</p>
+        <p className="text-xs text-cream/70">Voices recreated for this demo</p>
       </div>
 
       <div className="mt-6 flex items-center gap-5">
@@ -83,7 +103,7 @@ export default function SampleCallPlayer() {
           className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-clay text-white shadow-lg shadow-clay/30 transition hover:scale-105 hover:bg-ember active:scale-95"
         >
           {playing ? (
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
               <rect x="6" y="5" width="4" height="14" rx="1" />
               <rect x="14" y="5" width="4" height="14" rx="1" />
             </svg>
@@ -94,6 +114,7 @@ export default function SampleCallPlayer() {
               viewBox="0 0 24 24"
               fill="currentColor"
               className="ml-1"
+              aria-hidden
             >
               <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" />
             </svg>
@@ -101,10 +122,16 @@ export default function SampleCallPlayer() {
         </button>
 
         <div className="min-w-0 flex-1">
-          <button
-            type="button"
-            aria-label="Seek"
-            className="flex h-14 w-full items-center gap-[3px]"
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Position in the sample call"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(duration)}
+            aria-valuenow={Math.round(time)}
+            aria-valuetext={`${fmt(time)} of ${fmt(duration)}`}
+            className="flex h-14 w-full cursor-pointer items-center gap-[3px] rounded-md"
+            onKeyDown={onSeekKey}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               seek((e.clientX - r.left) / r.width);
@@ -115,7 +142,8 @@ export default function SampleCallPlayer() {
               return (
                 <span
                   key={i}
-                  className={`flex-1 rounded-full transition-[background-color,transform] duration-300 ${played ? "bg-ember" : "bg-cream/20"}`}
+                  aria-hidden
+                  className={`flex-1 rounded-full transition-[background-color,transform] duration-300 ${played ? "bg-ember" : "bg-cream/45"}`}
                   style={{
                     height: `${h}%`,
                     transform:
@@ -126,22 +154,27 @@ export default function SampleCallPlayer() {
                 />
               );
             })}
-          </button>
-          <div className="mt-1 flex justify-between text-xs tabular-nums text-cream/50">
+          </div>
+          <div className="mt-1 flex justify-between text-xs tabular-nums text-cream/70" aria-hidden>
             <span>{fmt(time)}</span>
             <span>{fmt(duration)}</span>
           </div>
         </div>
       </div>
 
-      <ol
-        className="mt-6 flex-1 space-y-3 border-t border-cream/10 pt-5"
-        aria-label="Transcript"
-      >
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+
+      <h3 className="mt-6 border-t border-cream/15 pt-5 text-xs font-semibold uppercase tracking-widest text-cream/80">
+        Transcript
+      </h3>
+      <ol className="mt-3 flex-1 space-y-3" aria-label="Sample call transcript">
         {SEGMENTS.map((s, i) => (
           <li
             key={i}
-            className={`text-sm leading-relaxed transition-opacity duration-500 ${i === active && (playing || time > 0) ? "opacity-100" : "opacity-45"}`}
+            aria-current={i === active && (playing || time > 0) ? "true" : undefined}
+            className={`text-sm leading-relaxed transition-opacity duration-500 ${i === active && (playing || time > 0) ? "opacity-100" : "opacity-80"}`}
           >
             <span
               className={`mr-2 text-xs font-semibold uppercase tracking-wider ${s.who === "Biographer" ? "text-ember" : "text-cream/70"}`}

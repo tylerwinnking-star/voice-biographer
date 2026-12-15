@@ -7,6 +7,7 @@ import SampleCallPlayer from "@/components/sample-call-player";
 import ChapterPreview from "@/components/chapter-preview";
 import TryCallDemo from "@/components/try-call-demo";
 import HeroSlideshow from "@/components/hero-slideshow";
+import LoopingVideo from "@/components/looping-video";
 import TestimonialWall from "@/components/testimonial-wall";
 import { GIFT_HREF, START_HREF } from "@/lib/site";
 
@@ -209,9 +210,9 @@ export default function Home() {
   return (
     <>
       <SiteNav overHero />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         {/* 1. Hero */}
-        <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-espresso text-white">
+        <section className="hero-section relative isolate flex min-h-[100svh] items-end overflow-hidden bg-espresso text-white">
           <HeroSlideshow />
           {/* Warm scrim: deep at the bottom-left where the text sits, lighter over the faces */}
           <div
@@ -265,22 +266,18 @@ export default function Home() {
           <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
             <Reveal>
               <Eyebrow>Capture their voice while you can</Eyebrow>
-              <p className="mt-6 font-serif text-4xl leading-[1.1] font-semibold text-balance sm:text-5xl lg:text-6xl">
+              <h2 className="mt-6 font-serif text-4xl leading-[1.1] font-semibold text-balance sm:text-5xl lg:text-6xl">
                 10 out of 10 people regret not hearing more of their
                 parent&rsquo;s or grandparent&rsquo;s story.
-              </p>
+              </h2>
             </Reveal>
             <Reveal delay={150}>
               <div className="relative">
-                <video
+                <LoopingVideo
                   className="aspect-[4/3] w-full rounded-3xl object-cover shadow-2xl shadow-espresso/20"
                   src="/media/story-moment.mp4"
                   poster="/media/story-moment-poster.jpg"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  aria-label="A daughter listening closely as her mother talks by the sea"
+                  description="Silent video: a daughter listening closely as her mother talks by the sea"
                 />
                 <div className="absolute -bottom-6 -left-4 hidden rounded-2xl bg-cream px-5 py-4 shadow-xl sm:block">
                   <p className="font-serif text-lg italic">

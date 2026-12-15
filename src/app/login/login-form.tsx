@@ -29,7 +29,7 @@ export default function LoginForm() {
   }
 
   if (state === "sent") {
-    return <p className="mt-8 rounded-lg bg-cream p-4">Check your inbox at <strong>{email}</strong> for your sign-in link.</p>;
+    return <p role="status" className="mt-8 rounded-lg bg-cream p-4">Check your inbox at <strong>{email}</strong> for your sign-in link.</p>;
   }
 
   // Back from a guest checkout that couldn't sign them in automatically (e.g. the email already had an account).
@@ -44,13 +44,18 @@ export default function LoginForm() {
       )}
       <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-4">
         <label className="flex flex-col gap-2 text-sm font-medium">
-          Your email
+          <span>
+            Your email <span className="font-normal text-muted">(required)</span>
+          </span>
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-lg border border-ink/20 bg-cream px-4 py-3 text-base outline-none focus:border-clay"
+            autoComplete="email"
+            aria-invalid={state === "error" || undefined}
+            aria-describedby={state === "error" ? "login-error" : undefined}
+            className="min-h-12 rounded-lg border border-ink/55 bg-cream px-4 py-3 text-base"
             placeholder="you@example.com"
           />
         </label>
@@ -62,7 +67,8 @@ export default function LoginForm() {
           {state === "sending" ? "Sending…" : "Email me a sign-in link"}
         </button>
         {state === "error" && (
-          <p role="alert" className="text-sm text-clay-dark">
+          <p id="login-error" role="alert" className="text-sm font-medium text-clay-dark">
+            <span aria-hidden>⚠ </span>
             {errorMessage}
           </p>
         )}

@@ -126,6 +126,16 @@ export default function TryCallDemo() {
 
   const lines = topic ? script(name, topic) : [];
 
+  // Which field an error is about, so it can be linked to that field for screen readers.
+  const errorField =
+    call.state !== "error"
+      ? null
+      : /email/i.test(call.message ?? "")
+        ? "email"
+        : /number|phone/i.test(call.message ?? "")
+          ? "phone"
+          : null;
+
   function choose(t: Topic) {
     // Show the whole exchange at once if the visitor prefers reduced motion; otherwise reveal line by line.
     const reduce = window.matchMedia(
@@ -154,7 +164,8 @@ export default function TryCallDemo() {
       <div className="grid gap-8 rounded-3xl bg-cream p-6 shadow-xl shadow-espresso/5 ring-1 ring-ink/5 sm:p-10 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <label className="block text-sm font-semibold" htmlFor="demo-name">
-            Your parent&rsquo;s first name
+            Your parent&rsquo;s first name{" "}
+            <span className="font-normal text-muted">(optional)</span>
           </label>
           <input
             id="demo-name"
@@ -162,12 +173,17 @@ export default function TryCallDemo() {
             onChange={(e) => setName(e.target.value)}
             placeholder="Margaret"
             maxLength={30}
-            className="mt-2 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-lg outline-none focus:border-clay"
+            autoComplete="off"
+            className="mt-2 w-full rounded-xl border border-ink/55 bg-white px-4 py-3 text-lg"
           />
-          <p className="mt-6 text-sm font-semibold">
+          <p id="demo-topic-label" className="mt-6 text-sm font-semibold">
             Pick a story to start with
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div
+            role="group"
+            aria-labelledby="demo-topic-label"
+            className="mt-3 flex flex-wrap gap-2"
+          >
             {TOPICS.map((t) => (
               <button
                 key={t.id}
@@ -261,41 +277,54 @@ export default function TryCallDemo() {
             to call.
           </p>
         </div>
-        <div aria-live="polite">
+        <div>
           {call.state === "calling" ? (
-            <p className="rounded-2xl bg-sand/70 p-5 leading-relaxed">
+            <p role="status" className="rounded-2xl bg-sand/70 p-5 leading-relaxed">
               <strong>Calling now.</strong> Your phone should ring in a few
               seconds. The preview ends on its own after 3 minutes.
             </p>
           ) : (
-            <form onSubmit={startPreviewCall} className="flex flex-col gap-3">
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <label className="sr-only" htmlFor="demo-email">
-                  Your email
-                </label>
-                <input
-                  id="demo-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  readOnly={accountEmail !== null}
-                  placeholder="Your email"
-                  maxLength={254}
-                  className="min-h-12 min-w-0 flex-1 rounded-xl border border-ink/15 bg-white px-4 text-lg text-ink outline-none focus:border-clay read-only:bg-sand/60 read-only:text-muted"
-                />
-                <label className="sr-only" htmlFor="demo-phone">
-                  Phone number
-                </label>
-                <UsPhoneInput
-                  id="demo-phone"
-                  required
-                  value={phone}
-                  onValueChange={setPhone}
-                  className="min-w-0 flex-1 rounded-xl border-ink/15 bg-white"
-                  inputClassName="text-lg"
-                />
+            <form onSubmit={startPreviewCall} className="flex flex-col gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-sm font-semibold" htmlFor="demo-email">
+                    Your email <span className="font-normal text-muted">(required)</span>
+                  </label>
+                  <input
+                    id="demo-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    aria-required="true"
+                    aria-invalid={errorField === "email" || undefined}
+                    aria-describedby={errorField === "email" ? "demo-error" : undefined}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    readOnly={accountEmail !== null}
+                    placeholder="you@example.com"
+                    maxLength={254}
+                    className="min-h-12 w-full min-w-0 rounded-xl border border-ink/55 bg-white px-4 text-lg text-ink read-only:bg-sand/60 read-only:text-muted"
+                  />
+                </div>
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-sm font-semibold" htmlFor="demo-phone">
+                    Phone number to call <span className="font-normal text-muted">(required)</span>
+                  </label>
+                  <UsPhoneInput
+                    id="demo-phone"
+                    required
+                    ariaLabel={null}
+                    describedBy={`demo-phone-hint${errorField === "phone" ? " demo-error" : ""}`}
+                    invalid={errorField === "phone"}
+                    value={phone}
+                    onValueChange={setPhone}
+                    className="min-w-0 rounded-xl border-ink/55 bg-white"
+                    inputClassName="text-lg"
+                  />
+                  <p id="demo-phone-hint" className="text-xs text-muted">
+                    10-digit US number, like (555) 234-5678
+                  </p>
+                </div>
               </div>
               <button
                 type="submit"
@@ -313,7 +342,10 @@ export default function TryCallDemo() {
             </form>
           )}
           {call.state === "error" && (
-            <p className="mt-2 text-sm text-clay-dark">{call.message}</p>
+            <p id="demo-error" role="alert" className="mt-3 text-sm font-medium text-clay-dark">
+              <span aria-hidden>⚠ </span>
+              {call.message}
+            </p>
           )}
         </div>
 

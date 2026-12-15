@@ -45,7 +45,7 @@ function Card({ t, tone }: { t: Testimonial; tone: string }) {
         {t.photo ? (
           <Image
             src={t.photo}
-            alt={`Photo of ${t.name}`}
+            alt="" // decorative: the name is shown right next to the photo
             width={48}
             height={48}
             className="h-12 w-12 shrink-0 rounded-full object-cover"

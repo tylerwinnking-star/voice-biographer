@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import type { Metadata } from "next";
 import ParentForm from "@/components/parent-form";
+import { BRAND } from "@/lib/site";
+
+export const metadata: Metadata = { title: `Set up your first call | ${BRAND}` };
 
 // Billing is deferred: any signed-in user can set up a storyteller and place test calls.
 export default function OnboardingPage() {
   return (
-    <main className="flex flex-1 justify-center px-4 py-10 sm:px-6 sm:py-16">
-      <div className="w-full max-w-2xl rounded-2xl bg-sand p-5 sm:p-10">
+    <main id="main" tabIndex={-1} className="flex flex-1 justify-center px-4 py-10 sm:px-6 sm:py-16">
+      <div className="w-full max-w-2xl min-w-0 rounded-2xl bg-sand p-5 sm:p-10">
         <Suspense fallback={<p className="text-muted">Loading…</p>}>
           <OnboardingContent />
         </Suspense>

@@ -15,7 +15,7 @@ export default function SiteFooter() {
           </p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-cream/50">Explore</p>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-cream/70">Explore</h2>
           <ul className="mt-2 grid grid-cols-2 gap-x-4 text-sm">
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
@@ -27,7 +27,7 @@ export default function SiteFooter() {
           </ul>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-cream/50">Company</p>
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-cream/70">Company</h2>
           <ul className="mt-2 text-sm">
             <li>
               <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-cream">
@@ -40,8 +40,13 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/accessibility" className="inline-flex min-h-11 items-center hover:text-cream">
+                Accessibility
+              </Link>
+            </li>
+            <li>
               <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-11 items-center hover:text-cream">
-                Contact
+                Contact us by email
               </a>
             </li>
             <li>

@@ -7,10 +7,12 @@
   --color-ink: #2a201b;
   --color-espresso: #1e1612;
   --color-muted: #6b5c51;
-  --color-clay: #c0552b;
-  --color-clay-dark: #9c4220;
+  /* clay darkened from #c0552b so clay text passes WCAG AA (4.5:1) on cream and sand, and white text on clay
+     buttons passes too. scripts/a11y/contrast.mjs lists every pair. */
+  --color-clay: #ab4c26;
+  --color-clay-dark: #8f3d1d;
   --color-ember: #e08a4f;
-  --color-sage: #5f7161;
+  --color-sage: #5a6b5c; /* darkened from #5f7161 for 4.5:1 on sand */
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-fraunces);
 }
@@ -23,6 +25,40 @@ html {
 body {
   background: var(--color-cream);
   color: var(--color-ink);
+}
+
+/* Keyboard focus: a 3px clay ring with a cream gap, visible on light and dark backgrounds (3:1+ either way). */
+:focus-visible {
+  outline: 3px solid var(--color-clay);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-cream);
+}
+/* On dark sections the ring is ember, which stands out against espresso. */
+.bg-espresso :focus-visible,
+[data-theme="dark"] :focus-visible {
+  outline-color: var(--color-ember);
+  box-shadow: 0 0 0 2px var(--color-espresso);
+}
+
+/* "Skip to main content": hidden until focused, then shown at the top left. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+/* Main landmarks are focused by the skip link; don't draw a ring around the whole page. */
+main:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 /* Scroll reveal (see components/reveal.tsx) */
@@ -78,7 +114,20 @@ body {
   }
 }
 
-/* Hero crossfade (components/hero-slideshow.tsx): video + 2 photos × 7s, 1.5s overlap */
+/* Global: with "reduce motion" on, no animation or smooth scrolling anywhere (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hero crossfade (components/hero-slideshow.tsx): video + 2 photos × 7s, 1.5s overlap.
+   Pauses with the Pause button and while the hero is hovered or has keyboard focus. */
 @keyframes hero-fade {
   0% { opacity: 0; }
   7% { opacity: 1; }
@@ -98,8 +147,16 @@ body {
 .hero-slide img {
   animation: hero-drift 21s ease-out infinite alternate;
 }
+.hero-bg[data-paused] .hero-slide,
+.hero-bg[data-paused] .hero-slide img,
+.hero-section:hover .hero-slide,
+.hero-section:hover .hero-slide img,
+.hero-section:focus-within .hero-slide,
+.hero-section:focus-within .hero-slide img {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
-  .hero-slide { animation: none; }
+  .hero-slide { animation: none !important; }
   .hero-slide:first-child { opacity: 1; }
-  .hero-slide img { animation: none; }
+  .hero-slide img { animation: none !important; }
 }

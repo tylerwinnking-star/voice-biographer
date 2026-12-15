@@ -6,7 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeUsPhoneToE164 } from "@/lib/phone";
 
-export type SaveParentState = { error?: string; saved?: boolean };
+// `field` names the input an error is about, so the form can mark it invalid and link the message to it.
+export type SaveParentState = {
+  error?: string;
+  field?: "name" | "phone_number" | "timezone" | "call_day" | "call_time";
+  saved?: boolean;
+};
 
 export async function saveParent(
   _prev: SaveParentState,
@@ -41,17 +46,17 @@ export async function saveParent(
     return { error: "Couldn't read the topics. Please try again." };
   }
 
-  if (!name) return { error: "Please enter their name." };
-  if (!phone.ok) return { error: phone.error };
+  if (!name) return { error: "Please enter their name.", field: "name" };
+  if (!phone.ok) return { error: phone.error, field: "phone_number" };
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: timezone });
   } catch {
-    return { error: "Please choose a valid timezone." };
+    return { error: "Please choose a valid timezone.", field: "timezone" };
   }
   if (!(callDay >= 0 && callDay <= 6))
-    return { error: "Please choose a call day." };
+    return { error: "Please choose a call day.", field: "call_day" };
   if (!/^\d{2}:\d{2}$/.test(callTime))
-    return { error: "Please choose a call time." };
+    return { error: "Please choose a call time.", field: "call_time" };
 
   const fields = {
     name,

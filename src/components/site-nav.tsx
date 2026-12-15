@@ -8,6 +8,20 @@ import { BRAND, NAV_LINKS, START_HREF } from "@/lib/site";
 export default function SiteNav({ overHero = false }: { overHero?: boolean }) {
   const [scrolled, setScrolled] = useState(!overHero);
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  // Escape closes the mobile menu and puts focus back on the menu button.
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   // A sentinel 40px from the top of the page: once it leaves the viewport, the nav turns solid.
   // (IntersectionObserver also catches direct anchor jumps like /#pricing.)
@@ -37,13 +51,14 @@ export default function SiteNav({ overHero = false }: { overHero?: boolean }) {
         />
       )}
       <header
+        data-theme={solid ? undefined : "dark"}
         className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
           solid
             ? "bg-cream/90 text-ink shadow-[0_1px_0_rgba(42,32,27,0.08)] backdrop-blur-md"
             : "bg-transparent text-white"
         }`}
       >
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
           <Link
             href="/"
             className="inline-flex min-h-11 items-center font-serif text-xl font-semibold tracking-tight"
@@ -81,6 +96,7 @@ export default function SiteNav({ overHero = false }: { overHero?: boolean }) {
           </div>
 
           <button
+            ref={menuButton}
             type="button"
             className="-mr-2.5 rounded-lg p-2.5 lg:hidden"
             aria-expanded={open}
@@ -96,6 +112,7 @@ export default function SiteNav({ overHero = false }: { overHero?: boolean }) {
               stroke="currentColor"
               strokeWidth="1.8"
               strokeLinecap="round"
+              aria-hidden
             >
               {open ? (
                 <path d="M6 6l12 12M18 6L6 18" />
