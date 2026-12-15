@@ -120,9 +120,16 @@ try {
     const afterSkip = await page.evaluate(() => document.activeElement?.id);
     check("Skip link moves focus to <main>", afterSkip === "main", afterSkip);
 
-    // The homepage has no video or auto-rotating images (the 2026-12-15 redesign removed them), so nothing needs a Pause button.
-    const moving = await page.evaluate(() => document.querySelectorAll("video, .hero-slide, .reveal").length);
-    check("Homepage has no video, slideshow or scroll reveals", moving === 0, `${moving} found`);
+    const pauseHero = page.getByRole("button", { name: "Pause slideshow" });
+    check("Hero slideshow has a Pause button", (await pauseHero.count()) === 1);
+    if (await pauseHero.count()) {
+      await pauseHero.click();
+      const pausedNow = await page.evaluate(() => ({
+        video: document.querySelector(".hero-bg video")?.paused,
+        slides: getComputedStyle(document.querySelector(".hero-slide")).animationPlayState,
+      }));
+      check("Hero Pause stops the video and the slideshow", pausedNow.video === true && pausedNow.slides === "paused", JSON.stringify(pausedNow));
+    }
 
     const slider = page.getByRole("slider", { name: "Position in the sample call" });
     await slider.focus();
@@ -151,6 +158,9 @@ try {
     const page = await context.newPage();
     await page.goto(baseUrl + "/", { waitUntil: "networkidle" });
     await page.waitForTimeout(500);
+    await page.waitForTimeout(500);
+    const heroVideoPaused = await page.evaluate(() => document.querySelector(".hero-bg video")?.paused);
+    check("Reduce motion: hero video doesn't play", heroVideoPaused === true, String(heroVideoPaused));
     const animated = await page.evaluate(() =>
       [...document.querySelectorAll("main *")].filter((el) => getComputedStyle(el).animationName !== "none" && parseFloat(getComputedStyle(el).animationDuration) > 0.01).length,
     );

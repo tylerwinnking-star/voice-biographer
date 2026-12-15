@@ -77,6 +77,11 @@ const pairs = [
   ["Chapter running head: muted on paper", c.muted, "#fffdf8", 4.5],
   ["Focus ring: clay on white", c.clay, c.white, 3],
   ["Focus ring: cream on sage", c.cream, c.sage, 3],
+  ["Pull-quote section: cream on clay", c.cream, c.clay, 4.5],
+  ["Monthly label: clay-dark on white", c["clay-dark"], c.white, 4.5],
+  ["Step numbers (large): clay-dark on cream", c["clay-dark"], c.cream, 3],
+  ["Photo band caption: cream on espresso", c.cream, c.espresso, 4.5],
+  ["Pause button: white on espresso/85 over a light photo", c.white, over(c.espresso, 0.85, c.white), 4.5],
 ];
 
 let failed = 0;

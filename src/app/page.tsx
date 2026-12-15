@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import SiteNav from "@/components/site-nav";
 import SiteFooter from "@/components/site-footer";
+import Reveal from "@/components/reveal";
+import HeroSlideshow from "@/components/hero-slideshow";
+import { ArrowDownRight, ArrowUpLeft, HandNote, HandUnderline } from "@/components/hand-drawn";
 import SampleCallPlayer from "@/components/sample-call-player";
 import ChapterPreview from "@/components/chapter-preview";
 import TryCallDemo from "@/components/try-call-demo";
@@ -175,6 +178,30 @@ function PrimaryCta({
   );
 }
 
+// A photo with a short caption underneath, like a print in a family album.
+function Photo({
+  src,
+  alt,
+  caption,
+  aspect,
+  sizes,
+}: {
+  src: string;
+  alt: string;
+  caption: string;
+  aspect: string;
+  sizes: string;
+}) {
+  return (
+    <figure>
+      <div className={`relative overflow-hidden rounded-lg ${aspect}`}>
+        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />
+      </div>
+      <figcaption className="mt-3 text-[0.9375rem] text-muted">{caption}</figcaption>
+    </figure>
+  );
+}
+
 export default function Home() {
   const plans = buildPlans();
   const faqs = buildFaqs();
@@ -183,12 +210,18 @@ export default function Home() {
       <SiteNav />
       <AccountDeletedNotice />
       <main id="main" tabIndex={-1} className="flex-1">
-        {/* Hero: text on the left, one still photo on the right (text first, then the photo, on phones). */}
-        <section className="grid border-b border-ink/15 bg-cream lg:min-h-[640px] lg:grid-cols-[45fr_55fr]">
-          <div className="flex items-center px-5 py-14 sm:px-8 lg:py-20 lg:pr-14 lg:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]">
-            <div className="hero-in max-w-xl">
-              <h1 className="type-h1">Their life stories, in their own voice.</h1>
-              <p className="mt-6 max-w-lg text-ink/85 md:text-xl md:leading-relaxed">
+        {/* Hero: big headline on the left; the slow video and photo slideshow on the right (below the text on phones). */}
+        <section className="hero-section paper grid border-b border-ink/15 bg-cream lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2">
+          <div className="flex items-center px-5 py-14 sm:px-8 lg:py-20 lg:pr-12 lg:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]">
+            <div className="hero-in max-w-[38rem]">
+              <h1 className="type-hero">
+                Their life stories, in their own{" "}
+                <span className="relative inline-block whitespace-nowrap">
+                  <em className="font-medium italic">voice</em>.
+                  <HandUnderline className="absolute -bottom-1.5 left-0 h-3 w-[calc(100%-0.3em)] text-clay md:-bottom-2.5 md:h-4" />
+                </span>
+              </h1>
+              <p className="mt-8 max-w-lg text-ink/85 md:text-xl md:leading-relaxed">
                 Once a week, our AI biographer calls your mom or dad for about ten minutes. They talk. We save the
                 recording and turn it into a written chapter you can read.
               </p>
@@ -202,21 +235,14 @@ export default function Home() {
             </div>
           </div>
           <div className="relative aspect-[4/3] lg:aspect-auto">
-            <Image
-              src="/media/phone-call.jpg"
-              alt="A woman smiling as she talks on the phone in her living room"
-              fill
-              priority
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              className="object-cover"
-            />
+            <HeroSlideshow />
           </div>
         </section>
 
         {/* Why now */}
-        <section id="why-now" className="bg-sand py-20 lg:py-24">
-          <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
-            <div className="max-w-xl">
+        <section id="why-now" className="paper bg-sand py-20 lg:py-28">
+          <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16`}>
+            <div>
               <h2 className="type-h2">Someday you&rsquo;ll wish you&rsquo;d asked. Ask now, while they&rsquo;re here to tell it.</h2>
               <p className="mt-6 text-ink/85">
                 We assume there will be another Sunday dinner and another chance to ask about the farm, the Navy, or how
@@ -227,28 +253,26 @@ export default function Home() {
                 phrases only they use.
               </p>
             </div>
-            <div className="relative aspect-[3/2] overflow-hidden rounded-lg">
-              <Image
-                src="/media/photo-album.jpg"
-                alt="Hands holding open an old album of black-and-white family photos"
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
+            <Photo
+              src="/media/photo-album.jpg"
+              alt="Hands holding open an old family album: kids on a horse, a farmhouse, a 1930s car parked in the yard"
+              caption="The album nobody has opened since the move, and one person left who knows all the names."
+              aspect="aspect-[3/2]"
+              sizes="(min-width: 1024px) 58vw, 100vw"
+            />
           </div>
         </section>
 
-        {/* How it works: one photo beside a numbered list */}
-        <section id="how-it-works" className="py-24 lg:py-32">
+        {/* How it works: a photo beside a numbered list */}
+        <section id="how-it-works" className="paper bg-cream py-24 lg:py-32">
           <div className={`${WRAP} grid items-start gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20`}>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-lg lg:sticky lg:top-24">
-              <Image
-                src="/media/father-son-laughing.jpg"
-                alt="A father and his grown son laughing together face to face"
-                fill
+            <div className="lg:sticky lg:top-24">
+              <Photo
+                src="/media/phone-call.jpg"
+                alt="A grandmother in a beaded collar laughing into the phone from her armchair"
+                caption="Ten minutes on the phone she already has. Nothing new to learn."
+                aspect="aspect-[4/5]"
                 sizes="(min-width: 1024px) 40vw, 100vw"
-                className="object-cover"
               />
             </div>
             <div>
@@ -256,8 +280,8 @@ export default function Home() {
               <h2 className="type-h2 mt-3">One short phone call a week</h2>
               <ol className="mt-10 border-t border-ink/15">
                 {steps.map((s, i) => (
-                  <li key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-ink/15 py-8 sm:grid-cols-[3.5rem_1fr]">
-                    <span className="font-serif text-3xl leading-none font-medium text-ink/70 sm:text-4xl" aria-hidden>
+                  <li key={s.title} className="grid grid-cols-[2.75rem_1fr] gap-x-4 border-b border-ink/15 py-8 sm:grid-cols-[4rem_1fr]">
+                    <span className="font-serif text-4xl leading-none font-medium text-clay-dark sm:text-5xl" aria-hidden>
                       {i + 1}
                     </span>
                     <div>
@@ -274,24 +298,62 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Full-width photo band */}
+        <figure className="bg-espresso">
+          <div className="relative h-[56vw] max-h-[680px] min-h-[300px]">
+            <Image
+              src="/media/father-son-laughing.jpg"
+              alt="A father and his grown son laughing face to face, the son's hands clasped near his chin"
+              fill
+              sizes="100vw"
+              className="object-cover object-[50%_35%]"
+            />
+          </div>
+          <figcaption className={`${WRAP} py-5 font-serif text-xl text-cream md:text-2xl`}>
+            Some stories only come out when someone asks.
+          </figcaption>
+        </figure>
+
         {/* Sample call and the chapter it became: the centerpiece */}
-        <section id="sample" className="bg-sage py-24 text-cream lg:py-28">
-          <div className={WRAP}>
+        <section id="sample" className="overflow-x-clip bg-sage py-24 text-cream lg:py-32">
+          <Reveal className={WRAP}>
             <div className="max-w-2xl">
               <h2 className="type-h2">A sample call, and the chapter it became</h2>
               <p className="mt-5 text-cream">
                 Press play to hear part of a call, then read the page we wrote from it.
               </p>
             </div>
-            <div className="mt-12 grid items-start gap-8 lg:grid-cols-[5fr_6fr] lg:gap-10">
-              <SampleCallPlayer />
-              <ChapterPreview />
+            <div className="mt-14 grid items-start gap-16 lg:grid-cols-[5fr_7fr] lg:gap-14">
+              <div>
+                <div className="mb-2 flex items-end justify-center gap-1 lg:justify-start lg:pl-4">
+                  <HandNote className="text-cream">Press play. This is week 6 with Ray.</HandNote>
+                  <ArrowDownRight className="h-14 w-14 shrink-0 translate-y-5 text-cream" />
+                </div>
+                <SampleCallPlayer />
+              </div>
+              <div className="lg:pt-20">
+                <ChapterPreview />
+                <div className="mt-8 flex items-start justify-end gap-1 pr-2">
+                  <ArrowUpLeft className="h-14 w-14 shrink-0 -translate-y-4 text-cream" />
+                  <HandNote className="text-cream">Written from his own words.</HandNote>
+                </div>
+              </div>
             </div>
-          </div>
+          </Reveal>
+        </section>
+
+        {/* Pull-quote from the sample call */}
+        <section className="bg-clay py-20 text-cream lg:py-28">
+          <figure className={WRAP}>
+            <blockquote className="max-w-5xl font-serif text-[2.25rem] leading-[1.12] font-medium text-balance md:text-6xl lg:text-[4.25rem]">
+              &ldquo;I&rsquo;d give anything to lose that ball in the dark one more time.&rdquo;
+            </blockquote>
+            <figcaption className="mt-8 text-cream">Ray, near the end of the sample call. Voices recreated for this demo.</figcaption>
+          </figure>
         </section>
 
         {/* What your family receives */}
-        <section className="py-16 lg:py-20">
+        <section className="paper bg-cream py-20 lg:py-24">
           <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
             <div>
               <h2 className="type-h2">What your family gets</h2>
@@ -304,20 +366,18 @@ export default function Home() {
                 ))}
               </dl>
             </div>
-            <div className="relative aspect-[3/2] overflow-hidden rounded-lg">
-              <Image
-                src="/images/hero-2.jpg"
-                alt="A mother and her grown daughter hugging and laughing outdoors"
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover"
-              />
-            </div>
+            <Photo
+              src="/media/keepsake-book.jpg"
+              alt="A plain cloth-bound book with a red spine, lying on a wooden table"
+              caption="Printed books are coming soon. For now, every chapter lives in your account."
+              aspect="aspect-[4/5] max-h-[560px]"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+            />
           </div>
         </section>
 
         {/* Try it: the free preview call */}
-        <section id="try-it" className="border-t border-ink/15 bg-sand py-20 lg:py-28">
+        <section id="try-it" className="paper border-t border-ink/15 bg-sand py-20 lg:py-28">
           <div className={WRAP}>
             <div className="max-w-2xl">
               <h2 className="type-h2">Try it on your own phone</h2>
@@ -344,8 +404,8 @@ export default function Home() {
         )}
 
         {/* Pricing */}
-        <section id="pricing" className="py-24 lg:py-32">
-          <div className={WRAP}>
+        <section id="pricing" className="paper bg-cream py-24 lg:py-32">
+          <Reveal className={WRAP}>
             <div className="max-w-2xl">
               <h2 className="type-h2">Plans and prices</h2>
               <p className="mt-5 text-ink/85">Every plan includes the recording and a written chapter after each call.</p>
@@ -361,7 +421,7 @@ export default function Home() {
                       hero ? "order-first border-2 border-ink lg:order-none" : "border border-ink/25"
                     } ${p.tier === "quiet" ? "order-last lg:order-none" : ""}`}
                   >
-                    <p className={`min-h-6 text-[0.9375rem] font-semibold ${hero ? "text-ink" : "text-sage"}`}>{p.kicker}</p>
+                    <p className={`min-h-6 text-[0.9375rem] font-semibold ${hero ? "text-clay-dark" : "text-sage"}`}>{p.kicker}</p>
                     <h3 className="type-h3 mt-1">{p.name}</h3>
                     <p className="mt-4 flex flex-wrap items-baseline gap-x-1">
                       <span className="font-serif text-5xl leading-none font-medium">{p.price}</span>
@@ -408,11 +468,11 @@ export default function Home() {
                 .
               </span>
             </p>
-          </div>
+          </Reveal>
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="bg-sand py-16 lg:py-20">
+        <section id="faq" className="paper bg-sand py-16 lg:py-20">
           <div className={`${WRAP} grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-16`}>
             <h2 className="type-h2">Questions families ask</h2>
             <div className="border-t border-ink/20">
@@ -433,7 +493,7 @@ export default function Home() {
         </section>
 
         {/* Closing call to action: a plain espresso band */}
-        <section className="bg-espresso py-16 text-cream lg:py-20">
+        <section className="bg-espresso py-20 text-cream lg:py-24">
           <div className={`${WRAP} grid items-end gap-10 lg:grid-cols-2 lg:gap-20`}>
             <div>
               <h2 className="type-h2">Every family has stories worth keeping.</h2>

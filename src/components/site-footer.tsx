@@ -1,14 +1,19 @@
 import Link from "next/link";
 import { BRAND, CONTACT_EMAIL, NAV_LINKS } from "@/lib/site";
+import BrandMark from "@/components/brand-mark";
 
 export default function SiteFooter() {
   return (
     <footer className="bg-espresso text-cream/80">
       <div className="mx-auto grid max-w-[1200px] gap-10 border-t border-cream/15 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <Link href="/" className="inline-flex min-h-11 items-center font-serif text-2xl font-semibold text-cream">
+          <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-serif text-2xl font-semibold text-cream">
+            <BrandMark className="h-8 w-8 text-ember" />
             {BRAND}
           </Link>
+          <p className="mt-4 max-w-sm font-serif text-xl leading-snug text-cream">
+            For the stories you keep meaning to ask about.
+          </p>
           <p className="mt-3 max-w-sm leading-relaxed">
             Weekly phone calls that save your parent&rsquo;s stories as recordings and written chapters.
           </p>

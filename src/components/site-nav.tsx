@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BRAND, NAV_LINKS, START_HREF } from "@/lib/site";
+import BrandMark from "@/components/brand-mark";
 
 // Sticky nav: solid cream with a thin bottom border on every page.
 export default function SiteNav() {
@@ -27,9 +28,10 @@ export default function SiteNav() {
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-8">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center font-serif text-xl font-semibold"
+          className="inline-flex min-h-11 items-center gap-2 font-serif text-xl font-semibold"
           onClick={() => setOpen(false)}
         >
+          <BrandMark className="h-7 w-7 text-clay" />
           {BRAND}
         </Link>
 
