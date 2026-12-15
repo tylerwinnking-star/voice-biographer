@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ADULTS_ONLY } from "@/lib/site";
 
 export default function LoginForm() {
   const params = useSearchParams();
@@ -66,6 +68,17 @@ export default function LoginForm() {
         >
           {state === "sending" ? "Sending…" : "Email me a sign-in link"}
         </button>
+        <p className="text-xs leading-relaxed text-muted">
+          {ADULTS_ONLY} By continuing, you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-2">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-2">
+            Privacy Policy
+          </Link>
+          .
+        </p>
         {state === "error" && (
           <p id="login-error" role="alert" className="text-sm font-medium text-clay-dark">
             <span aria-hidden>⚠ </span>

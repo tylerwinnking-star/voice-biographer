@@ -45,6 +45,11 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/privacy-request" className="inline-flex min-h-11 items-center hover:text-cream">
+                Privacy requests
+              </Link>
+            </li>
+            <li>
               <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-11 items-center hover:text-cream">
                 Contact us by email
               </a>

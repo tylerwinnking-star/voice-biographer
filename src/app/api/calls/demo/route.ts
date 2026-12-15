@@ -91,6 +91,10 @@ export async function POST(request: Request) {
   }
 
   // Claim the preview before dialing, so double-clicks can't place two calls (the unique keys stop the second).
+  // Data minimisation (reviewed December 14, 2026): phone_hash, ip_hash, email and user_id enforce the preview limits;
+  // email and marketing_ok are for marketing emails and unsubscribes. first_name and topic are never read by the app:
+  // they're kept only to personalise marketing emails, and source is always "homepage_demo". None were dropped. Rows
+  // are deleted after 24 months by the weekly cron (see /privacy).
   const { data: lead, error: insertError } = await admin
     .from("demo_leads")
     .insert({

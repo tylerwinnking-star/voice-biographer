@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CallInProgressError, triggerCall } from "@/lib/calls";
+import { NoCallAccessError } from "@/lib/access";
 import { clientIp, tooManyRequests, withinLimits } from "@/lib/rate-limit";
 import { dryRunHeaders } from "@/lib/dry-run";
 import type { Parent } from "@/lib/types";
@@ -47,6 +48,9 @@ export async function POST(request: Request) {
   } catch (err) {
     if (err instanceof CallInProgressError) {
       return Response.json({ error: err.message }, { status: 409, headers: dryRunHeaders() });
+    }
+    if (err instanceof NoCallAccessError) {
+      return Response.json({ error: err.message }, { status: 402, headers: dryRunHeaders() });
     }
     console.error("Test call failed", err);
     return Response.json({ error: err instanceof Error ? err.message : "Call failed." }, { status: 502 });

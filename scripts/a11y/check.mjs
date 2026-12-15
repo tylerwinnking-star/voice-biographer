@@ -43,7 +43,7 @@ if (!baseUrl) {
   }
 }
 
-const PUBLIC_ROUTES = ["/", "/login", "/login?notice=paid", "/privacy", "/terms", "/accessibility"];
+const PUBLIC_ROUTES = ["/", "/login", "/login?notice=paid", "/privacy", "/terms", "/accessibility", "/privacy-request"];
 const browser = await chromium.launch({ channel: "chrome" });
 const rows = [];
 let failures = 0;

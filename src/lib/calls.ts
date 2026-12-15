@@ -4,15 +4,9 @@ import { interviewerSystemPrompt, openingGreeting } from "@/lib/prompts";
 import { greetingFirstCallV2, greetingRepeatCallV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import type { Parent } from "@/lib/types";
 import { getVoiceProvider } from "@/lib/voice";
+import { callAccess, getBilling, NoCallAccessError } from "@/lib/access";
 
 type CallPack = { plan: string | null; calls_remaining: number | null };
-
-// 3-call pack (plan "calls_3"): the paying user's plan and calls left. Other plans aren't limited here.
-// If the row can't be read, the call goes ahead as it always has.
-async function getCallPack(admin: SupabaseClient, userId: string): Promise<CallPack | null> {
-  const { data } = await admin.from("users").select("plan, calls_remaining").eq("id", userId).maybeSingle<CallPack>();
-  return data?.plan === "calls_3" ? data : null;
-}
 
 // Uses one call from a 3-call pack after a call was actually placed. At 0 the pack is used up (status inactive).
 // Only updates if the count is still what was read, so a concurrent call can't push it below zero.
@@ -36,11 +30,12 @@ export class CallInProgressError extends Error {
 
 // Shared by "Test Call Now" and the weekly scheduler:
 // insert call row → build memory brief → place call → mark in_progress (or failed).
+// Only for families with an active plan (src/lib/access.ts): a cancelled, ended, unpaid or used-up plan places no call.
 export async function triggerCall(admin: SupabaseClient, parent: Parent) {
-  const pack = await getCallPack(admin, parent.user_id);
-  if (pack && !((pack.calls_remaining ?? 0) > 0)) {
-    throw new Error("This family's 3-call pack has no calls left.");
-  }
+  const billing = await getBilling(admin, parent.user_id);
+  const access = callAccess(billing);
+  if (!access.allowed) throw new NoCallAccessError(access.reason);
+  const pack: CallPack | null = billing?.plan === "calls_3" ? billing : null;
 
   // Atomic: creates the call row only if no call is already scheduled or in progress for this storyteller.
   const { data: newCallId, error } = await admin.rpc("start_call_row", { p_parent_id: parent.id });

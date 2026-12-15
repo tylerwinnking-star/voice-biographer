@@ -34,5 +34,6 @@ export const config = {
     "/auth/:path*",
     "/api/calls/:path*",
     "/api/auth/:path*",
+    "/api/billing/:path*",
   ],
 };

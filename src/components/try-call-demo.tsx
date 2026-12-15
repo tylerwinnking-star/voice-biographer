@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import UsPhoneInput from "@/components/us-phone-input";
 import { createClient } from "@/lib/supabase/client";
+import { ADULTS_ONLY, MONTHLY_TRIAL_DISCLOSURE } from "@/lib/site";
 
 type Topic = {
   id: string;
@@ -368,6 +369,9 @@ export default function TryCallDemo() {
                 Get the $219 One-Year Pass
               </Link>
             </div>
+            <p className="mt-3 text-xs text-cream/80">
+              Monthly: {MONTHLY_TRIAL_DISCLOSURE} {ADULTS_ONLY}
+            </p>
           </div>
         )}
       </div>

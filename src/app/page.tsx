@@ -9,7 +9,8 @@ import TryCallDemo from "@/components/try-call-demo";
 import HeroSlideshow from "@/components/hero-slideshow";
 import LoopingVideo from "@/components/looping-video";
 import TestimonialWall from "@/components/testimonial-wall";
-import { GIFT_HREF, START_HREF } from "@/lib/site";
+import AccountDeletedNotice from "@/components/account-deleted-notice";
+import { ADULTS_ONLY, GIFT_HREF, MONTHLY_TRIAL_DISCLOSURE, START_HREF } from "@/lib/site";
 
 const steps = [
   {
@@ -90,7 +91,7 @@ function buildFaqs() {
   },
   {
     q: "How does the One-Year Pass work, and can I cancel?",
-    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. Monthly is $${MONTHLY_PRICE} a month, your price stays $${MONTHLY_PRICE} for as long as you stay subscribed, and you can cancel it anytime from your account. Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
+    a: `The One-Year Pass is a single $${YEAR_PASS_PRICE} payment for a full year of weekly calls (52), and it makes a lovely gift. It never renews automatically. Monthly is $${MONTHLY_PRICE} a month, your price stays $${MONTHLY_PRICE} for as long as you stay subscribed, and you can cancel anytime from your dashboard (Plan and billing, then Manage billing or cancel). It starts with a 7-day free trial. Or try 3 calls for $${CALL_PACK_PRICE}, paid once, with no subscription.`,
   },
   ];
 }
@@ -111,6 +112,7 @@ type PlanCard = {
   cta: string;
   href: string;
   badge: string | null;
+  disclosure?: string; // small print right under the button (e.g. trial and auto-renewal terms)
 };
 
 // Left to right on desktop. On mobile, Monthly (the hero) comes first.
@@ -149,6 +151,7 @@ function buildPlans(): PlanCard[] {
     cta: `Start Monthly: $${MONTHLY_PRICE}/mo`,
     href: "/checkout?plan=monthly",
     badge: null,
+    disclosure: MONTHLY_TRIAL_DISCLOSURE,
   },
   {
     name: "One-Year Pass",
@@ -210,6 +213,7 @@ export default function Home() {
   return (
     <>
       <SiteNav overHero />
+      <AccountDeletedNotice />
       <main id="main" tabIndex={-1} className="flex-1">
         {/* 1. Hero */}
         <section className="hero-section relative isolate flex min-h-[100svh] items-end overflow-hidden bg-espresso text-white">
@@ -534,6 +538,9 @@ export default function Home() {
                       >
                         {p.cta}
                       </Link>
+                      {p.disclosure && (
+                        <p className="mt-2 text-center text-xs leading-snug text-muted">{p.disclosure}</p>
+                      )}
                     </div>
                   </Reveal>
                 );
@@ -542,6 +549,13 @@ export default function Home() {
             <Reveal className="mt-10 text-center text-sm text-muted">
               Printed hardcover book: optional, and ordered separately whenever
               you&rsquo;re ready.
+              <span className="mt-1 block">
+                {ADULTS_ONLY} By buying, you agree to our{" "}
+                <Link href="/terms" className="underline underline-offset-2 hover:text-clay-dark">
+                  Terms of Service
+                </Link>
+                .
+              </span>
             </Reveal>
           </div>
         </section>
@@ -595,6 +609,9 @@ export default function Home() {
             </p>
             <div className="mt-10 flex flex-col items-center gap-4">
               <PrimaryCta />
+              <p className="-mt-1 text-xs text-cream/80">
+                Monthly: {MONTHLY_TRIAL_DISCLOSURE} {ADULTS_ONLY}
+              </p>
               <Link
                 href={GIFT_HREF}
                 className="inline-flex min-h-11 items-center text-sm font-medium text-cream/85 underline-offset-4 hover:underline"

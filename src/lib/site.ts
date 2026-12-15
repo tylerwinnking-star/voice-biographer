@@ -16,3 +16,8 @@ export const NAV_LINKS = [
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];
+
+// Shown next to every Monthly checkout button (auto-renewal disclosure). Keep in step with MONTHLY_PRICE in
+// src/app/page.tsx and trialDays in src/lib/stripe.ts.
+export const MONTHLY_TRIAL_DISCLOSURE = "7-day free trial, then $23/month until you cancel. Cancel anytime.";
+export const ADULTS_ONLY = "For adults 18 and older.";

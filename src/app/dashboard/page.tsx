@@ -5,12 +5,17 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ParentForm from "@/components/parent-form";
 import TestCallButton from "./test-call-button";
+import DeleteAccount from "./delete-account";
+import { callAccess, type BillingRow } from "@/lib/access";
 import AutoRefresh from "./auto-refresh";
 import type { Call, CallStatus, Parent } from "@/lib/types";
 import { formatUsPhoneDisplay } from "@/lib/phone";
 import { BRAND } from "@/lib/site";
 
 export const metadata: Metadata = { title: `Your family's stories | ${BRAND}` };
+
+// Covers the "Delete account" server action (cancelling billing and deleting call records can take a while).
+export const maxDuration = 120;
 
 const DAYS = [
   "Sunday",
@@ -30,7 +35,7 @@ const STATUS: Record<CallStatus, { label: string; className: string }> = {
   failed: { label: "Failed", className: "bg-clay/15 text-clay-dark" },
 };
 
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
   return (
     <>
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4 sm:px-6 sm:py-6">
@@ -44,7 +49,7 @@ export default function DashboardPage() {
       <main id="main" tabIndex={-1} className="flex-1">
         <div className="mx-auto max-w-5xl px-4 pb-20 sm:px-6">
           <Suspense fallback={<p className="text-muted">Loading…</p>}>
-            <Dashboard />
+            <Dashboard searchParams={searchParams} />
           </Suspense>
         </div>
       </main>
@@ -52,7 +57,8 @@ export default function DashboardPage() {
   );
 }
 
-async function Dashboard() {
+async function Dashboard({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
+  const { billing: billingNotice } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -66,13 +72,14 @@ async function Dashboard() {
     .returns<Parent[]>();
   if (!parents?.length) redirect("/onboarding");
 
-  // What the storyteller calls this user (optional); RLS lets users read their own row.
+  // What the storyteller calls this user (optional), and their plan; RLS lets users read their own row.
   const { data: profile } = await supabase
     .from("users")
-    .select("display_name")
+    .select("display_name, stripe_customer_id, plan, subscription_status, current_period_end, calls_remaining")
     .eq("id", user.id)
-    .maybeSingle<{ display_name: string | null }>();
+    .maybeSingle<BillingRow & { display_name: string | null; stripe_customer_id: string | null }>();
   const displayName = profile?.display_name ?? null;
+  const access = callAccess(profile ?? null);
 
   const { data: calls } = await supabase
     .from("calls")
@@ -97,6 +104,14 @@ async function Dashboard() {
       <h1 className="font-serif text-3xl font-semibold">
         Your family&rsquo;s storytellers
       </h1>
+      {!access.allowed && (
+        <p role="status" className="mt-4 rounded-xl bg-sand p-4 text-sm leading-relaxed">
+          <strong>Calls are paused.</strong> {access.reason}{" "}
+          <Link href="#billing" className="font-semibold text-clay underline underline-offset-2">
+            See plan and billing
+          </Link>
+        </p>
+      )}
       <div className="mt-8 flex flex-col gap-10">
         {parents.map((parent) => (
           <ParentCard
@@ -117,7 +132,107 @@ async function Dashboard() {
           <ParentForm displayName={displayName} />
         </div>
       </details>
+      <Billing
+        row={profile ?? null}
+        hasCustomer={Boolean(profile?.stripe_customer_id)}
+        callsOn={access.allowed}
+        notice={billingNotice}
+      />
+      <section aria-labelledby="account-heading" className="mt-10">
+        <h2 id="account-heading" className="font-serif text-2xl font-semibold">
+          Your account
+        </h2>
+        <p className="mt-2 text-sm text-muted">Signed in as {user.email}</p>
+        <div className="mt-4">
+          <DeleteAccount />
+        </div>
+      </section>
     </>
+  );
+}
+
+const PLAN_NAMES: Record<string, string> = {
+  monthly: "Monthly",
+  weekly: "Weekly",
+  gift_annual: "One-Year Pass",
+  calls_3: "3-call pack",
+};
+
+const BILLING_NOTICES: Record<string, string> = {
+  unavailable: "Billing management isn't available right now. Please email us and we'll help you cancel or update your card.",
+  none: "We couldn't find a billing account for you. If you paid, please email us.",
+  busy: "Please wait a few minutes before opening billing again.",
+};
+
+function longDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+}
+
+function Billing({
+  row,
+  hasCustomer,
+  callsOn,
+  notice,
+}: {
+  row: BillingRow | null;
+  hasCustomer: boolean;
+  callsOn: boolean;
+  notice?: string;
+}) {
+  const plan = row?.plan ? (PLAN_NAMES[row.plan] ?? row.plan) : null;
+  const status = row?.subscription_status;
+  const end = row?.current_period_end ? longDate(row.current_period_end) : null;
+  let detail = "No active plan.";
+  if (plan && callsOn) {
+    if (row?.plan === "calls_3") detail = `${row.calls_remaining ?? 0} of 3 calls left.`;
+    else if (row?.plan === "gift_annual") detail = end ? `Weekly calls until ${end}. Never renews.` : "Weekly calls for a year. Never renews.";
+    // Stripe keeps a cancelled subscription "active" until its period ends, so don't promise a renewal here.
+    else if (status === "trialing") detail = end ? `Free trial until ${end}.` : "Free trial.";
+    else detail = end ? `Paid through ${end}.` : "Active.";
+  } else if (plan) {
+    detail = status === "canceled" ? "Cancelled. No more charges and no more calls." : "Calls are paused.";
+  }
+
+  return (
+    <section id="billing" aria-labelledby="billing-heading" className="mt-10 scroll-mt-6 rounded-2xl bg-sand p-5 sm:p-6">
+      <h2 id="billing-heading" className="font-serif text-2xl font-semibold">
+        Plan and billing
+      </h2>
+      <p className="mt-3">
+        {plan ? <strong>{plan}. </strong> : null}
+        {detail}
+      </p>
+      {notice && BILLING_NOTICES[notice] && (
+        <p role="alert" className="mt-3 text-sm font-medium text-clay-dark">
+          <span aria-hidden>⚠ </span>
+          {BILLING_NOTICES[notice]}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        {hasCustomer && (
+          <form action="/api/billing/portal" method="post">
+            <button
+              type="submit"
+              className="min-h-11 rounded-full border-2 border-clay px-5 font-semibold text-clay-dark hover:bg-clay hover:text-white"
+            >
+              Manage billing or cancel
+            </button>
+          </form>
+        )}
+        {!callsOn && (
+          <Link href="/#pricing" className="inline-flex min-h-11 items-center font-semibold text-clay underline underline-offset-4">
+            Choose a plan
+          </Link>
+        )}
+      </div>
+      {hasCustomer && (
+        <p className="mt-3 text-sm text-muted">
+          Opens Stripe&rsquo;s secure billing page, where you can update your card, see invoices, or cancel. If you cancel
+          Monthly, you won&rsquo;t be charged again, and calls continue until the end of the time you&rsquo;ve paid for
+          (or your free trial).
+        </p>
+      )}
+    </section>
   );
 }
 

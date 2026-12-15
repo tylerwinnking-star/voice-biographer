@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { triggerCall } from "@/lib/calls";
+import { NoCallAccessError } from "@/lib/access";
 import { isDueNow } from "@/lib/schedule";
 import { retryStuckProcessing } from "@/lib/call-processing";
 import { isDryRun } from "@/lib/dry-run";
@@ -44,6 +45,11 @@ async function run(request: Request) {
       const { callId } = await triggerCall(admin, parent);
       results.push({ parentId: parent.id, status: "started", detail: callId });
     } catch (err) {
+      // No active plan (cancelled, ended, unpaid or used up): skipped, not a failure. No call row is created.
+      if (err instanceof NoCallAccessError) {
+        results.push({ parentId: parent.id, status: "skipped", detail: "no active plan" });
+        continue;
+      }
       results.push({ parentId: parent.id, status: "failed", detail: err instanceof Error ? err.message : String(err) });
     }
   }
@@ -56,6 +62,14 @@ async function run(request: Request) {
     .delete()
     .lt("window_start", new Date(Date.now() - 2 * 24 * 60 * 60_000).toISOString());
   if (cleanupError) console.error("Cron: couldn't clean up old rate limits", { error: cleanupError.message });
+
+  // Retention: free-preview leads (email, first name, topic, hashed phone/IP) are kept for 24 months, then deleted.
+  // Described on /privacy. Deleting them also frees that phone number and email for another free preview.
+  const { error: leadsError } = await admin
+    .from("demo_leads")
+    .delete()
+    .lt("created_at", new Date(Date.now() - 730 * 24 * 60 * 60_000).toISOString());
+  if (leadsError) console.error("Cron: couldn't delete old preview leads", { error: leadsError.message });
 
   return Response.json({ checked: parents.length, due: due.length, results, processing });
 }
