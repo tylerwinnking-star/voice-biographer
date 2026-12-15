@@ -2,6 +2,7 @@ import { timingSafeEqual } from "crypto";
 import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { processCall } from "@/lib/call-processing";
+import { askedToStop, storytellerLines } from "@/lib/opt-out";
 import type { CallStatus } from "@/lib/types";
 
 // The webhook answers in well under a second; this budget is for the AI work that runs after the response
@@ -24,7 +25,7 @@ type VapiMessage = {
     transcript?: string;
     recordingUrl?: string;
     recording?: { mono?: { combinedUrl?: string } };
-    messages?: { role?: string }[];
+    messages?: { role?: string; message?: string }[];
   };
   recordingUrl?: string;
   transcript?: string;
@@ -106,11 +107,25 @@ export async function POST(request: Request) {
         end_of_call_report: trimmedReport(message),
       })
       .eq(match.col, match.val)
-      .select("id")
-      .maybeSingle<{ id: string }>();
+      .select("id, parent_id")
+      .maybeSingle<{ id: string; parent_id: string }>();
     if (error) {
       console.error("Vapi webhook: couldn't save the end-of-call report", { error: error.message });
       return Response.json({ error: "Couldn't save the report" }, { status: 500 }); // Vapi retries
+    }
+
+    // 1b. Opt-out: if the person clearly asked not to be called again, stop their calls (never resumed automatically;
+    //     only the family can resume, after confirming with them). Repeating this is harmless.
+    if (row && askedToStop(storytellerLines(message.artifact?.messages, transcript))) {
+      const { error: optOutError } = await admin
+        .from("parents")
+        .update({ active: false, opted_out_at: new Date().toISOString() })
+        .eq("id", row.parent_id)
+        .is("opted_out_at", null);
+      if (optOutError) {
+        console.error("Vapi webhook: couldn't record an opt-out", { error: optOutError.message });
+        return Response.json({ error: "Couldn't record the opt-out" }, { status: 500 }); // Vapi retries
+      }
     }
 
     // 2. Queue the AI work once. Only a call with no processing status yet becomes "pending", so a repeated report

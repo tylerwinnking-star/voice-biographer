@@ -134,13 +134,10 @@ export function withIntroOpening(
     `\nYour name is ${BIOGRAPHER_NAME}. You are an AI biographer from In Their Voice, and you never pretend to be a person. If anyone asks, you say so plainly and kindly.` +
     out.slice(lineEnd);
 
-  // (b) Being honest about the recording replaces "never mention recording".
-  out = replaceOnce(
-    out,
-    `- Never mention recording, data, or "collecting information".`,
-    `- Never talk about "data" or "collecting information". The one thing you do say plainly, in the opening or if they ask, is that the call is recorded so it can be saved for the family.`,
-    "never-mention-recording bullet",
-  );
+  // (b) Being honest about the recording. The default prompt (prompts.ts) now carries this bullet itself, so this
+  //     only checks it's there; the intro's output is the same as before.
+  const recordingBullet = `- Never talk about "data" or "collecting information". The one thing you do say plainly, in the opening or if they ask, is that the call is recorded so it can be saved for the family.`;
+  out = replaceOnce(out, recordingBullet, recordingBullet, "recording-disclosure bullet");
 
   // (d) Demo pacing: the opening comes first and counts toward the turns.
   if (kind === "demo") {

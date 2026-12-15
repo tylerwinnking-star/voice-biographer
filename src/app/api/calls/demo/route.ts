@@ -1,12 +1,14 @@
 import { createHash, randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { demoGreeting, demoSystemPrompt } from "@/lib/prompts";
+import { demoGreeting, demoSystemPrompt, withDefaultOpening } from "@/lib/prompts";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { greetingDemoV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import { DEMO_CALL_MAX_SECONDS, getVoiceProvider } from "@/lib/voice";
 import { normalizeUsPhoneToE164 } from "@/lib/phone";
 import { clientIp, tooManyRequests, withinLimits } from "@/lib/rate-limit";
 import { dryRunHeaders, isDryRun } from "@/lib/dry-run";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 export const maxDuration = 30;
 
@@ -18,9 +20,15 @@ const TOPICS: Record<string, string> = {
 };
 
 const MAX_PREVIEWS_PER_IP_PER_DAY = 3;
+// Spend cap: free previews across the whole site in any 24 hours (failed dials count too). DEMO_DAILY_CAP, default 50.
+function dailyCap() {
+  const n = Number.parseInt(process.env.DEMO_DAILY_CAP ?? "", 10);
+  return Number.isFinite(n) && n >= 0 ? n : 50;
+}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// POST /api/calls/demo { email, phoneNumber, firstName, topic }
+// POST /api/calls/demo { email, phoneNumber, firstName, topic, consent, turnstileToken }
+// `consent` must be true (the visitor ticked: their number or they have permission; AI call; recorded).
 // Free homepage preview call. No account needed: the visitor's email is saved in public.demo_leads (for marketing;
 // nothing is emailed from here). Limits: one preview per phone number ever, one per email, at most 3 per network per
 // 24 hours, plus one per account for signed-in users. Hard 3-minute cutoff.
@@ -45,7 +53,15 @@ export async function POST(request: Request) {
     phoneNumber?: string;
     firstName?: string;
     topic?: string;
+    consent?: boolean;
+    turnstileToken?: string;
   };
+  if (body.consent !== true) {
+    return Response.json(
+      { error: "Please tick the box to confirm you have permission to have this number called." },
+      { status: 400, headers: dryRunHeaders() },
+    );
+  }
   // Signed-in visitors always use their account email.
   const email = (user?.email ?? String(body.email ?? "")).trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 254) {
@@ -67,7 +83,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Free previews aren't available right now. Please try again later." }, { status: 503 });
   }
   const hash = (kind: string, value: string) => createHash("sha256").update(`${salt}:${kind}:${value}`).digest("hex");
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
+  const rawIp = clientIp(request);
+  const ip = rawIp === "unknown" ? null : rawIp;
   const ipHash = ip ? hash("ip", ip) : null;
 
   // Load-test dry run (never on Vercel): checks and limits above ran; no lead is saved and no call is placed.
@@ -75,7 +92,27 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, dryRun: true, maxDurationSeconds: DEMO_CALL_MAX_SECONDS }, { headers: dryRunHeaders() });
   }
 
+  // Bot check (only when Turnstile is configured).
+  if (!(await verifyTurnstile(body.turnstileToken, ip))) {
+    return Response.json({ error: "Please complete the quick check above the button, then try again." }, { status: 400 });
+  }
+
   const admin = createAdminClient();
+
+  {
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count, error } = await admin
+      .from("demo_leads")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", since);
+    if (error) return serverError("count today's previews", error.message);
+    if ((count ?? 0) >= dailyCap()) {
+      return Response.json(
+        { error: "We've reached today's limit for free previews. Please try again tomorrow." },
+        { status: 503, headers: { "Retry-After": "3600" } },
+      );
+    }
+  }
 
   if (ipHash) {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -104,12 +141,25 @@ export async function POST(request: Request) {
       ip_hash: ipHash,
       topic: topicId,
       user_id: user?.id ?? null,
+      consent_at: new Date().toISOString(),
     })
     .select("id")
     .single<{ id: string }>();
   if (insertError) {
     if (insertError.code === "23505") {
       const byPhone = /phone_hash/.test(`${insertError.message} ${insertError.details ?? ""}`);
+      // A preview that failed on our side still counts, but say so, and offer help instead of a flat no.
+      const { data: earlier } = await admin
+        .from("demo_leads")
+        .select("status")
+        .eq(byPhone ? "phone_hash" : "email", byPhone ? hash("phone", phone.e164) : email)
+        .maybeSingle<{ status: string }>();
+      if (earlier?.status === "failed") {
+        return Response.json(
+          { error: `Your earlier preview call didn't go through. Email us at ${CONTACT_EMAIL} and we'll set one up.` },
+          { status: 409 },
+        );
+      }
       return Response.json(
         { error: byPhone ? "This number has already had a free preview." : "This email has already had a free preview." },
         { status: 409 },
@@ -133,7 +183,7 @@ export async function POST(request: Request) {
       customerName: firstName,
       systemPrompt: introV2
         ? withIntroOpening(demoSystemPrompt(firstName, topic), "demo", { parentName: firstName })
-        : demoSystemPrompt(firstName, topic),
+        : withDefaultOpening(demoSystemPrompt(firstName, topic)),
       firstMessage: introV2 ? greetingDemoV2(firstName) : demoGreeting(firstName),
       maxDurationSeconds: DEMO_CALL_MAX_SECONDS,
       metadata: { demo: "true", ...(user && { userId: user.id }) },
@@ -144,15 +194,14 @@ export async function POST(request: Request) {
       maxDurationSeconds: DEMO_CALL_MAX_SECONDS,
     });
   } catch (err) {
-    // Give the preview back if the call never went out.
-    await admin.from("demo_leads").delete().eq("id", lead.id);
-    if (user) {
-      await admin.auth.admin.updateUserById(user.id, {
-        app_metadata: { ...user.app_metadata, demo_call_at: null },
-      });
-    }
-    console.error("Demo call failed", err);
-    return Response.json({ error: "We couldn't place the call. Please try again in a minute." }, { status: 502 });
+    // Keep the lead, marked failed, so failed dials still count toward every limit (a stream of bad numbers can't
+    // dial for free). The visitor is told how to get a preview another way.
+    await admin.from("demo_leads").update({ status: "failed" }).eq("id", lead.id);
+    console.error("Demo call failed", { message: err instanceof Error ? err.message.slice(0, 200) : String(err) });
+    return Response.json(
+      { error: `We couldn't place the call. Email us at ${CONTACT_EMAIL} and we'll set up your preview.` },
+      { status: 502 },
+    );
   }
 }
 

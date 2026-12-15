@@ -41,7 +41,8 @@ export default function TermsPage() {
       <section>
         <h2>The biographer is an AI</h2>
         <p>
-          The biographer is an AI, not a person, and it says so whenever it&rsquo;s asked. Summaries and chapters are
+          The biographer is an AI, not a person. It says so at the start of every call, along with the fact that the call
+          is recorded, and again whenever it&rsquo;s asked. Summaries and chapters are
           written by AI and can contain mistakes, so check anything important before you rely on it or share it.
         </p>
       </section>
@@ -50,8 +51,13 @@ export default function TermsPage() {
         <h2>Consent of the person we call</h2>
         <ul>
           <li>
-            Only add someone who has agreed to receive these calls and to have them recorded. Recording laws differ from
-            state to state, and some require everyone on a call to agree.
+            Only add someone who has agreed to receive these calls and to have them recorded. You confirm this when you add
+            them, and again if you change their phone number. Recording laws differ from state to state, and some require
+            everyone on a call to agree.
+          </li>
+          <li>
+            If the person tells the biographer they don&rsquo;t want to be called again, we stop their calls. Please only
+            resume them if the person tells you they&rsquo;ve changed their mind.
           </li>
           <li>Give us their correct phone number, and only a number you have permission to have us call.</li>
           <li>
@@ -117,6 +123,7 @@ export default function TermsPage() {
         <ul>
           <li>Keep your sign-in email secure, and give us accurate information.</li>
           <li>Don&rsquo;t use {BRAND} to harass, deceive or record anyone without their agreement, or for anything unlawful.</li>
+          <li>An account can have up to 5 storytellers.</li>
           <li>We may pause or close an account that breaks these terms, and we&rsquo;ll tell you if we do.</li>
         </ul>
       </section>

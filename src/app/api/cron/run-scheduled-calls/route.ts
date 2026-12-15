@@ -20,7 +20,8 @@ async function run(request: Request) {
   }
 
   const admin = createAdminClient();
-  const { data: parents, error } = await admin.from("parents").select("*").eq("active", true);
+  // Never people who asked not to be called (they're also inactive; this is a second guard).
+  const { data: parents, error } = await admin.from("parents").select("*").eq("active", true).is("opted_out_at", null);
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
   // Load-test dry run (never on Vercel): don't create call rows for real customers; only retries and cleanup run.
@@ -29,16 +30,22 @@ async function run(request: Request) {
   const results: { parentId: string; status: string; detail?: string }[] = [];
 
   for (const parent of due) {
-    // Skip if this parent was already called this week (any attempt, incl. test calls that connected).
+    // Every attempt in the last 6 days counts, including failed and no-answer ones (and test calls). A call that
+    // connected (or is under way) means done for the week; otherwise one retry is allowed, so at most 2 attempts a
+    // week and never more than 2 in the hour-long calling window.
     const { data: recent } = await admin
       .from("calls")
-      .select("id")
+      .select("status")
       .eq("parent_id", parent.id)
-      .in("status", ["scheduled", "in_progress", "completed"])
       .gte("scheduled_at", sixDaysAgo)
-      .limit(1);
-    if (recent?.length) {
+      .limit(10);
+    const attempts = recent ?? [];
+    if (attempts.some((c) => ["scheduled", "in_progress", "completed"].includes(c.status))) {
       results.push({ parentId: parent.id, status: "skipped", detail: "already called this week" });
+      continue;
+    }
+    if (attempts.length >= 2) {
+      results.push({ parentId: parent.id, status: "skipped", detail: "already tried twice this week" });
       continue;
     }
     try {

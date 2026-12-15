@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildStoryMemoryBrief } from "@/lib/memory";
-import { interviewerSystemPrompt, openingGreeting } from "@/lib/prompts";
+import { interviewerSystemPrompt, openingGreeting, withDefaultOpening } from "@/lib/prompts";
 import { greetingFirstCallV2, greetingRepeatCallV2, introV2Enabled, withIntroOpening } from "@/lib/prompts-intro";
 import type { Parent } from "@/lib/types";
 import { getVoiceProvider } from "@/lib/voice";
@@ -31,10 +31,13 @@ export class CallInProgressError extends Error {
 // Shared by "Test Call Now" and the weekly scheduler:
 // insert call row → build memory brief → place call → mark in_progress (or failed).
 // Only for families with an active plan (src/lib/access.ts): a cancelled, ended, unpaid or used-up plan places no call.
-export async function triggerCall(admin: SupabaseClient, parent: Parent) {
+// `skipPlanCheck` is only for accounts listed in ADMIN_EMAILS ("Test call now"); the weekly scheduler never skips it.
+export async function triggerCall(admin: SupabaseClient, parent: Parent, opts: { skipPlanCheck?: boolean } = {}) {
+  // Someone who asked not to be called is never called, whoever asks.
+  if (parent.opted_out_at) throw new NoCallAccessError(`${parent.name} asked not to be called again.`);
   const billing = await getBilling(admin, parent.user_id);
   const access = callAccess(billing);
-  if (!access.allowed) throw new NoCallAccessError(access.reason);
+  if (!access.allowed && !opts.skipPlanCheck) throw new NoCallAccessError(access.reason);
   const pack: CallPack | null = billing?.plan === "calls_3" ? billing : null;
 
   // Atomic: creates the call row only if no call is already scheduled or in progress for this storyteller.
@@ -51,7 +54,7 @@ export async function triggerCall(admin: SupabaseClient, parent: Parent) {
       .eq("parent_id", parent.id)
       .eq("status", "completed");
 
-    let systemPrompt = interviewerSystemPrompt(brief);
+    let systemPrompt = withDefaultOpening(interviewerSystemPrompt(brief));
     let firstMessage = openingGreeting(parent.name, !count);
     // Test feature (off unless ITV_INTRO_V2=true): a warm introduction spread over the first few turns.
     // On a first call, name the person who set it up: what the storyteller calls them (users.display_name,
@@ -67,7 +70,7 @@ export async function triggerCall(admin: SupabaseClient, parent: Parent) {
         gifterName = payer?.display_name ?? null;
       }
       firstMessage = !count ? greetingFirstCallV2(parent.name, gifterName) : greetingRepeatCallV2(parent.name);
-      systemPrompt = withIntroOpening(systemPrompt, !count ? "first" : "repeat", { parentName: parent.name, gifterName });
+      systemPrompt = withIntroOpening(interviewerSystemPrompt(brief), !count ? "first" : "repeat", { parentName: parent.name, gifterName });
     }
 
     const { providerCallId } = await getVoiceProvider().startCall({

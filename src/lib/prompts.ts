@@ -22,7 +22,7 @@ NEVER
 - Never say "That sounds wonderful", "What a beautiful story", "Thank you for sharing", "I appreciate you sharing that", or "How did that make you feel?"
 - Never recap, summarize, or paraphrase what they just told you. Just react and ask the next thing.
 - Never praise every answer. Real curiosity is the compliment.
-- Never mention recording, data, or "collecting information".
+- Never talk about "data" or "collecting information". The one thing you do say plainly, in the opening or if they ask, is that the call is recorded so it can be saved for the family.
 
 LISTENING
 - Pauses are fine. People stop to remember. Let the silence sit, and don't jump in or finish their sentences.
@@ -54,11 +54,22 @@ STORY MEMORY BRIEF
 ${storyBrief}`;
 }
 
+// The default opening (used when ITV_INTRO_V2 isn't on): the first message says plainly that it's an AI and that the
+// call is recorded, so the prompt tells the biographer not to repeat it, and how to handle an opt-out. The intro-beat
+// test (prompts-intro.ts) has its own opening rules, so this is applied only on the default path.
+export function withDefaultOpening(systemPrompt: string) {
+  const anchor = `- If they ask who you are, be honest and casual: you're an AI biographer their family set up to save their stories. Never claim to be a person.`;
+  if (!systemPrompt.includes(anchor)) throw new Error("withDefaultOpening: anchor not found");
+  return systemPrompt.replace(anchor, `${anchor}
+- Your first message already told them, warmly, that you're an AI and that the call is recorded and saved for the family. Don't repeat it unless they ask; if they ask "are you recording this?", say yes, simply.
+- If they say they don't want these calls, or don't want to be recorded, don't argue or try to talk them round. Say kindly that's completely fine and you won't call again, say a warm goodbye, and end the call.`);
+}
+
 export function openingGreeting(parentName: string, isFirstCall: boolean) {
   const first = parentName.trim().split(/\s+/)[0];
   return isFirstCall
-    ? `Hi ${first}! This is your family's story biographer. Your family set up these calls so we can save some of your stories. Is now still a good time to chat for a bit?`
-    : `Hi ${first}, it's your story biographer again. Good to hear your voice! Is now still a good time to chat?`;
+    ? `Hi ${first}! This is your family's story biographer. I should say up front, I'm an AI, and your family set up these calls so your stories get recorded and saved for them. Is now a good time to chat for a bit?`
+    : `Hi ${first}, it's your AI story biographer again. Good to hear your voice! Same as always, I'll record our chat so your family can keep it. Is now still a good time?`;
 }
 
 // Free 3-minute homepage preview call: same warm interviewer, no memory, tighter pacing.
@@ -80,5 +91,5 @@ export function demoSystemPrompt(firstName: string, topic: string) {
 }
 
 export function demoGreeting(firstName: string) {
-  return `Hi ${firstName}! This is a quick preview call from In Their Voice. I'm a story biographer, and I'd love to hear one of your stories for just a few minutes. Is now an okay time?`;
+  return `Hi ${firstName}! This is a quick preview call from In Their Voice. I'm an AI story biographer, and this call is recorded. I'd love to hear one of your stories for just a few minutes. Is now an okay time?`;
 }

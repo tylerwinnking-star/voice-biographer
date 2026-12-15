@@ -39,6 +39,11 @@ export default function PrivacyPage() {
           <li>Their name, phone number, timezone, and the day and time you choose for calls.</li>
           <li>The story topics you suggest.</li>
           <li>
+            A record of your confirmation that they agreed to AI calls and recording: when you confirmed it, the wording,
+            and the phone number it covered.
+          </li>
+          <li>Whether they&rsquo;ve asked not to be called again, and when.</li>
+          <li>
             Their calls: the recording, a transcript, and what we create from it: a short summary, a written chapter and
             a few ideas for the next call. To help the biographer remember earlier conversations, we also keep a
             numerical index of each summary (an &ldquo;embedding&rdquo;).
@@ -48,7 +53,8 @@ export default function PrivacyPage() {
         <ul>
           <li>
             When you ask for a free 3-minute preview, we save your email address, the first name and story topic you
-            entered, and scrambled (hashed) versions of the phone number and your internet (IP) address.
+            entered, scrambled (hashed) versions of the phone number and your internet (IP) address, when you confirmed
+            you have permission to have the number called, and whether the call went through.
           </li>
           <li>
             We use these to allow one free preview per phone number and email, and a few per network each day, and to
@@ -131,6 +137,10 @@ export default function PrivacyPage() {
           <li>
             <strong>An email delivery service (Resend)</strong>, when we use one to send updates and offers.
           </li>
+          <li>
+            <strong>Cloudflare Turnstile</strong>, when it&rsquo;s switched on: a check on the free-preview form that
+            helps stop automated abuse. It sees your browser and IP address.
+          </li>
         </ul>
         <p>
           We may also share information if the law requires it, to protect someone&rsquo;s safety, or as part of a sale or
@@ -142,9 +152,11 @@ export default function PrivacyPage() {
         <h2>Consent for calls</h2>
         <p>
           Calls are recorded so they can become your family&rsquo;s stories. When you add someone, you confirm that they
-          have agreed to receive these calls and to be recorded. The biographer is an AI, and it says so whenever
-          it&rsquo;s asked. Anyone we call can hang up at any time, and can ask us to stop calling and to delete their
-          recordings and details (see below).
+          have agreed to receive these calls and to be recorded, and we keep a record of that confirmation. At the start
+          of every call, the biographer says that it&rsquo;s an AI and that the call is recorded for the family. Anyone
+          we call can hang up at any time. If they tell the biographer they don&rsquo;t want to be called again, it
+          ends the call and we stop their calls; the family sees this on their dashboard. They can also ask us to
+          delete their recordings and details (see below).
         </p>
       </section>
 

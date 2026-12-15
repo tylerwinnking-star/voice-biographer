@@ -16,6 +16,7 @@ type Row = {
   id: string;
   status: string;
   raw_transcript: string | null;
+  summary: string | null;
   processing_status: string | null;
   processing_attempts: number;
   processing_updated_at: string | null;
@@ -29,7 +30,7 @@ export type ProcessResult = "done" | "failed" | "skipped";
 export async function processCall(admin: SupabaseClient, callId: string, opts: { retry?: boolean } = {}): Promise<ProcessResult> {
   const { data: row, error } = await admin
     .from("calls")
-    .select("id, status, raw_transcript, processing_status, processing_attempts, processing_updated_at, parents(name)")
+    .select("id, status, raw_transcript, summary, processing_status, processing_attempts, processing_updated_at, parents(name)")
     .eq("id", callId)
     .maybeSingle<Row>();
   if (error || !row) return "skipped";
@@ -54,7 +55,8 @@ export async function processCall(admin: SupabaseClient, callId: string, opts: {
   const transcript = row.raw_transcript ?? "";
   try {
     const update: Record<string, unknown> = {};
-    if (row.status === "completed" && transcript.trim()) {
+    // Already summarised (it's saved together with its embedding): don't pay for Claude or OpenAI again.
+    if (row.status === "completed" && transcript.trim() && !row.summary) {
       const digest = await digestTranscript(row.parents?.name ?? "the storyteller", transcript);
       const embedding = await embed(digest?.summary ?? transcript);
       if (digest) Object.assign(update, { summary: digest.summary, follow_ups: digest.follow_ups });

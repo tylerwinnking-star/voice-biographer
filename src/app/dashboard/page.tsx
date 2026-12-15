@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import ParentForm from "@/components/parent-form";
 import TestCallButton from "./test-call-button";
 import DeleteAccount from "./delete-account";
+import CallToggle from "./call-toggle";
 import { callAccess, type BillingRow } from "@/lib/access";
 import AutoRefresh from "./auto-refresh";
 import type { Call, CallStatus, Parent } from "@/lib/types";
@@ -265,10 +266,17 @@ function ParentCard({
             {DAYS[parent.call_day]}s at {formatTime(parent.call_time)} (
             {parent.timezone.replace(/_/g, " ")}) ·{" "}
             {formatUsPhoneDisplay(parent.phone_number)}
-            {!parent.active && " · Paused"}
           </p>
         </div>
-        <TestCallButton parentId={parent.id} disabled={busy} />
+        <TestCallButton parentId={parent.id} disabled={busy || !parent.active || Boolean(parent.opted_out_at)} />
+      </div>
+      <div className="mt-4">
+        <CallToggle
+          parentId={parent.id}
+          name={parent.name}
+          active={parent.active}
+          optedOut={Boolean(parent.opted_out_at)}
+        />
       </div>
 
       <details className="mt-6 rounded-xl bg-cream/60 p-4 sm:p-5">

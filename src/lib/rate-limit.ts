@@ -9,10 +9,13 @@ import { dryRunHeaders } from "@/lib/dry-run";
 
 export type Limit = { name: string; id: string | null | undefined; max: number; windowSeconds: number };
 
+// The visitor's IP. On Vercel, x-vercel-forwarded-for and x-real-ip are set by Vercel itself, so they come first;
+// a client can add its own values to x-forwarded-for, so its first value is only the fallback (e.g. locally).
 export function clientIp(request: Request): string {
   return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown"
   );
 }

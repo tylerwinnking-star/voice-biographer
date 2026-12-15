@@ -36,7 +36,9 @@ export const vapiProvider: VoiceProvider = {
           ...callSettings,
           firstMessage,
           // Speech-to-speech model from vapi-assistant.json; nothing is inherited from the dashboard.
-          model: { ...modelConfig, messages: [{ role: "system", content: systemPrompt }] },
+          // endCall lets the biographer hang up itself, e.g. when someone asks not to be called (per call only;
+          // the saved Vapi assistant is not changed).
+          model: { ...modelConfig, messages: [{ role: "system", content: systemPrompt }], tools: [{ type: "endCall" }] },
           // 600s for regular calls; 180s for free homepage preview calls (see DEMO_CALL_MAX_SECONDS).
           maxDurationSeconds: maxDurationSeconds ?? REGULAR_CALL_MAX_SECONDS,
           metadata: { ...metadata, callId },

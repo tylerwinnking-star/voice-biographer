@@ -5,6 +5,8 @@ import Link from "next/link";
 import UsPhoneInput from "@/components/us-phone-input";
 import { createClient } from "@/lib/supabase/client";
 import { ADULTS_ONLY, MONTHLY_TRIAL_DISCLOSURE } from "@/lib/site";
+import { DEMO_CONSENT_TEXT } from "@/lib/consent";
+import TurnstileWidget, { turnstileOn } from "@/components/turnstile-widget";
 
 type Topic = {
   id: string;
@@ -81,6 +83,9 @@ export default function TryCallDemo() {
   const [shown, setShown] = useState(0);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const [botReset, setBotReset] = useState(0);
   // Signed-in visitors use their account email (prefilled and locked).
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [call, setCall] = useState<{
@@ -114,15 +119,20 @@ export default function TryCallDemo() {
         phoneNumber: phone,
         firstName: name || "there",
         topic: topic?.id ?? "childhood-home",
+        consent,
+        turnstileToken: botToken ?? undefined,
       }),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (res.ok) setCall({ state: "calling" });
-    else
+    else {
       setCall({
         state: "error",
         message: json.error ?? "Something went wrong. Please try again.",
       });
+      // A bot-check token works once; get a fresh one for the next try.
+      setBotReset((n) => n + 1);
+    }
   }
 
   const lines = topic ? script(name, topic) : [];
@@ -131,7 +141,9 @@ export default function TryCallDemo() {
   const errorField =
     call.state !== "error"
       ? null
-      : /email/i.test(call.message ?? "")
+      : /tick the box/i.test(call.message ?? "")
+        ? "consent"
+        : /email/i.test(call.message ?? "")
         ? "email"
         : /number|phone/i.test(call.message ?? "")
           ? "phone"
@@ -327,9 +339,25 @@ export default function TryCallDemo() {
                   </p>
                 </div>
               </div>
+              <label className="flex items-start gap-3 text-sm leading-relaxed">
+                <input
+                  type="checkbox"
+                  required
+                  aria-required="true"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  aria-invalid={errorField === "consent" || undefined}
+                  aria-describedby={errorField === "consent" ? "demo-error" : undefined}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-clay"
+                />
+                <span>
+                  {DEMO_CONSENT_TEXT} <span className="text-muted">(required)</span>
+                </span>
+              </label>
+              <TurnstileWidget onToken={setBotToken} resetKey={botReset} />
               <button
                 type="submit"
-                disabled={call.state === "pending"}
+                disabled={call.state === "pending" || (turnstileOn && !botToken)}
                 className="min-h-12 rounded-full bg-clay px-6 font-semibold text-white shadow-md shadow-clay/25 transition hover:bg-clay-dark disabled:opacity-60"
               >
                 {call.state === "pending"

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { saveParent, type SaveParentState } from "@/app/dashboard/actions";
 import type { Parent } from "@/lib/types";
 import UsPhoneInput from "@/components/us-phone-input";
+import { parentConsentText } from "@/lib/consent";
 
 const DAYS = [
   "Sunday",
@@ -59,6 +60,9 @@ export default function ParentForm({
   );
   const [topics, setTopics] = useState<string[]>(parent?.starter_topics ?? []);
   const [draft, setDraft] = useState("");
+  const [name, setName] = useState(parent?.name ?? "");
+  // Consent is needed for a new storyteller, and again only if the phone number changes (checked on the server).
+  const consentOnFile = Boolean(parent?.consent_at);
   // Props for the field the latest error is about: marked invalid and linked to the error message.
   const errorFor = (field: NonNullable<SaveParentState["field"]>) =>
     state.field === field ? { "aria-invalid": true, "aria-describedby": "parent-form-error" } : {};
@@ -94,7 +98,8 @@ export default function ParentForm({
             required
             autoComplete="off"
             {...errorFor("name")}
-            defaultValue={parent?.name}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             placeholder="Margaret Lee"
             className={input}
           />
@@ -232,6 +237,26 @@ export default function ParentForm({
           ))}
         </div>
       </fieldset>
+
+      <label className="flex items-start gap-3 rounded-lg bg-cream/70 p-4 text-sm leading-relaxed">
+        <input
+          type="checkbox"
+          name="consent"
+          required={!consentOnFile}
+          aria-required={!consentOnFile}
+          aria-invalid={state.field === "consent" || undefined}
+          aria-describedby={state.field === "consent" ? "parent-form-error" : undefined}
+          className="mt-0.5 h-5 w-5 shrink-0 accent-clay"
+        />
+        <span>
+          {parentConsentText(name)}{" "}
+          {consentOnFile ? (
+            <span className="text-muted">(Only needed again if you change their phone number.)</span>
+          ) : (
+            <span className="text-muted">(required)</span>
+          )}
+        </span>
+      </label>
 
       <div className="flex flex-wrap items-center gap-4">
         <button
