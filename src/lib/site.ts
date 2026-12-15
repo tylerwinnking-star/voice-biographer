@@ -8,11 +8,8 @@ export const GIFT_HREF = "/checkout?plan=gift_annual";
 export const CONTACT_EMAIL = "tyler@tryintheirvoice.com";
 
 export const NAV_LINKS = [
-  { href: "/#why-now", label: "Why now" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#sample", label: "Sample" },
-  { href: "/#try-it", label: "Try it" },
-  { href: "/#stories", label: "Stories" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];

@@ -41,7 +41,7 @@ function Stars({ rating }: { rating: number }) {
 
 function Card({ t, tone }: { t: Testimonial; tone: string }) {
   return (
-    <figure className="flex h-full flex-col rounded-3xl bg-sand p-6 shadow-lg shadow-espresso/5 sm:p-7">
+    <figure className="flex h-full flex-col rounded-lg border border-ink/15 bg-white p-6 sm:p-7">
       <figcaption className="flex items-center gap-3">
         {t.photo ? (
           <Image

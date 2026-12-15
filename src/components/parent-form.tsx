@@ -42,7 +42,7 @@ const SUGGESTED_TOPICS = [
 // text-base (16px) stops iOS Safari from zooming in on focus; min-h-12 keeps fields easy to tap.
 // Borders are ink/55 so the fields stand out (3:1) against the cream and sand backgrounds.
 const input =
-  "min-h-12 w-full min-w-0 rounded-lg border border-ink/55 bg-cream px-4 py-2.5 text-base aria-invalid:border-clay-dark aria-invalid:border-2";
+  "min-h-12 w-full min-w-0 rounded-md border border-ink/55 bg-cream px-4 py-2.5 text-base aria-invalid:border-clay-dark aria-invalid:border-2";
 
 const required = <span className="font-normal text-muted">(required)</span>;
 
@@ -208,14 +208,14 @@ export default function ParentForm({
           {topics.map((t) => (
             <span
               key={t}
-              className="inline-flex min-h-11 items-center gap-1 rounded-full bg-cream py-1 pr-1 pl-3 font-normal ring-1 ring-ink/15"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md bg-cream py-1 pr-1 pl-3 font-normal ring-1 ring-ink/15"
             >
               {t}
               <button
                 type="button"
                 aria-label={`Remove ${t}`}
                 onClick={() => setTopics(topics.filter((x) => x !== t))}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-clay"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted hover:bg-ink/5 hover:text-clay"
               >
                 ×
               </button>
@@ -242,7 +242,7 @@ export default function ParentForm({
           <button
             type="button"
             onClick={() => addTopic(draft)}
-            className="min-h-12 shrink-0 rounded-lg border border-ink/55 bg-cream px-4 font-semibold hover:bg-ink/5"
+            className="min-h-12 shrink-0 rounded-md border border-ink/55 bg-cream px-4 font-semibold hover:bg-ink/5"
           >
             Add<span className="sr-only"> story idea</span>
           </button>
@@ -253,7 +253,7 @@ export default function ParentForm({
               key={t}
               type="button"
               onClick={() => addTopic(t)}
-              className="min-h-11 rounded-full border border-dashed border-ink/55 px-4 py-1 text-ink/80 hover:border-clay hover:text-clay-dark"
+              className="min-h-11 rounded-md border border-dashed border-ink/55 px-4 py-1 text-ink/80 hover:border-clay hover:text-clay-dark"
             >
               <span aria-hidden>+ </span>
               <span className="sr-only">Add story idea: </span>
@@ -287,7 +287,7 @@ export default function ParentForm({
         <button
           type="submit"
           disabled={pending}
-          className="min-h-12 w-full rounded-full bg-clay px-6 py-3 font-semibold text-white hover:bg-clay-dark disabled:opacity-60 sm:w-auto"
+          className="min-h-12 w-full rounded-md bg-clay px-6 py-3 font-semibold text-white hover:bg-clay-dark disabled:opacity-60 sm:w-auto"
         >
           {pending ? "Saving…" : parent ? "Save changes" : "Save and continue"}
         </button>

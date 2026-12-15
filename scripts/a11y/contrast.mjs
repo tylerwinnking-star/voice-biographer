@@ -63,6 +63,20 @@ const pairs = [
   ["Input border: ink/55 on sand", over(c.ink, 0.55, c.sand), c.sand, 3],
   ["Input border: ink/55 on white", over(c.ink, 0.55, c.white), c.white, 3],
   ["Large headings: clay on cream", c.clay, c.cream, 3],
+  // Added with the 2026-12-15 redesign.
+  ["Sample section: cream text on sage", c.cream, c.sage, 4.5],
+  ["Small labels: sage on cream", c.sage, c.cream, 4.5],
+  ["Pricing labels and per-call line: sage on white", c.sage, c.white, 4.5],
+  ["Pricing notes and disclosures: muted on white", c.muted, c.white, 4.5],
+  ["Body copy: ink/80 on cream", over(c.ink, 0.8, c.cream), c.cream, 4.5],
+  ["Body copy: ink/80 on sand", over(c.ink, 0.8, c.sand), c.sand, 4.5],
+  ["Closing band: cream/85 on espresso", over(c.cream, 0.85, c.espresso), c.espresso, 4.5],
+  ["Player label: cream/75 on espresso", over(c.cream, 0.75, c.espresso), c.espresso, 4.5],
+  ["Step numbers (large): ink/70 on cream", over(c.ink, 0.7, c.cream), c.cream, 3],
+  ["Topic and pricing button borders: ink/55 on white", over(c.ink, 0.55, c.white), c.white, 3],
+  ["Chapter running head: muted on paper", c.muted, "#fffdf8", 4.5],
+  ["Focus ring: clay on white", c.clay, c.white, 3],
+  ["Focus ring: cream on sage", c.cream, c.sage, 3],
 ];
 
 let failed = 0;

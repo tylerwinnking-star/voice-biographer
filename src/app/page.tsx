@@ -2,12 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import SiteNav from "@/components/site-nav";
 import SiteFooter from "@/components/site-footer";
-import Reveal from "@/components/reveal";
 import SampleCallPlayer from "@/components/sample-call-player";
 import ChapterPreview from "@/components/chapter-preview";
 import TryCallDemo from "@/components/try-call-demo";
-import HeroSlideshow from "@/components/hero-slideshow";
-import LoopingVideo from "@/components/looping-video";
 import TestimonialWall, { HAS_TESTIMONIALS } from "@/components/testimonial-wall";
 import AccountDeletedNotice from "@/components/account-deleted-notice";
 import { ADULTS_ONLY, GIFT_HREF, MONTHLY_TRIAL_DISCLOSURE, ONE_TIME_DISCLOSURE, START_HREF } from "@/lib/site";
@@ -15,44 +12,34 @@ import { ADULTS_ONLY, GIFT_HREF, MONTHLY_TRIAL_DISCLOSURE, ONE_TIME_DISCLOSURE, 
 const steps = [
   {
     title: "You add their number",
-    body: "Pick a day and time that suits them, and share a few stories you'd love to hear: their first job, how they met, the house they grew up in.",
-    img: "/media/father-son-laughing.jpg",
-    alt: "A father and his grown son laughing together face to face",
+    body: "Pick a day and a daytime hour that suits them. Add a few things you’d like to hear about, like their first job, how they met, or the house they grew up in.",
   },
   {
-    title: "We call, once a week",
-    body: "A warm, patient biographer rings the phone they already have for about ten minutes. It remembers last week and asks the follow-up you never thought to ask.",
-    img: "/media/phone-call.jpg",
-    alt: "A mother laughing as she talks on the phone at home",
+    title: "Our AI biographer calls",
+    body: "It rings the phone they already have, landline or mobile, and talks with them for about ten minutes. On the first call it says it’s an AI and asks if it’s okay to record. Each week it picks up where the last call left off.",
   },
   {
-    title: "Your family keeps every story",
-    body: "Each call is recorded and becomes a written chapter, kept privately in your account.",
-    img: "/media/family-table.jpg",
-    alt: "Three generations of a family laughing together around a dining table",
+    title: "You get the recording and a chapter",
+    body: "After each call, the recording and a written chapter appear in your account. Only you can see them.",
   },
 ];
 
-const outputs = [
+const receives = [
   {
-    title: "Their voice, saved",
-    body: "Every call is recorded, so you keep their real voice, their laugh, the way they pause before the good part.",
-    img: "/media/father-son.jpg",
-    alt: "An adult son listening closely as his father talks in a sunlit room",
+    title: "The recording",
+    body: "Every call, in their own voice. Listen any time from your account.",
   },
   {
-    title: "Written chapters",
-    body: "Each call becomes a readable chapter that keeps their words and their way of telling it. No polishing away who they are.",
-    img: "/media/photo-album.jpg",
-    alt: "Hands turning the pages of an old family photo album",
+    title: "A written chapter",
+    body: "Each call becomes a page or two of their story, in their words and the way they tell it.",
   },
   {
-    title: "A printed book (coming soon)",
-    body: "We're working on a way to gather the chapters into a printed book to pass down. It isn't available yet.",
-    img: "/media/keepsake-book.jpg",
-    alt: "A cloth-bound hardcover book resting on a wooden table",
+    title: "A printed book, later",
+    body: "Printed books aren’t available yet. We’re working on them and will tell you when they are.",
   },
 ];
+
+const WRAP = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
 // ---------- Pricing ----------
 // Monthly is $23/month (Stripe STRIPE_PRICE_MONTHLY), after a free first week, and stays $23 for as long as the
@@ -70,7 +57,7 @@ function buildFaqs() {
   return [
   {
     q: "Will my parent know it's an AI?",
-    a: "Yes. The biographer introduces itself as the story biographer their family set up, and if they ask directly it always tells the truth. Most people simply enjoy having someone who's genuinely curious about their life.",
+    a: "Yes. At the start of the first call it says it's an AI and asks whether it's okay to record. If they ask again later, it tells them the truth. Most people simply enjoy talking with someone who wants to hear about their life.",
   },
   {
     q: "Do they need a smartphone or an app?",
@@ -181,26 +168,10 @@ function PrimaryCta({
   return (
     <Link
       href={START_HREF}
-      className={`inline-flex items-center justify-center rounded-full bg-clay px-7 py-4 text-center text-base font-semibold text-white shadow-lg shadow-clay/25 transition hover:-translate-y-0.5 hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-md bg-clay px-6 py-3 text-center font-semibold text-white hover:bg-clay-dark ${className}`}
     >
       {children ?? <>Start your parent&rsquo;s first call free, then ${MONTHLY_PRICE}/mo</>}
     </Link>
-  );
-}
-
-function Eyebrow({
-  children,
-  light = false,
-}: {
-  children: React.ReactNode;
-  light?: boolean;
-}) {
-  return (
-    <p
-      className={`text-xs font-semibold uppercase tracking-[0.2em] text-balance ${light ? "text-ember" : "text-clay"}`}
-    >
-      {children}
-    </p>
   );
 }
 
@@ -209,330 +180,225 @@ export default function Home() {
   const faqs = buildFaqs();
   return (
     <>
-      <SiteNav overHero />
+      <SiteNav />
       <AccountDeletedNotice />
       <main id="main" tabIndex={-1} className="flex-1">
-        {/* 1. Hero */}
-        <section className="hero-section relative isolate flex min-h-[100svh] items-end overflow-hidden bg-espresso text-white">
-          <HeroSlideshow />
-          {/* Warm scrim: deep at the bottom-left where the text sits, lighter over the faces */}
-          <div
-            className="absolute inset-0 -z-10 bg-gradient-to-t from-espresso/95 via-espresso/50 to-espresso/10 sm:via-espresso/25 sm:to-espresso/5"
-            aria-hidden
-          />
-          <div
-            className="absolute inset-0 -z-10 bg-gradient-to-r from-[#3a1d10]/60 via-transparent to-transparent"
-            aria-hidden
-          />
-
-          <div className="mx-auto w-full max-w-7xl px-5 pt-32 pb-16 sm:px-8 sm:pb-24">
-            <div className="max-w-3xl">
-              <div className="rise flex flex-col items-start gap-4">
-                {/* Above-the-fold offer: one friction-free promise, no prices (pricing lives in #pricing) */}
-                <p className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-ember" aria-hidden />
-                  Your first call is free
-                </p>
-                <Eyebrow light>
-                  A private story biographer for your family
-                </Eyebrow>
-              </div>
-              <h1 className="rise mt-5 font-serif text-[2.6rem] leading-[1.05] font-semibold text-balance [animation-delay:120ms] sm:text-6xl lg:text-7xl">
-                Their life stories,{" "}
-                <em className="font-medium text-ember">in their own voice.</em>
-              </h1>
-              <p className="rise mt-6 max-w-2xl text-lg leading-relaxed text-white/85 [animation-delay:240ms] sm:text-xl">
-                One warm, 10-minute phone call a week, on the phone they already
-                have. No app to download. Every call becomes a private
-                recording and a written chapter, kept in your account.
+        {/* Hero: text on the left, one still photo on the right (text first, then the photo, on phones). */}
+        <section className="grid border-b border-ink/15 bg-cream lg:min-h-[640px] lg:grid-cols-[45fr_55fr]">
+          <div className="flex items-center px-5 py-14 sm:px-8 lg:py-20 lg:pr-14 lg:pl-[max(2rem,calc((100vw-1200px)/2+2rem))]">
+            <div className="hero-in max-w-xl">
+              <h1 className="type-h1">Their life stories, in their own voice.</h1>
+              <p className="mt-6 max-w-lg text-ink/85 md:text-xl md:leading-relaxed">
+                Once a week, our AI biographer calls your mom or dad for about ten minutes. They talk. We save the
+                recording and turn it into a written chapter you can read.
               </p>
-              <div className="rise mt-9 flex flex-col items-start gap-4 [animation-delay:360ms] sm:flex-row sm:items-center sm:gap-6">
+              <div className="mt-9 flex flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:items-center">
                 <PrimaryCta>Start your first free call</PrimaryCta>
-                <Link
-                  href="#how-it-works"
-                  className="inline-flex min-h-11 items-center text-base font-medium text-white/90 underline-offset-4 hover:text-white hover:underline"
-                >
-                  See how it works &rarr;
-                </Link>
+                <a href="#sample" className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:text-clay-dark">
+                  Hear a sample call
+                </a>
               </div>
+              <p className="mt-6 text-[0.9375rem] text-muted">No app to download. They just answer the phone they already have.</p>
+            </div>
+          </div>
+          <div className="relative aspect-[4/3] lg:aspect-auto">
+            <Image
+              src="/media/phone-call.jpg"
+              alt="A woman smiling as she talks on the phone in her living room"
+              fill
+              priority
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        </section>
+
+        {/* Why now */}
+        <section id="why-now" className="bg-sand py-20 lg:py-24">
+          <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
+            <div className="max-w-xl">
+              <h2 className="type-h2">Someday you&rsquo;ll wish you&rsquo;d asked. Ask now, while they&rsquo;re here to tell it.</h2>
+              <p className="mt-6 text-ink/85">
+                We assume there will be another Sunday dinner and another chance to ask about the farm, the Navy, or how
+                they met. Then one day the chance is gone.
+              </p>
+              <p className="mt-4 text-ink/85">
+                A photo shows what they looked like. A recording keeps how they sounded: the laugh, the pauses, the
+                phrases only they use.
+              </p>
+            </div>
+            <div className="relative aspect-[3/2] overflow-hidden rounded-lg">
+              <Image
+                src="/media/photo-album.jpg"
+                alt="Hands holding open an old album of black-and-white family photos"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
           </div>
         </section>
 
-        {/* 2. Why now */}
-        <section
-          id="why-now"
-          className="relative overflow-hidden bg-sand py-24 sm:py-32"
-        >
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20">
-            <Reveal>
-              <Eyebrow>Capture their voice while you can</Eyebrow>
-              <h2 className="mt-6 font-serif text-4xl leading-[1.1] font-semibold text-balance sm:text-5xl lg:text-6xl">
-                Someday you&rsquo;ll wish you&rsquo;d asked. Ask now, while
-                they&rsquo;re here to tell it.
-              </h2>
-            </Reveal>
-            <Reveal delay={150}>
-              <div className="relative">
-                <LoopingVideo
-                  className="aspect-[4/3] w-full rounded-3xl object-cover shadow-2xl shadow-espresso/20"
-                  src="/media/story-moment.mp4"
-                  poster="/media/story-moment-poster.jpg"
-                  description="Silent video: a daughter listening closely as her mother talks by the sea"
-                />
-                <div className="absolute -bottom-6 -left-4 hidden rounded-2xl bg-cream px-5 py-4 shadow-xl sm:block">
-                  <p className="font-serif text-lg italic">
-                    &ldquo;Tell me that one again.&rdquo;
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-
-          <div className="mx-auto mt-20 grid max-w-7xl gap-10 px-5 sm:px-8 md:grid-cols-3">
-            {[
-              "We always assume there will be another Sunday dinner, another holiday, another chance to ask. Until, one day, there isn't.",
-              "Once a voice is gone, you can't get it back: the laugh, the cadence, the little phrases only they say.",
-              "The stories are still there, waiting for someone to ask. Capture them now, while they're here to tell them.",
-            ].map((t, i) => (
-              <Reveal key={i} delay={i * 120}>
-                <p className="border-t-2 border-clay/60 pt-6 text-lg leading-relaxed text-ink/80">
-                  {t}
-                </p>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal className="mt-14 text-center">
-            <PrimaryCta>Start their first call free</PrimaryCta>
-          </Reveal>
-        </section>
-
-        {/* 3. How it works */}
-        <section id="how-it-works" className="py-24 sm:py-32">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <Eyebrow>How it works</Eyebrow>
-              <h2 className="mt-4 font-serif text-4xl font-semibold text-balance sm:text-5xl">
-                Ten minutes a week. A lifetime of stories.
-              </h2>
-            </Reveal>
-            <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
-              {steps.map((s, i) => (
-                <li key={s.title}>
-                  <Reveal delay={i * 140}>
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
-                      <Image
-                        src={s.img}
-                        alt={s.alt}
-                        fill
-                        sizes="(min-width: 768px) 33vw, 100vw"
-                        className="object-cover transition duration-700 hover:scale-105"
-                      />
-                      <span className="absolute top-4 left-4 flex h-11 w-11 items-center justify-center rounded-full bg-cream font-serif text-xl font-semibold text-clay shadow">
-                        {i + 1}
-                      </span>
+        {/* How it works: one photo beside a numbered list */}
+        <section id="how-it-works" className="py-24 lg:py-32">
+          <div className={`${WRAP} grid items-start gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20`}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-lg lg:sticky lg:top-24">
+              <Image
+                src="/media/father-son-laughing.jpg"
+                alt="A father and his grown son laughing together face to face"
+                fill
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <p className="text-[0.9375rem] font-semibold text-sage">How it works</p>
+              <h2 className="type-h2 mt-3">One short phone call a week</h2>
+              <ol className="mt-10 border-t border-ink/15">
+                {steps.map((s, i) => (
+                  <li key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-b border-ink/15 py-8 sm:grid-cols-[3.5rem_1fr]">
+                    <span className="font-serif text-3xl leading-none font-medium text-ink/70 sm:text-4xl" aria-hidden>
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h3 className="type-h3">
+                        <span className="sr-only">Step {i + 1}: </span>
+                        {s.title}
+                      </h3>
+                      <p className="mt-2 text-ink/80">{s.body}</p>
                     </div>
-                    <h3 className="mt-6 font-serif text-2xl font-semibold">
-                      {s.title}
-                    </h3>
-                    <p className="mt-2 leading-relaxed text-muted">{s.body}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 
-        {/* 4–5. Sample call + written chapter */}
-        <section
-          id="sample"
-          className="bg-gradient-to-b from-sand to-cream py-24 sm:py-32"
-        >
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <Eyebrow>Hear how a call feels</Eyebrow>
-              <h2 className="mt-4 font-serif text-4xl font-semibold text-balance sm:text-5xl">
-                From a Tuesday phone call to a chapter worth keeping.
-              </h2>
-              <p className="mt-4 text-lg text-muted">
-                Press play on a sample call, then read the chapter it became.
+        {/* Sample call and the chapter it became: the centerpiece */}
+        <section id="sample" className="bg-sage py-24 text-cream lg:py-28">
+          <div className={WRAP}>
+            <div className="max-w-2xl">
+              <h2 className="type-h2">A sample call, and the chapter it became</h2>
+              <p className="mt-5 text-cream">
+                Press play to hear part of a call, then read the page we wrote from it.
               </p>
-            </Reveal>
-            <div className="mt-14 grid gap-8 lg:grid-cols-2">
-              <Reveal>
-                <SampleCallPlayer />
-              </Reveal>
-              <Reveal delay={150}>
-                <ChapterPreview />
-              </Reveal>
+            </div>
+            <div className="mt-12 grid items-start gap-8 lg:grid-cols-[5fr_6fr] lg:gap-10">
+              <SampleCallPlayer />
+              <ChapterPreview />
             </div>
           </div>
         </section>
 
         {/* What your family receives */}
-        <section className="py-24 sm:py-32">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <Reveal className="max-w-2xl">
-              <Eyebrow>What your family receives</Eyebrow>
-              <h2 className="mt-4 font-serif text-4xl font-semibold text-balance sm:text-5xl">
-                Their voice, their words, their stories. Kept.
-              </h2>
-            </Reveal>
-            <div className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
-              {outputs.map((o, i) => (
-                <Reveal key={o.title} delay={i * 140}>
-                  <div className="relative aspect-[3/2] overflow-hidden rounded-3xl">
-                    <Image
-                      src={o.img}
-                      alt={o.alt}
-                      fill
-                      sizes="(min-width: 768px) 33vw, 100vw"
-                      className="object-cover"
-                    />
+        <section className="py-16 lg:py-20">
+          <div className={`${WRAP} grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
+            <div>
+              <h2 className="type-h2">What your family gets</h2>
+              <dl className="mt-8 border-t border-ink/15">
+                {receives.map((r) => (
+                  <div key={r.title} className="border-b border-ink/15 py-6">
+                    <dt className="type-h3">{r.title}</dt>
+                    <dd className="mt-1.5 text-ink/80">{r.body}</dd>
                   </div>
-                  <h3 className="mt-6 font-serif text-2xl font-semibold">
-                    {o.title}
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-muted">{o.body}</p>
-                </Reveal>
-              ))}
+                ))}
+              </dl>
+            </div>
+            <div className="relative aspect-[3/2] overflow-hidden rounded-lg">
+              <Image
+                src="/images/hero-2.jpg"
+                alt="A mother and her grown daughter hugging and laughing outdoors"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
           </div>
         </section>
 
-        {/* 6. Try it */}
-        <section id="try-it" className="bg-espresso py-24 text-cream sm:py-32">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <Eyebrow light>Try a sample call</Eyebrow>
-              <h2 className="mt-4 font-serif text-4xl font-semibold text-balance sm:text-5xl">
-                See how the biographer would open with your parent.
-              </h2>
-              <p className="mt-4 text-lg text-cream/70">
-                Type a name and pick a story to see how it opens, then get a
-                free 3-minute preview call on your own phone.
+        {/* Try it: the free preview call */}
+        <section id="try-it" className="border-t border-ink/15 bg-sand py-20 lg:py-28">
+          <div className={WRAP}>
+            <div className="max-w-2xl">
+              <h2 className="type-h2">Try it on your own phone</h2>
+              <p className="mt-5 text-ink/85">
+                Pick a story and see how the biographer would start. Then get a free three-minute preview call.
               </p>
-            </Reveal>
-            <Reveal delay={120} className="mt-12 text-ink">
+            </div>
+            <div className="mt-12">
               <TryCallDemo />
-            </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* 7. Stories: only when there are real, permissioned reviews (see src/components/testimonial-wall.tsx). */}
+        {/* Stories: only when there are real, permissioned reviews (see src/components/testimonial-wall.tsx). */}
         {HAS_TESTIMONIALS && (
-        <section id="stories" className="py-24 sm:py-32">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <Eyebrow>Stories families have saved</Eyebrow>
-              <h2 className="mt-4 font-serif text-4xl font-semibold text-balance sm:text-5xl">
-                &ldquo;I had no idea he&rsquo;d done that.&rdquo;
-              </h2>
-            </Reveal>
-          </div>
-          {/* Outside the padded container so the phone swipe row can run edge to edge; the wall sets its own width. */}
-          <Reveal delay={120} className="mt-12">
-            <TestimonialWall />
-          </Reveal>
-        </section>
+          <section id="stories" className="py-20 lg:py-24">
+            <div className={WRAP}>
+              <h2 className="type-h2">Stories families have saved</h2>
+            </div>
+            <div className="mt-10">
+              <TestimonialWall />
+            </div>
+          </section>
         )}
 
-        {/* 8. Pricing */}
-        <section id="pricing" className="bg-sand py-24 sm:py-32">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <Eyebrow>Simple pricing</Eyebrow>
-              <h2 className="mt-4 font-serif text-4xl font-semibold text-balance sm:text-5xl">
-                Start with one call. Keep every story.
-              </h2>
-            </Reveal>
-            <div className="mx-auto mt-14 grid max-w-xl items-stretch gap-6 lg:max-w-none lg:grid-cols-3 lg:gap-7">
-              {plans.map((p, i) => {
+        {/* Pricing */}
+        <section id="pricing" className="py-24 lg:py-32">
+          <div className={WRAP}>
+            <div className="max-w-2xl">
+              <h2 className="type-h2">Plans and prices</h2>
+              <p className="mt-5 text-ink/85">Every plan includes the recording and a written chapter after each call.</p>
+            </div>
+            <div className="mx-auto mt-12 grid max-w-xl items-stretch gap-6 lg:max-w-none lg:grid-cols-3">
+              {plans.map((p) => {
                 const hero = p.tier === "hero";
-                const quiet = p.tier === "quiet";
                 return (
-                  <Reveal
+                  <div
                     key={p.name}
-                    delay={i * 120}
-                    // Mobile: Monthly first, Individual last. Desktop: Individual sits lower and shorter; Monthly is lifted and larger.
-                    className={`h-full ${hero ? "order-first lg:z-10 lg:order-none" : ""} ${quiet ? "order-last lg:order-none lg:pt-12" : ""}`}
+                    // Phones: Monthly first, the 3-call pack last.
+                    className={`flex h-full flex-col rounded-lg bg-white p-7 ${
+                      hero ? "order-first border-2 border-ink lg:order-none" : "border border-ink/25"
+                    } ${p.tier === "quiet" ? "order-last lg:order-none" : ""}`}
                   >
-                    <div
-                      className={`relative flex h-full flex-col rounded-3xl bg-cream ${
-                        hero
-                          ? "p-8 shadow-2xl shadow-clay/20 ring-2 ring-clay sm:p-9 lg:scale-105"
-                          : quiet
-                            ? "p-6 text-ink/75 ring-1 ring-ink/10 sm:p-7"
-                            : "p-7 ring-1 ring-ink/10 sm:p-8"
+                    <p className={`min-h-6 text-[0.9375rem] font-semibold ${hero ? "text-ink" : "text-sage"}`}>{p.kicker}</p>
+                    <h3 className="type-h3 mt-1">{p.name}</h3>
+                    <p className="mt-4 flex flex-wrap items-baseline gap-x-1">
+                      <span className="font-serif text-5xl leading-none font-medium">{p.price}</span>
+                      <span className="text-muted">{p.unit}</span>
+                    </p>
+                    {p.priceLock && <p className="mt-3 font-semibold text-ink">{p.priceLock}</p>}
+                    {(p.badge || p.priceNote) && (
+                      <p className="mt-2 text-[0.9375rem] leading-snug text-muted">
+                        {p.badge && <span className="font-semibold text-ink">{p.badge} </span>}
+                        {p.priceNote}
+                      </p>
+                    )}
+                    <p className="mt-2 text-[0.9375rem] text-sage">{p.perCall}</p>
+                    <ul className="mt-6 flex-1 space-y-2.5 border-t border-ink/15 pt-6 text-ink/85">
+                      {p.features.map((f) => (
+                        <li key={f} className="flex gap-2.5">
+                          <span className="text-sage" aria-hidden>
+                            ✓
+                          </span>
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href={p.href}
+                      className={`mt-8 inline-flex min-h-12 items-center justify-center rounded-md px-5 py-3 text-center font-semibold ${
+                        hero ? "bg-clay text-white hover:bg-clay-dark" : "border border-ink/60 text-ink hover:bg-ink/5"
                       }`}
                     >
-                      {p.badge && (
-                        <span className="absolute -top-3.5 left-7 rounded-full bg-clay px-3 py-1 text-xs font-bold tracking-wide text-white uppercase shadow">
-                          {p.badge}
-                        </span>
-                      )}
-                      {p.kicker && (
-                        <p
-                          className={`text-xs font-semibold tracking-widest uppercase ${hero ? "text-clay" : "text-sage"}`}
-                        >
-                          {p.kicker}
-                        </p>
-                      )}
-                      <h3
-                        className={`font-serif font-semibold ${p.kicker ? "mt-2" : ""} ${quiet ? "text-xl" : "text-2xl"}`}
-                      >
-                        {p.name}
-                      </h3>
-                      <p className="mt-3 flex flex-wrap items-baseline gap-x-1">
-                        <span
-                          className={`font-serif font-semibold ${hero ? "text-6xl" : quiet ? "text-4xl" : "text-5xl"}`}
-                        >
-                          {p.price}
-                        </span>
-                        <span className="text-muted">{p.unit}</span>
-                      </p>
-                      {p.priceLock && (
-                        <p className="mt-1 text-sm font-semibold text-clay-dark">{p.priceLock}</p>
-                      )}
-                      {p.priceNote && (
-                        <p className="mt-1.5 text-sm leading-snug text-muted">{p.priceNote}</p>
-                      )}
-                      <p className={`mt-2 text-sm font-medium ${quiet ? "text-muted" : "text-clay"}`}>
-                        {p.perCall}
-                      </p>
-                      <ul className={`mt-6 flex-1 space-y-2.5 ${quiet ? "text-sm text-ink/70" : "text-ink/80"}`}>
-                        {p.features.map((f) => (
-                          <li key={f} className="flex gap-2">
-                            <span className={quiet ? "text-muted" : "text-clay"} aria-hidden>
-                              ✓
-                            </span>
-                            {f}
-                          </li>
-                        ))}
-                      </ul>
-                      <Link
-                        href={p.href}
-                        className={
-                          quiet
-                            ? "mt-6 inline-flex min-h-11 items-center justify-center text-sm font-semibold text-muted underline underline-offset-4 hover:text-clay"
-                            : `mt-7 inline-flex min-h-12 items-center justify-center rounded-full px-5 py-3 text-center text-sm font-semibold transition ${
-                                hero
-                                  ? "bg-clay text-white shadow-lg shadow-clay/25 hover:bg-clay-dark"
-                                  : "border-2 border-clay text-clay hover:bg-clay hover:text-white"
-                              }`
-                        }
-                      >
-                        {p.cta}
-                      </Link>
-                      {p.disclosure && (
-                        <p className="mt-2 text-center text-xs leading-snug text-muted">{p.disclosure}</p>
-                      )}
-                    </div>
-                  </Reveal>
+                      {p.cta}
+                    </Link>
+                    {p.disclosure && <p className="mt-3 text-sm leading-snug text-muted">{p.disclosure}</p>}
+                  </div>
                 );
               })}
             </div>
-            <Reveal className="mt-10 text-center text-sm text-muted">
+            <p className="mt-10 text-sm text-muted">
               Printed books are coming soon.
               <span className="mt-1 block">
                 {ADULTS_ONLY} By buying, you agree to our{" "}
@@ -541,71 +407,54 @@ export default function Home() {
                 </Link>
                 .
               </span>
-            </Reveal>
+            </p>
           </div>
         </section>
 
-        {/* 9. FAQ */}
-        <section id="faq" className="py-24 sm:py-32">
-          <div className="mx-auto max-w-3xl px-5 sm:px-8">
-            <Reveal className="text-center">
-              <Eyebrow>FAQ</Eyebrow>
-              <h2 className="mt-4 font-serif text-4xl font-semibold text-balance sm:text-5xl">
-                Questions families ask
-              </h2>
-            </Reveal>
-            <div className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
-              {faqs.map((f, i) => (
-                <Reveal key={f.q} delay={i * 60}>
-                  <details className="group py-3">
-                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-3 text-lg font-semibold">
-                      {f.q}
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sand text-clay transition group-open:rotate-45">
-                        +
-                      </span>
-                    </summary>
-                    <p className="mt-3 pr-12 leading-relaxed text-muted">
-                      {f.a}
-                    </p>
-                  </details>
-                </Reveal>
+        {/* FAQ */}
+        <section id="faq" className="bg-sand py-16 lg:py-20">
+          <div className={`${WRAP} grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-16`}>
+            <h2 className="type-h2">Questions families ask</h2>
+            <div className="border-t border-ink/20">
+              {faqs.map((f) => (
+                <details key={f.q} className="group border-b border-ink/20">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                    {f.q}
+                    <span className="w-5 shrink-0 text-center text-2xl leading-none font-normal text-ink/70" aria-hidden>
+                      <span className="group-open:hidden">+</span>
+                      <span className="hidden group-open:inline">&minus;</span>
+                    </span>
+                  </summary>
+                  <p className="pr-10 pb-6 text-ink/80">{f.a}</p>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Closing CTA */}
-        <section className="relative isolate overflow-hidden py-28 text-center text-cream sm:py-36">
-          <Image
-            src="/media/photo-album.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="-z-20 object-cover"
-          />
-          <div className="absolute inset-0 -z-10 bg-espresso/80" />
-          <Reveal className="mx-auto max-w-3xl px-5">
-            <h2 className="font-serif text-4xl leading-tight font-semibold text-balance sm:text-6xl">
-              Every family has stories worth keeping.
-            </h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg text-cream/80">
-              Their first call can happen this week. All they have to do is pick
-              up the phone.
-            </p>
-            <div className="mt-10 flex flex-col items-center gap-4">
+        {/* Closing call to action: a plain espresso band */}
+        <section className="bg-espresso py-16 text-cream lg:py-20">
+          <div className={`${WRAP} grid items-end gap-10 lg:grid-cols-2 lg:gap-20`}>
+            <div>
+              <h2 className="type-h2">Every family has stories worth keeping.</h2>
+              <p className="mt-5 max-w-lg text-cream/85">
+                Their first call can happen this week. All they have to do is pick up the phone.
+              </p>
+            </div>
+            <div className="flex flex-col items-start gap-4">
               <PrimaryCta />
-              <p className="-mt-1 text-xs text-cream/80">
+              <p className="-mt-1 max-w-lg text-sm text-cream/85">
                 Monthly: {MONTHLY_TRIAL_DISCLOSURE} {ADULTS_ONLY}
               </p>
               <Link
                 href={GIFT_HREF}
-                className="inline-flex min-h-11 items-center text-sm font-medium text-cream/85 underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center font-semibold text-cream underline underline-offset-4 hover:text-cream/80"
               >
                 Or give the ${YEAR_PASS_PRICE} One-Year Pass
               </Link>
-              <p className="-mt-3 text-xs text-cream/80">One-Year Pass: {ONE_TIME_DISCLOSURE}</p>
+              <p className="-mt-3 text-sm text-cream/85">One-Year Pass: {ONE_TIME_DISCLOSURE}</p>
             </div>
-          </Reveal>
+          </div>
         </section>
       </main>
       <SiteFooter />

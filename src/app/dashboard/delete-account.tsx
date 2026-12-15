@@ -7,7 +7,7 @@ export default function DeleteAccount() {
   const [state, action, pending] = useActionState<DeleteAccountState, FormData>(deleteMyAccount, {});
 
   return (
-    <details className="rounded-2xl border border-ink/15 p-5 sm:p-6">
+    <details className="rounded-xl border border-ink/15 p-5 sm:p-6">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Delete account</summary>
       <div className="mt-4 space-y-4 text-sm leading-relaxed">
         <p>Deleting your account is permanent. It:</p>
@@ -36,12 +36,12 @@ export default function DeleteAccount() {
             spellCheck={false}
             aria-invalid={state.error ? true : undefined}
             aria-describedby={state.error ? "delete-error" : undefined}
-            className="min-h-12 rounded-lg border border-ink/55 bg-cream px-4 text-base"
+            className="min-h-12 rounded-md border border-ink/55 bg-cream px-4 text-base"
           />
           <button
             type="submit"
             disabled={pending}
-            className="min-h-12 rounded-full bg-clay-dark px-5 font-semibold text-white hover:bg-ink disabled:opacity-60"
+            className="min-h-12 rounded-md bg-clay-dark px-5 font-semibold text-white hover:bg-ink disabled:opacity-60"
           >
             {pending ? "Deleting…" : "Delete my account permanently"}
           </button>

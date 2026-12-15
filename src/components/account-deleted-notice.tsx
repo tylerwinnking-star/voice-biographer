@@ -18,7 +18,7 @@ export default function AccountDeletedNotice() {
 
   if (!show) return null;
   return (
-    <div role="status" className="fixed inset-x-4 top-20 z-50 mx-auto max-w-xl rounded-2xl bg-espresso p-5 text-cream shadow-2xl">
+    <div role="status" className="fixed inset-x-4 top-20 z-50 mx-auto max-w-xl rounded-lg bg-espresso p-5 text-cream shadow-lg">
       <p className="font-semibold">Your account has been deleted.</p>
       <p className="mt-1 text-sm text-cream/80">
         Your subscription is cancelled, calls have stopped, and your family&rsquo;s stories and details have been
@@ -27,7 +27,7 @@ export default function AccountDeletedNotice() {
       <button
         type="button"
         onClick={() => setShow(false)}
-        className="mt-3 min-h-11 rounded-full border border-cream/40 px-4 text-sm font-semibold hover:bg-cream/10"
+        className="mt-3 min-h-11 rounded-md border border-cream/50 px-4 text-sm font-semibold hover:bg-cream/10"
       >
         Close
       </button>

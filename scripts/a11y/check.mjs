@@ -120,15 +120,9 @@ try {
     const afterSkip = await page.evaluate(() => document.activeElement?.id);
     check("Skip link moves focus to <main>", afterSkip === "main", afterSkip);
 
-    const pauseHero = page.getByRole("button", { name: "Pause background" });
-    check("Hero has a Pause button", (await pauseHero.count()) === 1);
-    if (await pauseHero.count()) {
-      await pauseHero.click();
-      const pausedNow = await page.evaluate(() => document.querySelector(".hero-bg video")?.paused);
-      check("Hero Pause stops the video", pausedNow === true);
-    }
-    const pauseVideo = page.getByRole("button", { name: "Pause video" });
-    check("Story video has a Pause button", (await pauseVideo.count()) === 1);
+    // The homepage has no video or auto-rotating images (the 2026-12-15 redesign removed them), so nothing needs a Pause button.
+    const moving = await page.evaluate(() => document.querySelectorAll("video, .hero-slide, .reveal").length);
+    check("Homepage has no video, slideshow or scroll reveals", moving === 0, `${moving} found`);
 
     const slider = page.getByRole("slider", { name: "Position in the sample call" });
     await slider.focus();
@@ -157,11 +151,10 @@ try {
     const page = await context.newPage();
     await page.goto(baseUrl + "/", { waitUntil: "networkidle" });
     await page.waitForTimeout(500);
-    const state = await page.evaluate(() => ({
-      heroPaused: document.querySelector(".hero-bg video")?.paused,
-      storyPaused: document.querySelector('video[src="/media/story-moment.mp4"]')?.paused,
-    }));
-    check("Reduce motion: videos don't play", state.heroPaused === true && state.storyPaused === true, JSON.stringify(state));
+    const animated = await page.evaluate(() =>
+      [...document.querySelectorAll("main *")].filter((el) => getComputedStyle(el).animationName !== "none" && parseFloat(getComputedStyle(el).animationDuration) > 0.01).length,
+    );
+    check("Reduce motion: nothing animates", animated === 0, `${animated} animated elements`);
     await context.close();
   }
   console.table(checks);

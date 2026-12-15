@@ -57,14 +57,14 @@ export default function LoginForm() {
             autoComplete="email"
             aria-invalid={state === "error" || undefined}
             aria-describedby={state === "error" ? "login-error" : undefined}
-            className="min-h-12 rounded-lg border border-ink/55 bg-cream px-4 py-3 text-base"
+            className="min-h-12 rounded-md border border-ink/55 bg-cream px-4 py-3 text-base"
             placeholder="you@example.com"
           />
         </label>
         <button
           type="submit"
           disabled={state === "sending"}
-          className="rounded-full bg-clay px-6 py-3 font-semibold text-white transition hover:bg-clay-dark disabled:opacity-60"
+          className="min-h-12 rounded-md bg-clay px-6 py-3 font-semibold text-white hover:bg-clay-dark disabled:opacity-60"
         >
           {state === "sending" ? "Sending…" : "Email me a sign-in link"}
         </button>

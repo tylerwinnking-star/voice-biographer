@@ -49,7 +49,7 @@ export default function PrivacyRequestPage() {
         <p className="mt-5">
           <a
             href={MAILTO}
-            className="inline-flex min-h-12 items-center rounded-full bg-clay px-6 font-semibold text-white no-underline hover:bg-clay-dark"
+            className="inline-flex min-h-12 items-center rounded-md bg-clay px-6 font-semibold text-white no-underline hover:bg-clay-dark"
           >
             Email a privacy request
           </a>

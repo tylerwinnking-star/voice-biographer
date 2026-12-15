@@ -25,7 +25,7 @@ export default function TestCallButton({ parentId, disabled }: { parentId: strin
         type="button"
         onClick={start}
         disabled={state.pending || disabled}
-        className="min-h-11 rounded-full bg-clay px-5 py-2.5 text-sm font-semibold text-white hover:bg-clay-dark disabled:opacity-60"
+        className="min-h-11 rounded-md bg-clay px-5 py-2.5 text-sm font-semibold text-white hover:bg-clay-dark disabled:opacity-60"
       >
         {state.pending ? "Starting call…" : "Test Call Now"}
       </button>

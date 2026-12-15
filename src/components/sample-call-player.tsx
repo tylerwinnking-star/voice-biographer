@@ -86,13 +86,13 @@ export default function SampleCallPlayer() {
   const active = SEGMENTS.reduce((acc, s, i) => (time >= s.start ? i : acc), 0);
 
   return (
-    <div className="flex h-full flex-col rounded-3xl bg-espresso p-6 text-cream shadow-2xl shadow-espresso/20 sm:p-8">
+    <div className="flex flex-col rounded-lg bg-espresso p-6 text-cream sm:p-8">
       <audio ref={audio} src={AUDIO_SRC} preload="metadata" />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="text-xs font-semibold uppercase tracking-widest text-ember">
+        <p className="text-[0.9375rem] font-semibold text-cream">
           Sample call · Week 6
         </p>
-        <p className="text-xs text-cream/70">Voices recreated for this demo</p>
+        <p className="text-sm text-cream/75">Voices recreated for this demo</p>
       </div>
 
       <div className="mt-6 flex items-center gap-5">
@@ -100,7 +100,7 @@ export default function SampleCallPlayer() {
           type="button"
           onClick={toggle}
           aria-label={playing ? "Pause sample call" : "Play sample call"}
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-clay text-white shadow-lg shadow-clay/30 transition hover:scale-105 hover:bg-ember active:scale-95"
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-cream text-espresso hover:bg-white"
         >
           {playing ? (
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -130,7 +130,7 @@ export default function SampleCallPlayer() {
             aria-valuemax={Math.round(duration)}
             aria-valuenow={Math.round(time)}
             aria-valuetext={`${fmt(time)} of ${fmt(duration)}`}
-            className="flex h-14 w-full cursor-pointer items-center gap-[3px] rounded-md"
+            className="flex h-12 w-full cursor-pointer items-center gap-[3px] rounded-md"
             onKeyDown={onSeekKey}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
@@ -143,14 +143,8 @@ export default function SampleCallPlayer() {
                 <span
                   key={i}
                   aria-hidden
-                  className={`flex-1 rounded-full transition-[background-color,transform] duration-300 ${played ? "bg-ember" : "bg-cream/45"}`}
-                  style={{
-                    height: `${h}%`,
-                    transform:
-                      playing && played && i / BARS.length > progress - 0.05
-                        ? "scaleY(1.15)"
-                        : undefined,
-                  }}
+                  className={`flex-1 rounded-[1px] ${played ? "bg-cream" : "bg-cream/45"}`}
+                  style={{ height: `${h}%` }}
                 />
               );
             })}
@@ -166,18 +160,18 @@ export default function SampleCallPlayer() {
         {announcement}
       </p>
 
-      <h3 className="mt-6 border-t border-cream/15 pt-5 text-xs font-semibold uppercase tracking-widest text-cream/80">
+      <h3 className="mt-6 border-t border-cream/15 pt-5 text-[0.9375rem] font-semibold text-cream">
         Transcript
       </h3>
-      <ol className="mt-3 flex-1 space-y-3" aria-label="Sample call transcript">
+      <ol className="mt-3 space-y-3" aria-label="Sample call transcript">
         {SEGMENTS.map((s, i) => (
           <li
             key={i}
             aria-current={i === active && (playing || time > 0) ? "true" : undefined}
-            className={`text-sm leading-relaxed transition-opacity duration-500 ${i === active && (playing || time > 0) ? "opacity-100" : "opacity-80"}`}
+            className={`text-[0.9375rem] leading-relaxed ${i === active && (playing || time > 0) ? "text-cream" : "text-cream/80"}`}
           >
             <span
-              className={`mr-2 text-xs font-semibold uppercase tracking-wider ${s.who === "Biographer" ? "text-ember" : "text-cream/70"}`}
+              className={`mr-2 font-semibold ${s.who === "Biographer" ? "text-ember" : "text-cream"}`}
             >
               {s.who}
             </span>

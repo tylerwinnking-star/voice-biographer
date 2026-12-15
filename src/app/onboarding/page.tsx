@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: `Set up your first call | ${BRAND}` }
 export default function OnboardingPage() {
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 justify-center px-4 py-10 sm:px-6 sm:py-16">
-      <div className="w-full max-w-2xl min-w-0 rounded-2xl bg-sand p-5 sm:p-10">
+      <div className="w-full max-w-2xl min-w-0 rounded-xl bg-sand p-5 sm:p-10">
         <Suspense fallback={<p className="text-muted">Loading…</p>}>
           <OnboardingContent />
         </Suspense>

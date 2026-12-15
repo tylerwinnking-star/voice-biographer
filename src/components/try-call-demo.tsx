@@ -178,7 +178,7 @@ export default function TryCallDemo() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-8 rounded-3xl bg-cream p-6 shadow-xl shadow-espresso/5 ring-1 ring-ink/5 sm:p-10 lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid gap-8 border-t border-ink/20 pt-10 lg:grid-cols-[1fr_1.3fr] lg:gap-12">
         <div>
           <label className="block text-sm font-semibold" htmlFor="demo-name">
             Your parent&rsquo;s first name{" "}
@@ -191,7 +191,7 @@ export default function TryCallDemo() {
             placeholder="Margaret"
             maxLength={30}
             autoComplete="off"
-            className="mt-2 w-full rounded-xl border border-ink/55 bg-white px-4 py-3 text-lg"
+            className="mt-2 w-full rounded-md border border-ink/55 bg-white px-4 py-3 text-lg"
           />
           <p id="demo-topic-label" className="mt-6 text-sm font-semibold">
             Pick a story to start with
@@ -207,24 +207,24 @@ export default function TryCallDemo() {
                 type="button"
                 onClick={() => choose(t)}
                 aria-pressed={topic?.id === t.id}
-                className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium transition ${
+                className={`min-h-11 rounded-md border px-4 py-2 text-[0.9375rem] font-medium ${
                   topic?.id === t.id
-                    ? "bg-clay text-white shadow-md shadow-clay/25"
-                    : "bg-sand text-ink hover:bg-dune"
+                    ? "border-ink bg-ink text-cream"
+                    : "border-ink/55 bg-white text-ink hover:bg-cream"
                 }`}
               >
                 {t.label}
               </button>
             ))}
           </div>
-          <p className="mt-6 text-sm leading-relaxed text-muted">
+          <p className="mt-6 text-[0.9375rem] leading-relaxed text-muted">
             One question at a time, never rushed. Want to hear it for real? Get
             a free 3-minute preview call below.
           </p>
         </div>
 
         <div
-          className="min-h-80 rounded-2xl bg-sand/70 p-5 sm:p-6"
+          className="min-h-80 rounded-lg border border-ink/15 bg-white p-5 sm:p-6"
           aria-live="polite"
         >
           {!topic ? (
@@ -236,7 +236,7 @@ export default function TryCallDemo() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
-                className="text-clay"
+                className="text-ink/60"
               >
                 <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
               </svg>
@@ -250,9 +250,9 @@ export default function TryCallDemo() {
                 l.who === "biographer" ? (
                   <li
                     key={`${topic.id}-${i}`}
-                    className="rise max-w-[90%] self-start rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-[0.95rem] leading-relaxed shadow-sm"
+                    className="max-w-[90%] self-start rounded-lg bg-cream px-4 py-3 text-[0.95rem] leading-relaxed"
                   >
-                    <span className="mb-1 block text-[0.7rem] font-semibold uppercase tracking-wider text-clay">
+                    <span className="mb-1 block text-sm font-semibold text-sage">
                       Biographer
                     </span>
                     {l.text}
@@ -260,17 +260,15 @@ export default function TryCallDemo() {
                 ) : (
                   <li
                     key={`${topic.id}-${i}`}
-                    className="rise self-end px-2 text-sm text-muted italic"
+                    className="self-end px-2 text-[0.9375rem] text-muted"
                   >
                     {l.text}
                   </li>
                 ),
               )}
               {shown < lines.length && (
-                <li className="flex gap-1 self-start px-2 py-1" aria-hidden>
-                  <span className="typing-dot h-2 w-2 rounded-full bg-clay" />
-                  <span className="typing-dot h-2 w-2 rounded-full bg-clay [animation-delay:0.2s]" />
-                  <span className="typing-dot h-2 w-2 rounded-full bg-clay [animation-delay:0.4s]" />
+                <li className="self-start px-2 text-lg leading-none text-muted" aria-hidden>
+                  &hellip;
                 </li>
               )}
             </ol>
@@ -279,12 +277,12 @@ export default function TryCallDemo() {
       </div>
 
       {/* Free 3-minute preview call (hard cutoff enforced server-side: DEMO_CALL_MAX_SECONDS = 180) */}
-      <div className="grid gap-6 rounded-3xl bg-cream p-6 ring-1 ring-ink/5 sm:p-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+      <div className="grid gap-8 border-t border-ink/20 pt-10 lg:grid-cols-[1fr_1.3fr] lg:gap-12">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-clay">
+          <p className="text-[0.9375rem] font-semibold text-sage">
             Free 3-minute preview call
           </p>
-          <h3 className="mt-2 font-serif text-2xl font-semibold text-balance sm:text-3xl">
+          <h3 className="type-h3 mt-2">
             Hear the biographer on a real phone call.
           </h3>
           <p className="mt-2 leading-relaxed text-muted">
@@ -296,7 +294,7 @@ export default function TryCallDemo() {
         </div>
         <div>
           {call.state === "calling" ? (
-            <p role="status" className="rounded-2xl bg-sand/70 p-5 leading-relaxed">
+            <p role="status" className="rounded-lg border border-ink/15 bg-white p-5 leading-relaxed">
               <strong>Calling now.</strong> Your phone should ring in a few
               seconds. The preview ends on its own after 3 minutes.
             </p>
@@ -320,7 +318,7 @@ export default function TryCallDemo() {
                     readOnly={accountEmail !== null}
                     placeholder="you@example.com"
                     maxLength={254}
-                    className="min-h-12 w-full min-w-0 rounded-xl border border-ink/55 bg-white px-4 text-lg text-ink read-only:bg-sand/60 read-only:text-muted"
+                    className="min-h-12 w-full min-w-0 rounded-md border border-ink/55 bg-white px-4 text-lg text-ink read-only:bg-sand/60 read-only:text-muted"
                   />
                 </div>
                 <div className="flex min-w-0 flex-col gap-1.5">
@@ -335,7 +333,7 @@ export default function TryCallDemo() {
                     invalid={errorField === "phone"}
                     value={phone}
                     onValueChange={setPhone}
-                    className="min-w-0 rounded-xl border-ink/55 bg-white"
+                    className="min-w-0 border-ink/55 bg-white"
                     inputClassName="text-lg"
                   />
                   <p id="demo-phone-hint" className="text-xs text-muted">
@@ -374,7 +372,7 @@ export default function TryCallDemo() {
               <button
                 type="submit"
                 disabled={call.state === "pending" || (turnstileOn && !botToken)}
-                className="min-h-12 rounded-full bg-clay px-6 font-semibold text-white shadow-md shadow-clay/25 transition hover:bg-clay-dark disabled:opacity-60"
+                className="min-h-12 rounded-md bg-clay px-6 font-semibold text-white hover:bg-clay-dark disabled:opacity-60"
               >
                 {call.state === "pending"
                   ? "Starting call…"
@@ -395,20 +393,20 @@ export default function TryCallDemo() {
         </div>
 
         {(scriptDone || call.state === "calling") && (
-          <div className="rise rounded-2xl bg-espresso p-5 text-cream sm:p-6 lg:col-span-2">
+          <div className="rounded-lg bg-espresso p-6 text-cream sm:p-8 lg:col-span-2">
             <p className="font-serif text-xl leading-snug">
               Loved how it sounds? Keep their stories coming every week.
             </p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/checkout?plan=monthly"
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-clay px-6 font-semibold text-white hover:bg-ember"
+                className="inline-flex min-h-12 items-center justify-center rounded-md bg-clay px-6 font-semibold text-white hover:bg-clay-dark"
               >
                 Start Monthly ($23/mo)
               </Link>
               <Link
                 href="/checkout?plan=gift_annual"
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-cream/40 px-6 font-semibold hover:bg-cream/10"
+                className="inline-flex min-h-12 items-center justify-center rounded-md border border-cream/50 px-6 font-semibold hover:bg-cream/10"
               >
                 Get the $219 One-Year Pass
               </Link>

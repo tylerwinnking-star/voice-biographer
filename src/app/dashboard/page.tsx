@@ -108,7 +108,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ billing?: s
         Your family&rsquo;s storytellers
       </h1>
       {!access.allowed && (
-        <p role="status" className="mt-4 rounded-xl bg-sand p-4 text-sm leading-relaxed">
+        <p role="status" className="mt-4 rounded-lg bg-sand p-4 text-sm leading-relaxed">
           <strong>Calls are paused.</strong> {access.reason}{" "}
           <Link href="#billing" className="font-semibold text-clay underline underline-offset-2">
             See plan and billing
@@ -127,7 +127,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ billing?: s
           />
         ))}
       </div>
-      <details className="mt-10 rounded-2xl bg-sand p-5 sm:p-6">
+      <details className="mt-10 rounded-xl bg-sand p-5 sm:p-6">
         <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
           + Add another storyteller
         </summary>
@@ -197,7 +197,7 @@ function Billing({
   }
 
   return (
-    <section id="billing" aria-labelledby="billing-heading" className="mt-10 scroll-mt-6 rounded-2xl bg-sand p-5 sm:p-6">
+    <section id="billing" aria-labelledby="billing-heading" className="mt-10 scroll-mt-6 rounded-xl bg-sand p-5 sm:p-6">
       <h2 id="billing-heading" className="font-serif text-2xl font-semibold">
         Plan and billing
       </h2>
@@ -216,7 +216,7 @@ function Billing({
           <form action="/api/billing/portal" method="post">
             <button
               type="submit"
-              className="min-h-11 rounded-full border-2 border-clay px-5 font-semibold text-clay-dark hover:bg-clay hover:text-white"
+              className="min-h-11 rounded-md border-2 border-clay px-5 font-semibold text-clay-dark hover:bg-clay hover:text-white"
             >
               Manage billing or cancel
             </button>
@@ -260,7 +260,7 @@ function ParentCard({
     (c) => c.status === "scheduled" || c.status === "in_progress",
   );
   return (
-    <section className="rounded-2xl bg-sand p-5 sm:p-8">
+    <section className="rounded-xl bg-sand p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-semibold">{parent.name}</h2>
@@ -289,7 +289,7 @@ function ParentCard({
         )}
       </div>
 
-      <details className="mt-6 rounded-xl bg-cream/60 p-4 sm:p-5">
+      <details className="mt-6 rounded-lg bg-cream/60 p-4 sm:p-5">
         <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">
           Edit details &amp; topics
         </summary>
@@ -298,7 +298,7 @@ function ParentCard({
         </div>
       </details>
 
-      <h3 className="mt-8 text-sm font-semibold uppercase tracking-widest text-muted">
+      <h3 className="mt-8 text-[0.9375rem] font-semibold text-muted">
         Recent calls
       </h3>
       {calls.length === 0 ? (

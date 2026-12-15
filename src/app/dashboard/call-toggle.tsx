@@ -80,7 +80,7 @@ export default function CallToggle({
             <button
               type="submit"
               disabled={pending}
-              className="min-h-11 rounded-full border-2 border-clay px-4 font-semibold text-clay-dark hover:bg-clay hover:text-white disabled:opacity-60"
+              className="min-h-11 rounded-md border-2 border-clay px-4 font-semibold text-clay-dark hover:bg-clay hover:text-white disabled:opacity-60"
             >
               {pending ? "Saving…" : on ? "Pause weekly calls" : "Resume weekly calls"}
             </button>

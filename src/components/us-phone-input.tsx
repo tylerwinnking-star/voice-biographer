@@ -49,7 +49,7 @@ export default function UsPhoneInput({
 
   return (
     <div
-      className={`flex min-h-12 items-stretch overflow-hidden rounded-lg border border-ink/55 bg-cream focus-within:border-clay focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-clay ${className}`}
+      className={`flex min-h-12 items-stretch overflow-hidden rounded-md border border-ink/55 bg-cream focus-within:border-clay focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-clay ${className}`}
     >
       <span
         className="flex shrink-0 items-center gap-1.5 border-r border-ink/10 px-3 text-base text-muted select-none"

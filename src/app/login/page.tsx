@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: `Sign in | ${BRAND}` };
 export default function LoginPage() {
   return (
     <main id="main" tabIndex={-1} className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-20">
-      <div className="w-full max-w-md rounded-2xl bg-sand p-6 sm:p-10">
+      <div className="w-full max-w-md rounded-xl bg-sand p-6 sm:p-10">
         <Link
           href="/"
           className="inline-flex min-h-11 items-center font-serif text-lg font-semibold"
