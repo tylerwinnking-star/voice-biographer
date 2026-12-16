@@ -81,10 +81,6 @@ const pairs = [
   ["Monthly label: clay-dark on white", c["clay-dark"], c.white, 4.5],
   ["Step numbers (large): clay-dark on cream", c["clay-dark"], c.cream, 3],
   ["Photo band caption: cream on espresso", c.cream, c.espresso, 4.5],
-  ["Pause button: white on espresso/85 over a light photo", c.white, over(c.espresso, 0.85, c.white), 4.5],
-  ["Hero text: cream/85 on the lightest part of the hero (#3b2a1f)", over(c.cream, 0.85, "#3b2a1f"), "#3b2a1f", 4.5],
-  ["Hero link and headline: cream on #3b2a1f", c.cream, "#3b2a1f", 4.5],
-  ["Facts row: cream/85 on espresso", over(c.cream, 0.85, c.espresso), c.espresso, 4.5],
   ["Step labels: sage on cream", c.sage, c.cream, 4.5],
   // Pull-quote over the family photo. Worst case everywhere: a pure-white photo pixel under the overlay, then the
   // light grain (cream at up to 7%) on top. The quote is large text (36px+), so it needs 3:1; the caption needs 4.5:1.
@@ -94,13 +90,14 @@ const pairs = [
   ["Phones, caption (cream/85): overlay 0.78 over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.78, c.white))), over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 4.5],
   ["Phones, quote (large): overlay 0.86 at the top + glow + grain", c.cream, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.86, c.white))), 3],
   ["Phones, quote (large): overlay 0.78 at the bottom + grain", c.cream, over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 3],
-  // Hero over the family photo. Worst case: a pure-white photo pixel. Text rows sit under the side overlay (0.6 at its
-  // lightest, the right edge) plus a 0.4 band, so at least 1 - 0.4 x 0.4 = 0.76; phones are at least 0.78.
-  ["Hero small text (cream/85) at the right edge: 0.6 + 0.4 band over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.4, over(c.espresso, 0.6, c.white)))), over(c.cream, 0.07, over(c.espresso, 0.4, over(c.espresso, 0.6, c.white))), 4.5],
-  ["Hero link (cream) at the right edge: 0.6 + 0.4 band over white + grain", c.cream, over(c.cream, 0.07, over(c.espresso, 0.4, over(c.espresso, 0.6, c.white))), 4.5],
-  ["Hero headline top left: 0.86 + 0.4 band + window glow over white + grain", c.cream, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.4, over(c.espresso, 0.86, c.white)))), 4.5],
-  ["Hero on phones, small text at the top: 0.9 + full window glow over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.9, c.white)))), over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.9, c.white))), 4.5],
-  ["Hero on phones, facts at the bottom: 0.8 over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.8, c.white))), over(c.cream, 0.07, over(c.espresso, 0.8, c.white)), 4.5],
+  // Hero over the family photo, with the pull quote's overlay (phones 0.86 to 0.78; wider 0.86 / 0.82 / 0.6) and no
+  // video. A flat worst case (pure white under 0.6) would understate it, so these are the LIGHTEST real background
+  // pixels behind each item, measured at 320 to 1440px by scripts/a11y/hero-contrast.mjs. Rerun that after changing
+  // the hero photo, crop or overlay, and update these colours.
+  ["Hero headline (large) on its lightest measured pixel", c.cream, "#6b6562", 3],
+  ["Hero paragraph (cream/85) on its lightest measured pixel", over(c.cream, 0.85, "#5c5956"), "#5c5956", 4.5],
+  ["Hero 'Hear a sample call' link on its lightest measured pixel", c.cream, "#66655c", 4.5],
+  ["Hero facts (cream/85) on the lightest measured pixel of any fact", over(c.cream, 0.85, "#4e4741"), "#4e4741", 4.5],
   ["Nav (ink on cream) above the hero: unchanged solid cream bar", c.ink, c.cream, 4.5],
   ["Closing band: cream/85 on its lightest corner (#2a1d16 + glow + grain)", over(c.cream, 0.85, over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16"))), over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16")), 4.5],
 ];

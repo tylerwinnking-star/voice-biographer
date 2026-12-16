@@ -3,7 +3,6 @@ import Link from "next/link";
 import SiteNav from "@/components/site-nav";
 import SiteFooter from "@/components/site-footer";
 import Reveal from "@/components/reveal";
-import HeroVideo from "@/components/hero-video";
 import StorySteps from "@/components/story-steps";
 import { ArrowDownRight, ArrowUpLeft, HandNote, HandUnderline } from "@/components/hand-drawn";
 import SampleCallPlayer from "@/components/sample-call-player";
@@ -219,13 +218,12 @@ export default function Home() {
       <SiteNav />
       <AccountDeletedNotice />
       <main id="main" tabIndex={-1} className="flex-1">
-        {/* Hero: espresso, one plain headline, then one real subject (the video) in warm window light. */}
+        {/* Hero: one plain headline over the family-table photo, with open space below the buttons so the family shows
+            through, then four facts. */}
         <section data-theme="dark" className="grain-dark overflow-hidden bg-espresso pt-16 text-cream lg:pt-24">
-          {/* Backdrop: the family-table photo, decorative, under the same espresso treatment as the pull quote (window
-              light from the top left, faint grain). Phones: 0.9 to 0.8 top to bottom (a little darker than the pull quote, so the paragraph passes AA even
-              under the window glow). Wider screens: 0.86 on the left
-              easing to 0.6 on the right, plus a 0.4 band behind the text rows (top and bottom), so all text sits on at
-              least 0.76; between the rows the video covers the photo. Static: no motion. */}
+          {/* Backdrop: the family-table photo, decorative and static, with exactly the pull quote's treatment: espresso
+              overlay (phones 0.86 to 0.78 top to bottom; wider screens 0.86 on the left, 0.82 in the middle, 0.6 on the
+              right), window light from the top left, faint grain. */}
           <div className="window-light absolute inset-0 -z-10 overflow-hidden" aria-hidden>
             <Image
               src="/media/family-table.jpg"
@@ -235,8 +233,7 @@ export default function Home() {
               quality={70}
               className="object-cover object-[62%_30%]"
             />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.9)_0%,rgba(30,22,18,0.8)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.82)_50%,rgba(30,22,18,0.6)_100%)]" />
-            <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(30,22,18,0.4)_0%,rgba(30,22,18,0.4)_46%,rgba(30,22,18,0)_54%,rgba(30,22,18,0)_70%,rgba(30,22,18,0.4)_80%,rgba(30,22,18,0.4)_100%)] md:block" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.78)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.82)_50%,rgba(30,22,18,0.6)_100%)]" />
           </div>
           <div className={WRAP}>
             <div className="hero-in">
@@ -261,9 +258,8 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="relative mt-12 aspect-[4/3] overflow-hidden rounded-lg sm:aspect-[16/9] lg:mt-16 lg:aspect-[2/1]">
-              <HeroVideo />
-            </div>
+            {/* Open space (about the height the video used) so the family in the photo shows through. Nothing in it. */}
+            <div className="mt-12 aspect-[4/3] sm:aspect-[16/9] lg:mt-16 lg:aspect-[2/1]" aria-hidden />
             <ul className="grid py-8 text-cream/85 sm:grid-cols-2 lg:grid-cols-4 lg:py-10">
               {facts.map((f) => (
                 <li

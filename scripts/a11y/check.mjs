@@ -120,13 +120,9 @@ try {
     const afterSkip = await page.evaluate(() => document.activeElement?.id);
     check("Skip link moves focus to <main>", afterSkip === "main", afterSkip);
 
-    const pauseHero = page.getByRole("button", { name: "Pause video" });
-    check("Hero video has a Pause button", (await pauseHero.count()) === 1);
-    if (await pauseHero.count()) {
-      await pauseHero.click();
-      const pausedNow = await page.evaluate(() => document.querySelector(".hero-bg video")?.paused);
-      check("Hero Pause stops the video", pausedNow === true, String(pausedNow));
-    }
+    // The hero is a still photo now; no video plays anywhere on the homepage.
+    const videos = await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
+    check("No video plays on the homepage", videos === 0, `${videos} playing`);
 
     const slider = page.getByRole("slider", { name: "Position in the sample call" });
     await slider.focus();
@@ -154,10 +150,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(baseUrl + "/", { waitUntil: "networkidle" });
-    await page.waitForTimeout(500);
-    await page.waitForTimeout(500);
-    const heroVideoPaused = await page.evaluate(() => document.querySelector(".hero-bg video")?.paused);
-    check("Reduce motion: hero video doesn't play", heroVideoPaused === true, String(heroVideoPaused));
+    await page.waitForTimeout(1000);
     const animated = await page.evaluate(() =>
       [...document.querySelectorAll("main *")].filter((el) => getComputedStyle(el).animationName !== "none" && parseFloat(getComputedStyle(el).animationDuration) > 0.01).length,
     );
