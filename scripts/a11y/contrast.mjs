@@ -94,6 +94,14 @@ const pairs = [
   ["Phones, caption (cream/85): overlay 0.78 over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.78, c.white))), over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 4.5],
   ["Phones, quote (large): overlay 0.86 at the top + glow + grain", c.cream, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.86, c.white))), 3],
   ["Phones, quote (large): overlay 0.78 at the bottom + grain", c.cream, over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 3],
+  // Hero over the family photo. Worst case: a pure-white photo pixel. Text rows sit under the side overlay (0.6 at its
+  // lightest, the right edge) plus a 0.4 band, so at least 1 - 0.4 x 0.4 = 0.76; phones are at least 0.78.
+  ["Hero small text (cream/85) at the right edge: 0.6 + 0.4 band over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.4, over(c.espresso, 0.6, c.white)))), over(c.cream, 0.07, over(c.espresso, 0.4, over(c.espresso, 0.6, c.white))), 4.5],
+  ["Hero link (cream) at the right edge: 0.6 + 0.4 band over white + grain", c.cream, over(c.cream, 0.07, over(c.espresso, 0.4, over(c.espresso, 0.6, c.white))), 4.5],
+  ["Hero headline top left: 0.86 + 0.4 band + window glow over white + grain", c.cream, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.4, over(c.espresso, 0.86, c.white)))), 4.5],
+  ["Hero on phones, small text at the top: 0.9 + full window glow over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.9, c.white)))), over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.9, c.white))), 4.5],
+  ["Hero on phones, facts at the bottom: 0.8 over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.8, c.white))), over(c.cream, 0.07, over(c.espresso, 0.8, c.white)), 4.5],
+  ["Nav (ink on cream) above the hero: unchanged solid cream bar", c.ink, c.cream, 4.5],
   ["Closing band: cream/85 on its lightest corner (#2a1d16 + glow + grain)", over(c.cream, 0.85, over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16"))), over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16")), 4.5],
 ];
 

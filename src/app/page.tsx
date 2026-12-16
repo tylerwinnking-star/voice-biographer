@@ -220,10 +220,24 @@ export default function Home() {
       <AccountDeletedNotice />
       <main id="main" tabIndex={-1} className="flex-1">
         {/* Hero: espresso, one plain headline, then one real subject (the video) in warm window light. */}
-        <section
-          data-theme="dark"
-          className="bg-espresso bg-[radial-gradient(ellipse_70%_60%_at_55%_70%,#3b2a1f_0%,#1e1612_70%)] pt-16 text-cream lg:pt-24"
-        >
+        <section data-theme="dark" className="grain-dark overflow-hidden bg-espresso pt-16 text-cream lg:pt-24">
+          {/* Backdrop: the family-table photo, decorative, under the same espresso treatment as the pull quote (window
+              light from the top left, faint grain). Phones: 0.9 to 0.8 top to bottom (a little darker than the pull quote, so the paragraph passes AA even
+              under the window glow). Wider screens: 0.86 on the left
+              easing to 0.6 on the right, plus a 0.4 band behind the text rows (top and bottom), so all text sits on at
+              least 0.76; between the rows the video covers the photo. Static: no motion. */}
+          <div className="window-light absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+            <Image
+              src="/media/family-table.jpg"
+              alt=""
+              fill
+              sizes="100vw"
+              quality={70}
+              className="object-cover object-[62%_30%]"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.9)_0%,rgba(30,22,18,0.8)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.82)_50%,rgba(30,22,18,0.6)_100%)]" />
+            <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(30,22,18,0.4)_0%,rgba(30,22,18,0.4)_46%,rgba(30,22,18,0)_54%,rgba(30,22,18,0)_70%,rgba(30,22,18,0.4)_80%,rgba(30,22,18,0.4)_100%)] md:block" />
+          </div>
           <div className={WRAP}>
             <div className="hero-in">
               <h1 className="type-hero max-w-5xl">
