@@ -39,6 +39,11 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/consumer-health-privacy" className="inline-flex min-h-11 items-center hover:text-cream">
+                Consumer health data privacy
+              </Link>
+            </li>
+            <li>
               <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-cream">
                 Terms of service
               </Link>
