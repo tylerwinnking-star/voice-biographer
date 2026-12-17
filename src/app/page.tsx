@@ -238,13 +238,19 @@ export default function Home() {
           </div>
           <div className={WRAP}>
             <div className="hero-in text-glow">
-              <h1 className="type-hero max-w-5xl">
-                We call your parent. They tell their story. You{" "}
-                <span className="relative inline-block whitespace-nowrap">
-                  keep it
-                  <HandUnderline className="absolute -bottom-1.5 left-0 h-3 w-full text-clay md:-bottom-2.5 md:h-4" />
+              {/* Three stacked lines, one sentence each. The spaces between the lines keep the heading reading as one
+                  sentence run ("We call your parent. They tell their story. You keep it."). */}
+              <h1 className="type-hero max-w-5xl [text-wrap:normal]">
+                <span className="block">We call your parent.</span>{" "}
+                <span className="block sm:whitespace-nowrap">They tell their story.</span>{" "}
+                <span className="block">
+                  You{" "}
+                  <span className="relative inline-block whitespace-nowrap">
+                    keep it
+                    <HandUnderline className="absolute -bottom-1.5 left-0 h-3 w-full text-clay md:-bottom-2.5 md:h-4" />
+                  </span>
+                  .
                 </span>
-                .
               </h1>
               <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <p className="max-w-xl text-cream/85 [text-shadow:0_1px_2px_rgba(30,22,18,0.8),0_0_14px_rgba(30,22,18,0.7)] md:text-xl md:leading-relaxed">
