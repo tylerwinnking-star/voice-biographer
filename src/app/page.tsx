@@ -221,9 +221,10 @@ export default function Home() {
         {/* Hero: one plain headline over the family-table photo, with open space below the buttons so the family shows
             through, then four facts. */}
         <section data-theme="dark" className="grain-dark overflow-hidden bg-espresso pt-16 text-cream lg:pt-24">
-          {/* Backdrop: the family-table photo, decorative and static, with the pull quote's treatment but about 12%
-              lighter: espresso overlay (phones 0.76 to 0.69 top to bottom; wider screens 0.76 on the left, 0.72 in the
-              middle, 0.53 on the right), window light from the top left, faint grain. */}
+          {/* Backdrop: the family-table photo, decorative and static, with the pull quote's treatment but about 25%
+              lighter: espresso overlay (phones 0.65 to 0.59 top to bottom; wider screens 0.65 on the left, 0.61 in the
+              middle, 0.45 on the right), window light from the top left, faint grain. The text block below adds a soft
+              glow behind itself (.text-glow) so the small text stays readable. */}
           <div className="window-light absolute inset-0 -z-10 overflow-hidden" aria-hidden>
             <Image
               src="/media/family-table.jpg"
@@ -233,10 +234,10 @@ export default function Home() {
               quality={70}
               className="object-cover object-[62%_30%]"
             />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.76)_0%,rgba(30,22,18,0.69)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.76)_0%,rgba(30,22,18,0.72)_50%,rgba(30,22,18,0.53)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.65)_0%,rgba(30,22,18,0.59)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.65)_0%,rgba(30,22,18,0.61)_50%,rgba(30,22,18,0.45)_100%)]" />
           </div>
           <div className={WRAP}>
-            <div className="hero-in">
+            <div className="hero-in text-glow">
               <h1 className="type-hero max-w-5xl">
                 We call your parent. They tell their story. You{" "}
                 <span className="relative inline-block whitespace-nowrap">

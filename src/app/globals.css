@@ -167,6 +167,23 @@ main:focus {
   }
 }
 
+/* A soft, feathered darkening right behind a block of text on a photo (the hero headline and paragraph), so the
+   photo around it can stay bright. It follows the block at every width; no hard edges, not a full-width band. */
+.text-glow {
+  position: relative;
+  isolation: isolate;
+}
+.text-glow::before {
+  content: "";
+  position: absolute;
+  inset: -2rem -2.5rem;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 3rem;
+  background: rgba(30, 22, 18, 0.35);
+  filter: blur(36px); /* feathered edges, but the corners of the text block stay covered */
+}
+
 /* Hero text: a short fade on load. */
 @keyframes hero-in {
   from {

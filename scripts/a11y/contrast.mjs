@@ -90,14 +90,15 @@ const pairs = [
   ["Phones, caption (cream/85): overlay 0.78 over white + grain", over(c.cream, 0.85, over(c.cream, 0.07, over(c.espresso, 0.78, c.white))), over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 4.5],
   ["Phones, quote (large): overlay 0.86 at the top + glow + grain", c.cream, over(c.cream, 0.07, over("#ffd4a0", 0.24, over(c.espresso, 0.86, c.white))), 3],
   ["Phones, quote (large): overlay 0.78 at the bottom + grain", c.cream, over(c.cream, 0.07, over(c.espresso, 0.78, c.white)), 3],
-  // Hero over the family photo, overlay about 12% lighter than the pull quote's (phones 0.76 to 0.69; wider 0.76 /
-  // 0.72 / 0.53), no video. These are the LIGHTEST real background pixels behind each line of text, measured at 320
-  // to 1440px by scripts/a11y/hero-contrast.mjs, including the subtle dark text shadow on the paragraph and the
-  // sample-call link. Rerun that after changing the hero photo, crop, overlay or shadow, and update these colours.
-  ["Hero headline (large) on its lightest measured pixel", c.cream, "#7a7571", 3],
-  ["Hero paragraph (cream/85, with shadow) on its lightest measured pixel", over(c.cream, 0.85, "#646460"), "#646460", 4.5],
-  ["Hero 'Hear a sample call' link (with shadow) on its lightest measured pixel", c.cream, "#6c6c65", 4.5],
-  ["Hero facts (cream/85) on the lightest measured pixel of any fact", over(c.cream, 0.85, "#58504a"), "#58504a", 4.5],
+  // Hero over the family photo, overlay about 25% lighter than the pull quote's (phones 0.65 to 0.59; wider 0.65 /
+  // 0.61 / 0.45), no video, with a soft blurred glow behind the headline-and-paragraph block (.text-glow). These are
+  // the LIGHTEST real background pixels behind each line of text, measured at 320 to 1440px by
+  // scripts/a11y/hero-contrast.mjs (including the glow and the text shadow on the paragraph and sample-call link).
+  // Rerun that after changing the hero photo, crop, overlay, glow or shadow, and update these colours.
+  ["Hero headline (large) on its lightest measured pixel", c.cream, "#6b6761", 3],
+  ["Hero paragraph (cream/85) on its lightest measured pixel", over(c.cream, 0.85, "#5b534a"), "#5b534a", 4.5],
+  ["Hero 'Hear a sample call' link on its lightest measured pixel", c.cream, "#5c5b53", 4.5],
+  ["Hero facts (cream/85) on the lightest measured pixel of any fact", over(c.cream, 0.85, "#645c54"), "#645c54", 4.5],
   ["Nav (ink on cream) above the hero: unchanged solid cream bar", c.ink, c.cream, 4.5],
   ["Closing band: cream/85 on its lightest corner (#2a1d16 + glow + grain)", over(c.cream, 0.85, over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16"))), over(c.cream, 0.07, over("#ffd4a0", 0.1, "#2a1d16")), 4.5],
 ];
