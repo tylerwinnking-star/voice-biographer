@@ -1,6 +1,7 @@
 // Contrast of the hero text against the real photo behind it (the family-table backdrop), not a flat colour.
 // For each piece of hero text it hides the text, screenshots exactly the area the words cover, and compares the text
-// colour with the LIGHTEST pixel in that area (the worst case), at six screen widths.
+// colour with the LIGHTEST pixel in that area (the worst case), at six screen widths. Any text shadow stays drawn,
+// since it's part of the background right around the letters.
 //
 //   npm run build && npx next start -p 3260     (in another terminal)
 //   node scripts/a11y/hero-contrast.mjs http://localhost:3260
@@ -36,15 +37,18 @@ try {
         ["sample link", [...sec.querySelectorAll("a")].find((a) => a.textContent.includes("Hear a sample call")), 1, false],
         ...[...sec.querySelectorAll("ul li")].map((li, i) => [`fact ${i + 1}`, li, 0.85, false]),
       ];
-      const out = items.map(([name, el, alpha, large]) => {
+      // One box per line of text, covering only the words on that line (not padding, divider lines, or the blank
+      // space after a short last line).
+      const out = items.flatMap(([name, el, alpha, large]) => {
         const range = document.createRange();
         range.selectNodeContents(el);
-        const r = range.getBoundingClientRect(); // the words only, not padding or divider lines
-        return { name, alpha, large, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
+        return [...range.getClientRects()]
+          .filter((r) => r.width > 2 && r.height > 2)
+          .map((r) => ({ name, alpha, large, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }));
       });
       const st = document.createElement("style");
       st.textContent =
-        "main section:first-of-type *{color:transparent!important;text-shadow:none!important} main section:first-of-type svg{visibility:hidden}";
+        "main section:first-of-type *{color:transparent!important;text-decoration-color:transparent!important} main section:first-of-type svg{visibility:hidden}";
       document.head.append(st);
       return out;
     });

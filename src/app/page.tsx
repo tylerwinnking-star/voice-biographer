@@ -221,9 +221,9 @@ export default function Home() {
         {/* Hero: one plain headline over the family-table photo, with open space below the buttons so the family shows
             through, then four facts. */}
         <section data-theme="dark" className="grain-dark overflow-hidden bg-espresso pt-16 text-cream lg:pt-24">
-          {/* Backdrop: the family-table photo, decorative and static, with exactly the pull quote's treatment: espresso
-              overlay (phones 0.86 to 0.78 top to bottom; wider screens 0.86 on the left, 0.82 in the middle, 0.6 on the
-              right), window light from the top left, faint grain. */}
+          {/* Backdrop: the family-table photo, decorative and static, with the pull quote's treatment but about 12%
+              lighter: espresso overlay (phones 0.76 to 0.69 top to bottom; wider screens 0.76 on the left, 0.72 in the
+              middle, 0.53 on the right), window light from the top left, faint grain. */}
           <div className="window-light absolute inset-0 -z-10 overflow-hidden" aria-hidden>
             <Image
               src="/media/family-table.jpg"
@@ -233,7 +233,7 @@ export default function Home() {
               quality={70}
               className="object-cover object-[62%_30%]"
             />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.78)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.86)_0%,rgba(30,22,18,0.82)_50%,rgba(30,22,18,0.6)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,22,18,0.76)_0%,rgba(30,22,18,0.69)_100%)] md:bg-[linear-gradient(90deg,rgba(30,22,18,0.76)_0%,rgba(30,22,18,0.72)_50%,rgba(30,22,18,0.53)_100%)]" />
           </div>
           <div className={WRAP}>
             <div className="hero-in">
@@ -246,13 +246,13 @@ export default function Home() {
                 .
               </h1>
               <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-                <p className="max-w-xl text-cream/85 md:text-xl md:leading-relaxed">
+                <p className="max-w-xl text-cream/85 [text-shadow:0_1px_2px_rgba(30,22,18,0.8),0_0_14px_rgba(30,22,18,0.7)] md:text-xl md:leading-relaxed">
                   An AI biographer calls once a week for about ten minutes. Each call becomes a recording and a
                   written chapter in your account.
                 </p>
                 <div className="flex shrink-0 flex-col items-start gap-x-7 gap-y-4 sm:flex-row sm:items-center">
                   <PrimaryCta>Start your first free call</PrimaryCta>
-                  <a href="#sample" className="inline-flex min-h-11 items-center font-semibold text-cream underline underline-offset-4 hover:text-cream/80">
+                  <a href="#sample" className="inline-flex min-h-11 items-center font-semibold text-cream underline underline-offset-4 [text-shadow:0_1px_2px_rgba(30,22,18,0.8),0_0_14px_rgba(30,22,18,0.7)] hover:text-cream/80">
                     Hear a sample call
                   </a>
                 </div>
