@@ -45,8 +45,8 @@ const receives = [
     body: "Each call becomes a page or two of their story, in their words and the way they tell it.",
   },
   {
-    title: "A printed book, later",
-    body: "Printed books aren’t available yet. We’re working on them and will tell you when they are.",
+    title: "A printed book with the One-Year Pass",
+    body: "The One-Year Pass includes a printed book of their chapters. On Monthly and the 3-call pack, the book is an additional purchase.",
   },
 ];
 
@@ -57,7 +57,7 @@ const WRAP = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 // subscriber stays: no coupon, no later increase.
 const MONTHLY_PRICE = 23;
 const CALL_PACK_PRICE = 25; // 3 calls, one-time
-const YEAR_PASS_PRICE = 219; // 52 weekly calls, one-time
+const YEAR_PASS_PRICE = 149; // 52 weekly calls, one-time, printed book included
 // The One-Year Pass saving is still measured against 12 months at $23 (left as it was).
 const YEAR_PASS_COMPARE_BASE = 23 * 12;
 
@@ -84,7 +84,7 @@ function buildFaqs() {
   },
   {
     q: "Can I get a printed book?",
-    a: "Not yet. Printed books are coming soon. For now, every call gives you a recording and a written chapter in your account.",
+    a: `Yes. A printed book of their chapters is included with the $${YEAR_PASS_PRICE} One-Year Pass. On Monthly and the 3-call pack, the printed book is an additional purchase. Every call also gives you a recording and a written chapter in your account.`,
   },
   {
     q: "How does the One-Year Pass work, and can I cancel?",
@@ -159,6 +159,7 @@ function buildPlans(): PlanCard[] {
       "A full year of weekly calls (52)",
       "A written chapter after every call",
       "A recording of every call",
+      "A printed book of their chapters",
       "Paid once, never auto-renews",
     ],
     cta: `Get the $${YEAR_PASS_PRICE} One-Year Pass`,
@@ -401,7 +402,7 @@ export default function Home() {
             <Photo
               src="/media/keepsake-book.jpg"
               alt="A plain cloth-bound book with a red spine, lying on a wooden table"
-              caption="Printed books are coming soon. For now, every chapter lives in your account."
+              caption="The printed book comes with the One-Year Pass. Every chapter also lives in your account."
               aspect="aspect-[4/5] max-h-[560px]"
               sizes="(min-width: 1024px) 50vw, 100vw"
             />
@@ -491,7 +492,8 @@ export default function Home() {
               })}
             </div>
             <p className="mt-10 text-sm text-muted">
-              Printed books are coming soon.
+              The printed book is included with the ${YEAR_PASS_PRICE} One-Year Pass, and is an additional purchase on
+              Monthly and the 3-call pack.
               <span className="mt-1 block">
                 {ADULTS_ONLY} By buying, you agree to our{" "}
                 <Link href="/terms" className="underline underline-offset-2 hover:text-clay-dark">

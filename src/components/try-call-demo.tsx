@@ -408,7 +408,7 @@ export default function TryCallDemo() {
                 href="/checkout?plan=gift_annual"
                 className="inline-flex min-h-12 items-center justify-center rounded-md border border-cream/50 px-6 font-semibold hover:bg-cream/10"
               >
-                Get the $219 One-Year Pass
+                Get the $149 One-Year Pass
               </Link>
             </div>
             <p className="mt-3 text-xs text-cream/80">

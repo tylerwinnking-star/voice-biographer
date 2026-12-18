@@ -4,7 +4,7 @@
 |---|---|---|
 | App framework | **Next.js 16** (App Router, TypeScript, Tailwind CSS) | Web app, dashboard, API routes |
 | Backend | **Supabase** | Auth (magic link), Postgres, pgvector for story memory |
-| Payments | **Stripe** | $25 3-call pack, $23/mo subscriptions, $219 One-Year Pass. Only the 3-call pack limits calls (`users.calls_remaining`); other plans aren't enforced yet |
+| Payments | **Stripe** | $25 3-call pack, $23/mo subscriptions, $149 One-Year Pass. Only the 3-call pack limits calls (`users.calls_remaining`); other plans aren't enforced yet |
 | Voice calls | **Vapi** with a Twilio number (Retell AI can be swapped in) | Outbound weekly phone calls by the AI interviewer |
 | Call summaries | **Anthropic Claude** (`claude-opus-5-5`) | Summary and follow-up threads after each call |
 | Embeddings | **OpenAI** `text-embedding-3-small` (1536 dims) | Finding relevant past stories |

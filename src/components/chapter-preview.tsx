@@ -40,7 +40,7 @@ export default function ChapterPreview() {
         <span aria-hidden>·</span>
         <span>Written chapter</span>
         <span aria-hidden>·</span>
-        <span>Printed book coming soon</span>
+        <span>Printed book with the One-Year Pass</span>
       </div>
     </article>
     </div>

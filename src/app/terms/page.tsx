@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: `Terms of Service | ${BRAND}` };
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="December 17, 2026" draft={false}>
+    <LegalPage title="Terms of Service" updated="December 18, 2026" draft={false}>
       <section>
         <p>
           These terms are an agreement between you (the account holder) and In Their Voice (&ldquo;In Their
@@ -71,7 +71,10 @@ export default function TermsPage() {
             Once your storyteller has agreed (section 4), each call is recorded and transcribed. AI writes a short
             summary and a chapter, which you can see on your dashboard with the recording.
           </li>
-          <li>The service doesn&rsquo;t include printed books.</li>
+          <li>
+            A printed book of your storyteller&rsquo;s chapters is included with the One-Year Pass. It isn&rsquo;t
+            included with Monthly or the 3-call pack.
+          </li>
           <li>
             We may change or improve the service. If a change materially reduces what you&rsquo;ve already paid for, you
             can cancel and we&rsquo;ll refund your unused prepaid time on a pro rata basis.
@@ -240,7 +243,7 @@ export default function TermsPage() {
             account), then pay $23 a month, charged automatically until they cancel. See section 9.
           </li>
           <li>
-            <strong>One-Year Pass.</strong> $219, paid once, for one year of weekly calls from the date of purchase. It
+            <strong>One-Year Pass.</strong> $149, paid once, for one year of weekly calls from the date of purchase. It
             never renews, and it can be bought as a gift.
           </li>
           <li>
@@ -317,7 +320,7 @@ export default function TermsPage() {
           </li>
           <li>
             <strong>One-Year Pass.</strong> Ask within 14 days of purchase and we refund it in full. After 14 days, ask
-            and we refund the unused full months on a pro rata basis ($219 ÷ 12 for each full month left).
+            and we refund the unused full months on a pro rata basis ($149 ÷ 12 for each full month left).
           </li>
           <li>
             <strong>If your storyteller never agrees.</strong> If your storyteller declines or never says yes, and no

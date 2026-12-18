@@ -6,7 +6,7 @@ export type Plan = "weekly" | "monthly" | "gift_annual" | "calls_3";
 // monthly: $23/month (STRIPE_PRICE_MONTHLY, lookup itv_monthly_23) after a 7-day free trial. No coupon, no
 //   subscription schedule: subscribers stay at $23 for as long as they're subscribed. (STRIPE_PRICE_MONTHLY_FULL and
 //   STRIPE_COUPON_FIRST_MONTH are no longer used.)
-// gift_annual: $219 one-time One-Year Pass (never auto-renews).
+// gift_annual: $149 one-time One-Year Pass (never auto-renews; printed book included).
 export const PLANS: Record<
   Plan,
   { priceEnv: string; mode: "subscription" | "payment"; trialDays?: number; retired?: boolean }
