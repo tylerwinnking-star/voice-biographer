@@ -285,3 +285,73 @@ main:focus {
     scroll-behavior: auto !important;
   }
 }
+
+/* Book (dashboard/book/[parentId]): on screen, each page looks like the homepage's printed sample chapter. In print
+   (the "Download book (PDF)" button), it becomes a book: a title page, then each chapter starting on a new page. */
+.book-sheet {
+  position: relative;
+  border-radius: 2px;
+  background: #fffdf8;
+  color: var(--color-ink);
+  padding: 2.5rem 1.75rem;
+  box-shadow:
+    0 1px 2px rgba(30, 22, 18, 0.14),
+    0 14px 36px -10px rgba(30, 22, 18, 0.35);
+}
+@media (min-width: 640px) {
+  .book-sheet {
+    padding: 3.5rem;
+  }
+}
+.book-title-page {
+  display: flex;
+  min-height: 32rem;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* Drop cap on each written chapter's first paragraph, like the sample chapter. */
+.chapter-body > p:first-child::first-letter {
+  float: left;
+  margin: 0.12em 0.14em 0 0;
+  font-size: 3.6em;
+  font-weight: 500;
+  line-height: 0.8;
+  color: var(--color-clay-dark);
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.9in 0.85in;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .skip-link {
+    display: none !important;
+  }
+  .book-sheet {
+    box-shadow: none !important;
+    background: none !important;
+    padding: 0 !important;
+    border-radius: 0;
+  }
+  .book-title-page {
+    min-height: 8.6in;
+    justify-content: center;
+  }
+  .book-title-page > :last-child {
+    margin-top: 2in;
+  }
+  .book-chapter {
+    break-before: page;
+  }
+  .book-chapter h2 {
+    break-after: avoid;
+  }
+  .book-chapter p {
+    orphans: 3;
+    widows: 3;
+  }
+}

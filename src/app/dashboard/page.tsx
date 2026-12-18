@@ -14,6 +14,7 @@ import AutoRefresh from "./auto-refresh";
 import type { Call, CallStatus, Parent } from "@/lib/types";
 import { formatUsPhoneDisplay } from "@/lib/phone";
 import { BRAND } from "@/lib/site";
+import { loadBookChapters, type BookChapter } from "@/lib/book";
 
 export const metadata: Metadata = { title: `Your family's stories | ${BRAND}` };
 
@@ -97,6 +98,17 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ billing?: s
     .limit(50)
     .returns<Call[]>();
 
+  // Each storyteller's book (completed calls as chapters). The dashboard still works if it can't load.
+  let chapters: BookChapter[] = [];
+  try {
+    chapters = await loadBookChapters(
+      supabase,
+      parents.map((p) => p.id),
+    );
+  } catch (err) {
+    console.error("Dashboard: couldn't load books", { message: err instanceof Error ? err.message : String(err) });
+  }
+
   const callActive = (calls ?? []).some(
     (c) => c.status === "scheduled" || c.status === "in_progress",
   );
@@ -121,6 +133,7 @@ async function Dashboard({ searchParams }: { searchParams: Promise<{ billing?: s
             key={parent.id}
             parent={parent}
             displayName={displayName}
+            chapters={chapters.filter((c) => c.parentId === parent.id)}
             calls={(calls ?? [])
               .filter((c) => c.parent_id === parent.id)
               .slice(0, 10)}
@@ -250,10 +263,12 @@ function formatTime(time: string) {
 function ParentCard({
   parent,
   calls,
+  chapters,
   displayName,
 }: {
   parent: Parent;
   calls: Call[];
+  chapters: BookChapter[];
   displayName: string | null;
 }) {
   const busy = calls.some(
@@ -298,6 +313,8 @@ function ParentCard({
         </div>
       </details>
 
+      <YourBook parent={parent} chapters={chapters} />
+
       <h3 className="mt-8 text-[0.9375rem] font-semibold text-muted">
         Recent calls
       </h3>
@@ -311,6 +328,45 @@ function ParentCard({
             <CallRow key={call.id} call={call} timezone={parent.timezone} />
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+// "Your book": the storyteller's completed calls as chapters, in order, like a table of contents on a printed page.
+function YourBook({ parent, chapters }: { parent: Parent; chapters: BookChapter[] }) {
+  const headingId = `book-${parent.id}`;
+  const bookHref = `/dashboard/book/${parent.id}`;
+  return (
+    <section aria-labelledby={headingId} className="mt-8 rounded-sm bg-[#fffdf8] p-5 shadow-[0_1px_2px_rgba(30,22,18,0.14),0_8px_24px_-10px_rgba(30,22,18,0.3)] sm:p-7">
+      <h3 id={headingId} className="font-serif text-xl font-semibold">
+        Your book
+      </h3>
+      {chapters.length === 0 ? (
+        <p className="mt-2 text-[0.9375rem] text-muted">
+          Your book starts after the first completed call. Each call becomes a chapter.
+        </p>
+      ) : (
+        <>
+          <ol className="mt-3 divide-y divide-ink/10 border-t border-ink/15 font-serif">
+            {chapters.map((c) => (
+              <li key={c.callId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5">
+                <span>
+                  <span className="text-muted">Chapter {c.number}.</span> {c.title}
+                </span>
+                <span className="text-sm text-muted">{longDate(c.date)}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href={bookHref} className="inline-flex min-h-11 items-center font-semibold text-clay-dark underline underline-offset-4">
+              Read {parent.name.trim().split(/\s+/)[0]}&rsquo;s book
+            </Link>
+            <Link href={`${bookHref}?download=1`} className="inline-flex min-h-11 items-center font-semibold text-clay-dark underline underline-offset-4">
+              Download book (PDF)
+            </Link>
+          </div>
+        </>
       )}
     </section>
   );

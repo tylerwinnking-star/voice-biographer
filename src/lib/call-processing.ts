@@ -1,8 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { digestTranscript, embed } from "@/lib/ai";
+import { writeChapterForCall } from "@/lib/book";
 
 // After-call AI work: summary + follow-up threads (Claude) and the summary embedding (OpenAI) used to recall past
-// stories. Runs after the Vapi webhook has answered (Next.js after()), and again from the cron route for anything
+// stories, then the call's written chapter for the book (Claude, src/lib/book.ts). Runs after the Vapi webhook has answered (Next.js after()), and again from the cron route for anything
 // stuck. calls.processing_status tracks it: pending → processing → done | failed.
 //
 // Only one run can hold a call at a time: a run first "claims" the call with a conditional update that only succeeds
@@ -17,6 +18,7 @@ type Row = {
   status: string;
   raw_transcript: string | null;
   summary: string | null;
+  cleaned_chapter: string | null;
   processing_status: string | null;
   processing_attempts: number;
   processing_updated_at: string | null;
@@ -30,7 +32,7 @@ export type ProcessResult = "done" | "failed" | "skipped";
 export async function processCall(admin: SupabaseClient, callId: string, opts: { retry?: boolean } = {}): Promise<ProcessResult> {
   const { data: row, error } = await admin
     .from("calls")
-    .select("id, status, raw_transcript, summary, processing_status, processing_attempts, processing_updated_at, parents(name)")
+    .select("id, status, raw_transcript, summary, cleaned_chapter, processing_status, processing_attempts, processing_updated_at, parents(name)")
     .eq("id", callId)
     .maybeSingle<Row>();
   if (error || !row) return "skipped";
@@ -67,7 +69,6 @@ export async function processCall(admin: SupabaseClient, callId: string, opts: {
       .update({ ...update, processing_status: "done", processing_updated_at: new Date().toISOString(), processing_error: null })
       .eq("id", row.id);
     if (saveError) throw new Error(`Couldn't save results: ${saveError.message}`);
-    return "done";
   } catch (err) {
     const message = (err instanceof Error ? err.message : String(err)).slice(0, 300);
     console.error(`Call processing failed (attempt ${attempt}/${MAX_PROCESSING_ATTEMPTS})`, { callId: row.id, message });
@@ -77,6 +78,13 @@ export async function processCall(admin: SupabaseClient, callId: string, opts: {
       .eq("id", row.id);
     return "failed";
   }
+
+  // The written chapter comes last, once the summary is safely saved. It never fails call processing: if it doesn't
+  // work now, it's written when the owner next opens their book.
+  if (row.status === "completed" && transcript.trim() && row.cleaned_chapter == null) {
+    await writeChapterForCall(admin, { id: row.id, storyteller: row.parents?.name ?? "the storyteller", transcript });
+  }
+  return "done";
 }
 
 // Cron: retry calls whose processing is pending, failed or stuck for 15+ minutes, with attempts left. Stops when the
